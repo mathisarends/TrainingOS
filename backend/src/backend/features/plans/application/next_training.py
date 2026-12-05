@@ -24,7 +24,7 @@ class NextTrainingQuery:
         self._plans: PlanRepository = plan_repository
         self._training_sessions: TrainingSessionRepository = training_session_repository
 
-    async def get(self, *, user_id: UUID) -> NextTraining | None:
+    async def __call__(self, *, user_id: UUID) -> NextTraining | None:
         training_sessions = await self._training_sessions.list(user_id=user_id)
         running = next(
             (

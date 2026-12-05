@@ -22,7 +22,7 @@ async def get_statistics(
     weeks: Annotated[int, Query(ge=1, le=104)] = 9,
     through: date | None = None,
 ) -> StatisticsResponse:
-    result = await statistics_query.get(
+    result = await statistics_query(
         user_id=user.id, preferences=user.preferences, weeks=weeks, through=through
     )
     return StatisticsResponse.model_validate(result, from_attributes=True)

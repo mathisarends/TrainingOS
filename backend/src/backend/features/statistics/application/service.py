@@ -39,7 +39,7 @@ class StatisticsQuery:
         self._sessions = training_session_repository
         self._exercises = exercise_repository
 
-    async def get(
+    async def __call__(
         self, *, user_id: UUID, preferences: Preferences, weeks: int, through: date | None
     ) -> TrainingStatistics:
         zone = ZoneInfo(preferences.timezone)
