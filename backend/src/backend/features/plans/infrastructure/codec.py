@@ -24,7 +24,7 @@ class _PlannedExercisePayload(BaseModel):
     category: Category
     main: bool
     rest_seconds: int
-    manual_weeks: tuple[int, ...] = ()
+    manual_weeks: tuple[int, ...] = Field(default=(), exclude_if=lambda weeks: not weeks)
     weekly_targets: tuple[ExerciseTargets, ...] = Field(default=(), alias="prescriptions")
 
     def to_domain(self) -> PlannedExercise:
