@@ -1,3 +1,4 @@
+import {exerciseLabel} from '../../shared/exercise-label';
 import { LitElement, html, nothing } from 'lit';
 import { getTrainingStatistics } from '../../api/generated/statistics/api';
 import type { StatisticsResponse } from '../../api/generated/statistics/models';
@@ -111,7 +112,7 @@ export class StatisticsView extends LitElement {
                             (r) =>
                               html`<div class="line">
                                 <div>
-                                  <strong>${r.exercise_name}</strong>
+                                  <strong>${exerciseLabel(r)}</strong>
                                   <p>
                                     ${dateLabel(r.performed_at)} · ${r.weight_kg} kg × ${r.reps}
                                   </p>

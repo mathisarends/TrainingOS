@@ -1,3 +1,4 @@
+import {exerciseLabel} from '../../shared/exercise-label';
 import { t } from '../../shared/language';
 import { trainingSessions } from '../../api/generated';
 import { LitElement, html, nothing } from 'lit';
@@ -157,7 +158,7 @@ export class TrainingView extends LitElement {
       };
       this.feedback = {
         ...this.feedback,
-        [slot.id]: `${feedback.new_personal_record ? 'Neue Bestleistung! ' : 'Satz gespeichert. '}e1RM ${formatNumber(feedback.work_set.e1rm)} ${this.session.unit} · Backoff ${formatNumber(feedback.backoff_weight)} ${this.session.unit}`,
+        [slot.id]: `${feedback.new_personal_record ? t('Neue Bestleistung! ', 'New personal record! ') : t('Satz gespeichert. ', 'Set saved. ')}e1RM ${formatNumber(feedback.work_set.e1rm)} ${this.session.unit} · Backoff ${formatNumber(feedback.backoff_weight)} ${this.session.unit}`,
       };
     });
   }
@@ -190,30 +191,30 @@ export class TrainingView extends LitElement {
     const last = this.guidance[slot.id]?.last_sets;
     return html`<section
       class="training-sheet-exercise ${slot.skipped ? 'is-skipped' : ''}"
-      aria-label=${slot.exercise_name}
+      aria-label=${exerciseLabel(slot)}
     >
       <div class="sheet-exercise-heading">
         <span class="row-number">${String(index + 1).padStart(2, '0')}</span>
-        <h2>${slot.exercise_name}</h2>
+        <h2>${exerciseLabel(slot)}</h2>
         <span>${categories[slot.category]}</span>
       </div>
       <form
         class="training-sheet-form"
-        aria-label=${`Satz für ${slot.exercise_name}`}
+        aria-label=${`Satz für ${exerciseLabel(slot)}`}
         @submit=${(e: Event) => this.save(e, slot)}
       >
         <div class="sheet-field sheet-category">
-          <span class="field-label">Kategorie</span><span>${categories[slot.category]}</span>
+          <span class="field-label">${t('Kategorie', 'Category')}</span><span>${categories[slot.category]}</span>
         </div>
         <div class="sheet-field sheet-name">
-          <span class="field-label">Übung</span
+          <span class="field-label">${t('Übung', 'Exercise')}</span
           ><strong
             ><span class="row-number">${String(index + 1).padStart(2, '0')}</span
-            >${slot.exercise_name}</strong
+            >${exerciseLabel(slot)}</strong
           >
         </div>
         <div class="sheet-field">
-          <span class="field-label">Sätze</span
+          <span class="field-label">${t('Sätze', 'Sets')}</span
           ><span class="sets-value"
             >${slot.sets.length}
             <span>/ ${slot.prescription.sets}</span
@@ -221,7 +222,7 @@ export class TrainingView extends LitElement {
           >
         </div>
         <label class="sheet-field"
-          ><span class="field-label">Wdh.</span
+          ><span class="field-label">${t('Wdh.', 'Reps')}</span
           >${editable ? html`<input name="reps" type="number" inputmode="numeric" min="1" max="100" required .value=${live(draft.reps)} @input=${(e: Event) => this.draftInput(slot, 'reps', e)} />` : html`<span>${slot.prescription.reps}</span>`}</label
         >
         <label class="sheet-field"
@@ -241,22 +242,22 @@ export class TrainingView extends LitElement {
           ><span>${best === null ? '–' : formatNumber(best)}</span>
         </div>
         <div class="sheet-field sheet-note">
-          <span class="field-label">Notiz</span><span>${slot.prescription.note || '–'}</span>
-          ${editable ? html`<button class="bare-icon desktop-set-save" ?disabled=${this.busy} aria-label=${`Satz für ${slot.exercise_name} speichern`}>${icon('save')}</button>` : nothing}
+          <span class="field-label">${t('Notiz', 'Note')}</span><span>${slot.prescription.note || '–'}</span>
+          ${editable ? html`<button class="bare-icon desktop-set-save" ?disabled=${this.busy} aria-label=${`Satz für ${exerciseLabel(slot)} speichern`}>${icon('save')}</button>` : nothing}
         </div>
         <div class="sheet-exercise-footer">
           <div class="previous-performance">
             ${icon('history')}<span
-              >${last?.length ? `Zuletzt: ${last.map((s) => `${formatNumber(s.weight)} × ${s.reps} @ ${formatNumber(s.effort)}`).join(' · ')}` : 'Noch keine passende Vorleistung'}<span
+              >${last?.length ? `Zuletzt: ${last.map((s) => `${formatNumber(s.weight)} × ${s.reps} @ ${formatNumber(s.effort)}`).join(' · ')}` : t('Noch keine passende Vorleistung', 'No previous performance')}<span
                 class="rest-label"
               >
-                · Pause ${formatNumber(slot.rest_seconds / 60)} min</span
+                ${t('· Pause', '· Rest')} ${formatNumber(slot.rest_seconds / 60)} min</span
               ></span
             >
           </div>
           <div class="sheet-actions">
-            ${draft.editing ? html`<button type="button" class="text-button" @click=${() => this.cancelEdit(slot)}>Abbrechen</button>` : !session.ended_at ? html`<button type="button" class="text-button" ?disabled=${this.busy || slot.sets.length > 0} @click=${() => this.act(async () => this.accept(await trainingSessions.skipTrainingSessionSlot(session.id, slot.id, { skipped: !slot.skipped }, { transport: this.api })))}>${slot.skipped ? 'Wieder aufnehmen' : 'Überspringen'}</button>` : nothing}
-            ${editable ? html`<button class="primary" ?disabled=${this.busy}>${icon('check')}${this.busy ? 'Wird gespeichert …' : draft.editing ? 'Korrektur speichern' : 'Satz speichern'}</button>` : html`<span class="badge">${slot.skipped ? 'Übersprungen' : `${slot.sets.length} Sätze erfasst`}</span>`}
+            ${draft.editing ? html`<button type="button" class="text-button" @click=${() => this.cancelEdit(slot)}>${t('Abbrechen', 'Cancel')}</button>` : !session.ended_at ? html`<button type="button" class="text-button" ?disabled=${this.busy || slot.sets.length > 0} @click=${() => this.act(async () => this.accept(await trainingSessions.skipTrainingSessionSlot(session.id, slot.id, { skipped: !slot.skipped }, { transport: this.api })))}>${slot.skipped ? t('Wieder aufnehmen', 'Resume') : t('Überspringen', 'Skip')}</button>` : nothing}
+            ${editable ? html`<button class="primary" ?disabled=${this.busy}>${icon('check')}${this.busy ? t('Wird gespeichert …', 'Saving…') : draft.editing ? t('Korrektur speichern', 'Save correction') : t('Satz speichern', 'Save set')}</button>` : html`<span class="badge">${slot.skipped ? t('Übersprungen', 'Skipped') : `${slot.sets.length} Sätze erfasst`}</span>`}
           </div>
         </div>
       </form>
@@ -264,7 +265,7 @@ export class TrainingView extends LitElement {
         slot.sets.length
           ? html`<details class="recorded-sets">
               <summary>
-                ${`${slot.sets.length} ${slot.sets.length === 1 ? 'gespeicherter Satz' : 'gespeicherte Sätze'}`}<span
+                ${`${slot.sets.length} ${slot.sets.length === 1 ? t('gespeicherter Satz', 'recorded set') : t('gespeicherte Sätze', 'recorded sets')}`}<span
                   >${slot.sets.map((s) => `${formatNumber(s.weight)} × ${s.reps}`).join(' / ')}</span
                 >
               </summary>
@@ -274,7 +275,7 @@ export class TrainingView extends LitElement {
                   (s) => s.id,
                   (s, i) =>
                     html`<div class="recorded-set">
-                      <span>Satz ${i + 1}</span
+                      <span>${t('Satz', 'Set')} ${i + 1}</span
                       ><strong>${formatNumber(s.weight)} ${session.unit} × ${s.reps}</strong
                       ><span>@ ${formatNumber(s.effort)}</span
                       ><span>e1RM ${formatNumber(s.e1rm)}</span
@@ -284,7 +285,7 @@ export class TrainingView extends LitElement {
                         ?disabled=${this.busy}
                         @click=${() => this.edit(slot, s)}
                       >
-                        Ändern
+                        ${t('Ändern', 'Edit')}
                       </button>
                       <button
                         class="bare-icon"
@@ -353,7 +354,7 @@ export class TrainingView extends LitElement {
       <div class="step-track">
         ${session.slots.map((_, i) => html`<i class=${i === this.focusIndex ? 'current' : ''}></i>`)}
       </div>
-      <h2>${slot.exercise_name}</h2>
+      <h2>${exerciseLabel(slot)}</h2>
       <p>
         ${t('Ziel', 'Target')} ${rx.sets} × ${rx.reps} · ${scale} ${formatNumber(rx.target_effort)}
         · ${t('Pause', 'Rest')}
@@ -382,7 +383,7 @@ export class TrainingView extends LitElement {
                   window.scrollTo(0, 0);
                 }}
               >
-                <strong>${s.exercise_name}</strong
+                <strong>${exerciseLabel(s)}</strong
                 ><span>${s.prescription.sets} × ${s.prescription.reps}　›</span>
               </button>`,
         )}
@@ -398,22 +399,21 @@ export class TrainingView extends LitElement {
       session.ended_at
         ? html`<div class="page-heading training-page-heading">
               <div>
-                <div class="eyebrow">${session.plan_title} · WOCHE ${session.week}</div>
+                <div class="eyebrow">${session.plan_title} ${t('· WOCHE', '· WEEK')} ${session.week}</div>
                 <h1>${session.day_name}</h1>
                 <p>
-                  ${dateLabel(session.started_at)} · ${done} / ${target} Sätze
-                  erfasst${session.ended_at ? ` · ${Math.round((session.duration_seconds || 0) / 60)} Minuten` : ''}
+                  ${dateLabel(session.started_at)} · ${done} / ${target} ${t('Sätze erfasst', 'sets recorded')}${session.ended_at ? ` · ${Math.round((session.duration_seconds || 0) / 60)} Minuten` : ''}
                 </p>
               </div>
-              ${!session.ended_at ? html`<button class="secondary" ?disabled=${this.busy} @click=${() => (this.confirmFinish = true)}>${icon('check')} Training beenden</button>` : html`<span class="badge accent">Abgeschlossen</span>`}
+              ${!session.ended_at ? html`<button class="secondary" ?disabled=${this.busy} @click=${() => (this.confirmFinish = true)}>${icon('check')} ${t('Training beenden', 'Finish training')}</button>` : html`<span class="badge accent">${t('Abgeschlossen', 'Completed')}</span>`}
             </div>
             <div class="training-sheet">
               <div class="sheet-column-headings" aria-hidden="true">
-                <span>Kategorie</span><span>Übung</span><span>Sätze</span><span>Wdh.</span
+                <span>${t('Kategorie', 'Category')}</span><span>${t('Übung', 'Exercise')}</span><span>${t('Sätze', 'Sets')}</span><span>${t('Wdh.', 'Reps')}</span
                 ><span>Gewicht (${session.unit})</span
                 ><span>${session.effort_scale.toUpperCase()}</span
                 ><span>@${session.effort_scale.toUpperCase()}</span><span>e1RM</span
-                ><span>Notiz</span>
+                ><span>${t('Notiz', 'Note')}</span>
               </div>
               ${repeat(
                 session.slots,
@@ -422,14 +422,14 @@ export class TrainingView extends LitElement {
               )}
             </div>
             <p class="training-save-note">
-              ${icon('check')} Ein Satz wird erst mit „Satz speichern“ als Leistung erfasst.
+              ${icon('check')} ${t('Ein Satz wird erst mit „Satz speichern“ als Leistung erfasst.', 'Select Save set to record your performance.')}
             </p>`
         : this.liveSession()
     }
     ${
       session.ended_at
         ? html`<details class="session-times">
-            <summary>Trainingszeiten korrigieren</summary>
+            <summary>${t('Trainingszeiten korrigieren', 'Correct session times')}</summary>
             <form
               class="stack"
               @submit=${(e: Event) => {
@@ -449,20 +449,20 @@ export class TrainingView extends LitElement {
             >
               <div class="input-grid">
                 <label
-                  >Beginn<input
+                  >${t('Beginn', 'Start')}<input
                     type="datetime-local"
                     name="started_at"
                     required
                     .value=${this.localTime(session.started_at)} /></label
                 ><label
-                  >Ende<input
+                  >${t('Ende', 'End')}<input
                     type="datetime-local"
                     name="ended_at"
                     required
                     .value=${this.localTime(session.ended_at)}
                 /></label>
               </div>
-              <button class="secondary" ?disabled=${this.busy}>Zeiten speichern</button>
+              <button class="secondary" ?disabled=${this.busy}>${t('Zeiten speichern', 'Save times')}</button>
             </form>
           </details>`
         : nothing
@@ -476,11 +476,10 @@ export class TrainingView extends LitElement {
               this.deleteSet = null;
             }}
           >
-            <h2 id="delete-set-title">Satz löschen?</h2>
+            <h2 id="delete-set-title">${t('Satz löschen?', 'Delete set?')}</h2>
             <p>
-              ${this.deleteSet.slot.exercise_name}: ${formatNumber(this.deleteSet.set.weight)}
-              ${session.unit} × ${this.deleteSet.set.reps}. Die Bestleistungen werden neu
-              ausgewertet.
+              ${exerciseLabel(this.deleteSet.slot)}: ${formatNumber(this.deleteSet.set.weight)}
+              ${session.unit} × ${this.deleteSet.set.reps}${t('. Die Bestleistungen werden neu ausgewertet.', '. Your personal records will be recalculated.')}
             </p>
             <div class="actions">
               <button
@@ -490,7 +489,7 @@ export class TrainingView extends LitElement {
                   this.deleteSet = null;
                 }}
               >
-                Abbrechen</button
+                ${t('Abbrechen', 'Cancel')}</button
               ><button
                 class="primary"
                 ?disabled=${this.busy}
@@ -510,7 +509,7 @@ export class TrainingView extends LitElement {
                     this.deleteSet = null;
                   })}
               >
-                Satz löschen
+                ${t('Satz löschen', 'Delete set')}
               </button>
             </div>
           </dialog>`
@@ -523,11 +522,11 @@ export class TrainingView extends LitElement {
             aria-labelledby="finish-title"
             @cancel=${() => (this.confirmFinish = false)}
           >
-            <h2 id="finish-title">Training abschließen?</h2>
-            <p>${done} Sätze erfasst. Du kannst die Werte später im Verlauf korrigieren.</p>
+            <h2 id="finish-title">${t('Training abschließen?', 'Finish this session?')}</h2>
+            <p>${done} ${t('Sätze erfasst. Du kannst die Werte später im Verlauf korrigieren.', 'sets recorded. You can correct these values later in History.')}</p>
             <div class="actions">
               <button class="secondary" autofocus @click=${() => (this.confirmFinish = false)}>
-                Weitertrainieren</button
+                ${t('Weitertrainieren', 'Keep training')}</button
               ><button
                 class="primary"
                 ?disabled=${this.busy}
@@ -541,7 +540,7 @@ export class TrainingView extends LitElement {
                     this.confirmFinish = false;
                   })}
               >
-                Training abschließen
+                ${t('Training abschließen', 'Finish session')}
               </button>
             </div>
           </dialog>`

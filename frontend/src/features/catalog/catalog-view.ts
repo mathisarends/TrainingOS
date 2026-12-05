@@ -1,3 +1,5 @@
+import {exerciseLabel} from '../../shared/exercise-label';
+import {t} from '../../shared/language';
 import { LitElement, html, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { live } from 'lit/directives/live.js';
@@ -69,10 +71,10 @@ export class CatalogView extends LitElement {
   }
   private async rename(exercise: Exercise) {
     const name = this.names.get(exercise.id)?.trim();
-    if (this.nameStates.get(exercise.id)?.pending || name === undefined || name === exercise.name)
+    if (this.nameStates.get(exercise.id)?.pending || name === undefined || name === exerciseLabel(exercise))
       return;
     if (!name) {
-      this.nameStates.set(exercise.id, { error: 'Der Name darf nicht leer sein.' });
+      this.nameStates.set(exercise.id, { error: t('Der Name darf nicht leer sein.', 'Enter an exercise name.') });
       this.requestUpdate();
       return;
     }
@@ -126,24 +128,24 @@ export class CatalogView extends LitElement {
     const rows = [
       {
         key: 'rest_seconds' as const,
-        label: 'Pause',
+        label: t('Pause', 'Rest'),
         options: Array.from(
           new Set([value.rest_seconds, ...Array.from({ length: 9 }, (_, i) => 60 + i * 30)]),
         ).sort((a, b) => a - b),
         text: (n: number) =>
-          n === 0 ? 'Keine Pause' : `${n / 60} ${n === 60 ? 'Minute' : 'Minuten'}`,
+          n === 0 ? t('Keine Pause', 'No rest') : `${n / 60} ${n === 60 ? 'Minute' : t('Minuten', 'minutes')}`,
       },
       {
         key: 'sets' as const,
-        label: 'Sätze',
+        label: t('Sätze', 'Sets'),
         options: Array.from(
           new Set([value.sets, ...Array.from({ length: 8 }, (_, i) => i + 1)]),
         ).sort((a, b) => a - b),
-        text: (n: number) => `${n} ${n === 1 ? 'Satz' : 'Sätze'}`,
+        text: (n: number) => `${n} ${n === 1 ? t('Satz', 'Set') : t('Sätze', 'Sets')}`,
       },
       {
         key: 'reps' as const,
-        label: 'Wiederholungen',
+        label: t('Wiederholungen', 'Repetitions'),
         options: Array.from(
           new Set([value.reps, ...Array.from({ length: 13 }, (_, i) => i + 3)]),
         ).sort((a, b) => a - b),
@@ -163,7 +165,7 @@ export class CatalogView extends LitElement {
     ];
     return html`<tr class="catalog-default-first">
         <td>
-          <div class="catalog-defaults" aria-label="Vorgaben für neue Übungen">
+          <div class="catalog-defaults" aria-label=${t('Vorgaben für neue Übungen', 'Defaults for new exercises')}>
             ${rows.map(
               (row) =>
                 html`<label class="catalog-default-control"
@@ -197,7 +199,7 @@ export class CatalogView extends LitElement {
           ? html`<tr>
               <td>
                 <div class="catalog-status" role=${state.error ? 'alert' : 'status'}>
-                  ${state.pending ? 'Wird gespeichert …' : state.error ? `Nicht gespeichert: ${state.error}` : 'Gespeichert'}${state.error ? html`<button class="text-button" @click=${() => void this.saveDefaults(value)}>Erneut speichern</button>` : nothing}
+                  ${state.pending ? t('Wird gespeichert …', 'Saving…') : state.error ? `Nicht gespeichert: ${state.error}` : t('Gespeichert', 'Saved')}${state.error ? html`<button class="text-button" @click=${() => void this.saveDefaults(value)}>${t('Erneut speichern', 'Retry save')}</button>` : nothing}
                 </div>
               </td>
             </tr>`
@@ -228,7 +230,7 @@ export class CatalogView extends LitElement {
     this.error = '';
     try {
       const request = {
-        name: String(v.name),
+        name: this.editing && String(v.name)===exerciseLabel(this.editing)?this.editing.name:String(v.name),
         category: v.category as Category,
         main: v.main === 'on',
       };
@@ -252,14 +254,14 @@ export class CatalogView extends LitElement {
     const items = this.exercises.filter(
       (e) =>
         !e.archived &&
-        e.name.toLocaleLowerCase('de').includes(this.search.toLocaleLowerCase('de')) &&
+        exerciseLabel(e).toLowerCase().includes(this.search.toLowerCase()) &&
         (!this.category || e.category === this.category),
     );
     return html`<div class="catalog-tools">
-        <span>${items.length} Übungen</span
+        <span>${items.length} ${t('Übungen', 'Exercises')}</span
         ><button
           class="bare-icon"
-          aria-label="Suche und Filter"
+          aria-label=${t('Suche und Filter', 'Search and filters')}
           aria-expanded=${this.searching}
           @click=${() => {
             this.searching = !this.searching;
@@ -272,7 +274,7 @@ export class CatalogView extends LitElement {
           ${icon('search')}</button
         ><button
           class="bare-icon"
-          aria-label="Eigene Übung"
+          aria-label=${t('Eigene Übung', 'Custom exercise')}
           @click=${() => {
             this.adding = true;
             this.editing = null;
@@ -288,9 +290,9 @@ export class CatalogView extends LitElement {
           ? html`<dialog class="modal" aria-labelledby="exercise-title" @cancel=${this.close}>
               <div class="panel-heading">
                 <h2 id="exercise-title">
-                  ${this.editing ? 'Übung bearbeiten' : 'Eigene Übung anlegen'}
+                  ${this.editing ? t('Übung bearbeiten', 'Edit exercise') : t('Eigene Übung anlegen', 'Create custom exercise')}
                 </h2>
-                <button class="bare-icon" aria-label="Schließen" @click=${this.close}>
+                <button class="bare-icon" aria-label=${t('Schließen', 'Close')} @click=${this.close}>
                   ${icon('close')}
                 </button>
               </div>
@@ -302,9 +304,9 @@ export class CatalogView extends LitElement {
                       name="name"
                       required
                       maxlength="200"
-                      .value=${this.editing?.name ?? ''} /></label
+                      .value=${this.editing ? exerciseLabel(this.editing) : ''} /></label
                   ><label
-                    >Kategorie<training-select
+                    >${t('Kategorie', 'Category')}<training-select
                       ><select name="category">
                         ${Object.entries(categories).map(([value, label]) => html`<option value=${value} ?selected=${this.editing?.category === value}>${label}</option>`)}
                       </select></training-select
@@ -313,7 +315,7 @@ export class CatalogView extends LitElement {
                 </div>
                 <label class="check-label"
                   ><input name="main" type="checkbox" .checked=${this.editing?.main ?? false} />
-                  Hauptübung</label
+                  ${t('Hauptübung', 'Main lift')}</label
                 >
                 <div class="actions">
                   <button
@@ -324,24 +326,23 @@ export class CatalogView extends LitElement {
                       this.editing = null;
                     }}
                   >
-                    Abbrechen</button
-                  ><button class="primary" ?disabled=${this.busy}>Speichern</button>
+                    ${t('Abbrechen', 'Cancel')}</button
+                  ><button class="primary" ?disabled=${this.busy}>${t('Speichern', 'Save')}</button>
                 </div>
               </form>
               ${
                 this.editing
                   ? html`<details>
-                      <summary>Übung entfernen</summary>
+                      <summary>${t('Übung entfernen', 'Remove exercise')}</summary>
                       <p class="muted">
-                        Übungen mit erfasster Historie werden archiviert. Gespeicherte Trainings
-                        bleiben erhalten.
+                        ${t('Übungen mit erfasster Historie werden archiviert. Gespeicherte Trainings bleiben erhalten.', 'Exercises with recorded history are archived. Your recorded sessions are preserved.')}
                       </p>
                       <button
                         class="text-button danger-text"
                         ?disabled=${this.busy}
                         @click=${this.archiveExercise}
                       >
-                        ${icon('trash')} Übung entfernen
+                        ${icon('trash')} ${t('Übung entfernen', 'Remove exercise')}
                       </button>
                     </details>`
                   : nothing
@@ -354,25 +355,25 @@ export class CatalogView extends LitElement {
           ? html`<div class="catalog-filters">
               <label class="search-input"
                 >${icon('search')}<input
-                  aria-label="Übung suchen"
-                  placeholder="Übung suchen …"
+                  aria-label=${t('Übung suchen', 'Search exercises')}
+                  placeholder=${t('Übung suchen …', 'Search exercises…')}
                   .value=${this.search}
                   @input=${(e: Event) => (this.search = (e.target as HTMLInputElement).value)} /></label
               ><training-select
                 ><select
-                  aria-label="Kategorie filtern"
+                  aria-label=${t('Kategorie filtern', 'Filter category')}
                   .value=${this.category}
                   @change=${(e: Event) => (this.category = (e.target as HTMLSelectElement).value)}
                 >
-                  <option value="">Alle Kategorien</option>
+                  <option value="">${t('Alle Kategorien', 'All categories')}</option>
                   ${Object.entries(categories).map(([value, label]) => html`<option value=${value}>${label}</option>`)}
                 </select></training-select
               >
             </div>`
           : nothing
       }
-      ${this.loadingDefaults ? html`<p class="muted" role="status">Standardwerte werden geladen …</p>` : nothing}
-      ${this.defaultsError ? html`<div class="notice error" role="alert">Standardwerte konnten nicht geladen werden: ${this.defaultsError} <button class="text-button" @click=${this.loadDefaults}>Erneut laden</button></div>` : nothing}
+      ${this.loadingDefaults ? html`<p class="muted" role="status">${t('Standardwerte werden geladen …', 'Loading defaults…')}</p>` : nothing}
+      ${this.defaultsError ? html`<div class="notice error" role="alert">${t('Standardwerte konnten nicht geladen werden:', 'Could not load defaults:')} ${this.defaultsError} <button class="text-button" @click=${this.loadDefaults}>${t('Erneut laden', 'Reload')}</button></div>` : nothing}
       <div class="catalog-grid">
         ${Object.entries(categories)
           .filter(
@@ -399,10 +400,10 @@ export class CatalogView extends LitElement {
                           <td>
                             <div class="catalog-name-cell">
                               <input
-                                aria-label=${`${e.name} Name`}
+                                aria-label=${`${exerciseLabel(e)} Name`}
                                 maxlength="200"
                                 required
-                                .value=${live(this.names.get(e.id) ?? e.name)}
+                                .value=${live(this.names.get(e.id) ?? exerciseLabel(e))}
                                 ?disabled=${state?.pending}
                                 @input=${(event: Event) => {
                                   this.names.set(e.id, (event.target as HTMLInputElement).value);
@@ -417,10 +418,10 @@ export class CatalogView extends LitElement {
                                     void this.rename(e);
                                   }
                                 }}
-                              />${e.main ? html`<span class="small-dot" title="Hauptübung"></span>` : nothing}<button
+                              />${e.main ? html`<span class="small-dot" title=${t('Hauptübung', 'Main lift')}></span>` : nothing}<button
                                 class="bare-icon catalog-row-menu"
                                 ?disabled=${state?.pending}
-                                aria-label=${`${e.name} Einstellungen`}
+                                aria-label=${`${exerciseLabel(e)} Einstellungen`}
                                 @click=${() => {
                                   this.editing = e;
                                   this.error = '';
@@ -429,7 +430,7 @@ export class CatalogView extends LitElement {
                                 ${icon('more')}
                               </button>
                             </div>
-                            ${state ? html`<div class="catalog-status" role=${state.error ? 'alert' : 'status'}>${state.pending ? 'Wird gespeichert …' : state.error ? `Nicht gespeichert: ${state.error}` : 'Gespeichert'}${state.error ? html`<button class="text-button" @click=${() => void this.rename(e)}>Erneut speichern</button>` : nothing}</div>` : nothing}
+                            ${state ? html`<div class="catalog-status" role=${state.error ? 'alert' : 'status'}>${state.pending ? t('Wird gespeichert …', 'Saving…') : state.error ? `Nicht gespeichert: ${state.error}` : t('Gespeichert', 'Saved')}${state.error ? html`<button class="text-button" @click=${() => void this.rename(e)}>${t('Erneut speichern', 'Retry save')}</button>` : nothing}</div>` : nothing}
                           </td>
                         </tr>`;
                       },
@@ -439,7 +440,7 @@ export class CatalogView extends LitElement {
               </section>`,
           )}
       </div>
-      ${!items.length ? empty('Keine Übung gefunden', 'Passe deinen Filter an oder lege eine eigene Übung an.') : nothing}`;
+      ${!items.length ? empty(t('Keine Übung gefunden', 'No matching exercises'), t('Passe deinen Filter an oder lege eine eigene Übung an.', 'Change your filter or add a custom exercise.')) : nothing}`;
   }
 }
 customElements.define('catalog-view', CatalogView);

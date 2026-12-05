@@ -1,3 +1,4 @@
+import {exerciseLabel} from '../../shared/exercise-label';
 import { LitElement, html, nothing } from 'lit';
 import { plans, exercises as catalog } from '../../api/generated';
 import type { Exercise, Plan, Transport, CategoryDefaults } from '../../shared/types';
@@ -202,12 +203,12 @@ export class PlanWizard extends LitElement {
           return html`<div class="line">
             <small>${i + 1}</small>
             <div class="grow">
-              <strong>${ex.name}</strong
+              <strong>${exerciseLabel(ex)}</strong
               >${defaults ? html`<small>${defaults.sets} × ${defaults.reps} · RPE ${formatNumber(defaults.target_rpe)}</small>` : nothing}
             </div>
             <button
               class="plain"
-              aria-label=${t('Entfernen', 'Remove') + ' ' + ex.name}
+              aria-label=${t('Entfernen', 'Remove') + ' ' + exerciseLabel(ex)}
               @click=${() => (this.slots = { ...this.slots, [this.day]: selected.filter((s) => s !== id) })}
             >
               ×
@@ -217,7 +218,7 @@ export class PlanWizard extends LitElement {
       </div>
       <small>${t('Vorschläge', 'Suggestions')}</small>
       <div class="chips">
-        ${available.slice(0, 4).map((e) => html`<button class="pill" @click=${() => add(e.id)}>+　${e.name}</button>`)}
+        ${available.slice(0, 4).map((e) => html`<button class="pill" @click=${() => add(e.id)}>+　${exerciseLabel(e)}</button>`)}
       </div>
       ${
         this.search === null
@@ -236,7 +237,7 @@ export class PlanWizard extends LitElement {
                 aria-label=${t('Übungen suchen', 'Search exercises')}
                 .value=${this.search}
                 @input=${(e: Event) => (this.search = (e.target as HTMLInputElement).value)}
-              />${available.filter((e) => e.name.toLowerCase().includes(this.search!.toLowerCase())).map((e) => html`<button class="line plain wide" @click=${() => add(e.id)}>${e.name}　+</button>`)}`
+              />${available.filter((e) => exerciseLabel(e).toLowerCase().includes(this.search!.toLowerCase())).map((e) => html`<button class="line plain wide" @click=${() => add(e.id)}>${exerciseLabel(e)}　+</button>`)}`
       }
       ${!this.exercises.some((e) => !e.archived) ? html`<p>${t('Im Übungskatalog kannst du Übungen anlegen.', 'Create exercises in the catalog first.')}</p>` : nothing}`;
   }
@@ -262,7 +263,7 @@ export class PlanWizard extends LitElement {
           .checked=${!!this.increment && this.deload}
           @change=${(e: Event) => (this.deload = (e.target as HTMLInputElement).checked)}
       /></label>
-      ${ex && base ? html`<div class="field">${t('Vorschau', 'Preview')} · ${ex.name}${progressChart(Array.from({ length: this.weeks }, (_, i) => (!this.increment ? Number(base.target_rpe) : i === this.weeks - 1 && this.deload ? (ex.main ? 6 : 7) : Math.min(ex.main ? 9 : 10, Number(base.target_rpe) + this.increment * i))))}</div>` : nothing}`;
+      ${ex && base ? html`<div class="field">${t('Vorschau', 'Preview')} · ${exerciseLabel(ex)}${progressChart(Array.from({ length: this.weeks }, (_, i) => (!this.increment ? Number(base.target_rpe) : i === this.weeks - 1 && this.deload ? (ex.main ? 6 : 7) : Math.min(ex.main ? 9 : 10, Number(base.target_rpe) + this.increment * i))))}</div>` : nothing}`;
   }
   private review() {
     return html`<div class="block-card">
@@ -284,7 +285,7 @@ export class PlanWizard extends LitElement {
               <div class="grow">
                 <strong>${this.name(d)}</strong
                 ><small
-                  >${(this.slots[d] ?? []).map((id) => this.exercises.find((e) => e.id === id)?.name).join(', ') || '–'}</small
+                  >${(this.slots[d] ?? []).map((id) => exerciseLabel(this.exercises.find((e) => e.id === id)!)).join(', ') || '–'}</small
                 >
               </div>
             </div>`,

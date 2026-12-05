@@ -1,3 +1,5 @@
+import {languageControl} from '../../shared/language-control';
+import {t} from '../../shared/language';
 import { LitElement, html, nothing } from 'lit';
 import { auth } from '../../api/generated';
 import { ApiError } from '../../shared/api';
@@ -35,7 +37,7 @@ export class AuthView extends LitElement {
     const password = String(values.get('password') ?? '');
     this.error = '';
     if (this.mode === 'register' && password !== values.get('confirmation')) {
-      this.error = 'Die Passwörter stimmen nicht überein.';
+      this.error = t('Die Passwörter stimmen nicht überein.', 'The passwords do not match.');
       return;
     }
     this.busy = true;
@@ -53,14 +55,14 @@ export class AuthView extends LitElement {
       const status = error instanceof ApiError ? error.status : 0;
       this.error =
         status === 401
-          ? 'Die E-Mail oder das Passwort stimmt nicht.'
+          ? t('Die E-Mail oder das Passwort stimmt nicht.', 'The email or password is incorrect.')
           : status === 409
-            ? 'Registrierung nicht möglich. Melde dich an oder nutze eine andere E-Mail.'
+            ? t('Registrierung nicht möglich. Melde dich an oder nutze eine andere E-Mail.', 'Unable to register. Sign in or use a different email.')
             : status === 429
-              ? 'Zu viele Versuche. Bitte warte fünf Minuten und versuche es erneut.'
+              ? t('Zu viele Versuche. Bitte warte fünf Minuten und versuche es erneut.', 'Too many attempts. Wait five minutes and try again.')
               : status === 422
-                ? 'Bitte prüfe deine Eingaben. Verwende zur Registrierung mindestens 15 Zeichen für dein Passwort.'
-                : 'Die Anfrage konnte nicht abgeschlossen werden. Prüfe deine Verbindung und versuche die Anmeldung erneut.';
+                ? t('Bitte prüfe deine Eingaben. Verwende zur Registrierung mindestens 15 Zeichen für dein Passwort.', 'Check your details. Use at least 15 characters for your password.')
+                : t('Die Anfrage konnte nicht abgeschlossen werden. Prüfe deine Verbindung und versuche die Anmeldung erneut.', 'Check your connection and try signing in again.');
     } finally {
       this.busy = false;
     }
@@ -71,48 +73,48 @@ export class AuthView extends LitElement {
     const suffix = this.demo ? '?demo=1' : '';
     return html`<div class="auth-layout">
       <header class="auth-header">
-        <a class="auth-brand" href=${'/login' + suffix} aria-label="TrainingOS Anmeldung"
+        <a class="auth-brand" href=${'/login' + suffix} aria-label=${t('TrainingOS Anmeldung', 'TrainingOS sign-in')}
           >${icon('dumbbell')}<span>Training<span>OS</span></span></a
-        ><a class="text-button" href="/?demo=1">Vorschau ${icon('arrow')}</a>
+        ><div class="auth-languages">${languageControl()}<a class="text-button" href="/?demo=1">${t('Vorschau', 'Preview')} ${icon('arrow')}</a></div>
       </header>
       <main class="auth-main">
         <section class="auth-form-panel">
           <div class="auth-card" aria-labelledby="auth-title">
             <div class="auth-intro">
               <h1 id="auth-title">
-                ${register ? 'Dein Training beginnt hier.' : 'Willkommen zurück.'}
+                ${register ? t('Dein Training beginnt hier.', 'Your training starts here.') : t('Willkommen zurück.', 'Welcome back.')}
               </h1>
               <p>
-                ${register ? 'Dein Konto für Plan, Training und Fortschritt.' : 'Melde dich an und setze dein Training fort.'}
+                ${register ? t('Dein Konto für Plan, Training und Fortschritt.', 'Your account for training plans, sessions and progress.') : t('Melde dich an und setze dein Training fort.', 'Sign in to continue your training.')}
               </p>
             </div>
-            ${this.demo ? html`<div class="notice auth-preview">Du siehst die Vorschau. <a href=${register ? '/register' : '/login'}>Echte ${register ? 'Registrierung' : 'Anmeldung'} öffnen</a></div>` : nothing}
+            ${this.demo ? html`<div class="notice auth-preview">${t('Du siehst die Vorschau.', 'You are viewing the preview.')} <a href=${register ? '/register' : '/login'}>${register?t('Echte Registrierung öffnen','Open registration'):t('Echte Anmeldung öffnen','Open sign-in')}</a></div>` : nothing}
             ${this.error || this.connectionError ? html`<p class="notice error" role="alert">${this.error || this.connectionError}</p>` : nothing}
             <form
               class="auth-form"
-              aria-label=${register ? 'Registrierung' : 'Anmeldung'}
+              aria-label=${register ? t('Registrierung', 'Registration') : t('Anmeldung', 'Sign-in')}
               @submit=${this.submit}
             >
               <label
-                >E-Mail<input
+                >${t('E-Mail', 'Email')}<input
                   name="email"
                   type="email"
                   autocomplete="email"
                   autocapitalize="none"
                   spellcheck="false"
-                  placeholder="du@beispiel.de"
+                  placeholder=${t('du@beispiel.de','you@example.com')}
                   maxlength="254"
                   required
                   ?disabled=${this.busy}
               /></label>
               <label
-                >Passwort<span class="password-input"
+                >${t('Passwort', 'Password')}<span class="password-input"
                   ><input
-                    aria-label="Passwort"
+                    aria-label=${t('Passwort', 'Password')}
                     name="password"
                     type=${this.showPassword ? 'text' : 'password'}
                     autocomplete=${register ? 'new-password' : 'current-password'}
-                    placeholder=${register ? 'Mindestens 15 Zeichen' : 'Dein Passwort'}
+                    placeholder=${register ? t('Mindestens 15 Zeichen', 'At least 15 characters') : t('Dein Passwort', 'Your password')}
                     minlength=${register ? 15 : 1}
                     maxlength="128"
                     aria-describedby=${register ? 'password-hint' : nothing}
@@ -121,7 +123,7 @@ export class AuthView extends LitElement {
                   /><button
                     type="button"
                     class="bare-icon"
-                    aria-label=${this.showPassword ? 'Passwort verbergen' : 'Passwort anzeigen'}
+                    aria-label=${this.showPassword ? t('Passwort verbergen', 'Hide password') : t('Passwort anzeigen', 'Show password')}
                     aria-pressed=${this.showPassword}
                     @click=${() => {
                       this.showPassword = !this.showPassword;
@@ -134,10 +136,10 @@ export class AuthView extends LitElement {
               ${
                 register
                   ? html`<p class="auth-hint" id="password-hint">
-                        Mindestens 15 Zeichen. Eine längere Wortfolge funktioniert gut.
+                        ${t('Mindestens 15 Zeichen. Eine längere Wortfolge funktioniert gut.', 'Use at least 15 characters. A long passphrase works well.')}
                       </p>
                       <label
-                        >Passwort wiederholen<input
+                        >${t('Passwort wiederholen', 'Confirm password')}<input
                           name="confirmation"
                           type=${this.showPassword ? 'text' : 'password'}
                           autocomplete="new-password"
@@ -154,14 +156,14 @@ export class AuthView extends LitElement {
                 aria-busy=${this.busy}
               >
                 <span
-                  >${this.busy ? 'Einen Moment …' : register ? 'Konto erstellen' : 'Anmelden'}</span
+                  >${this.busy ? t('Einen Moment …', 'Please wait…') : register ? t('Konto erstellen', 'Create account') : t('Anmelden', 'Sign in')}</span
                 >${!this.busy ? icon('arrow') : nothing}
               </button>
             </form>
             <p class="auth-switch">
-              ${register ? 'Du hast bereits ein Konto?' : 'Noch kein Konto?'}
+              ${register ? t('Du hast bereits ein Konto?', 'Already have an account?') : t('Noch kein Konto?', 'New here?')}
               <a href=${(register ? '/login' : '/register') + suffix}
-                >${register ? 'Jetzt anmelden' : 'Jetzt registrieren'}</a
+                >${register ? t('Jetzt anmelden', 'Sign in') : t('Jetzt registrieren', 'Register')}</a
               >
             </p>
           </div>

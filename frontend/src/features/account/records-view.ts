@@ -1,3 +1,5 @@
+import {exerciseLabel} from '../../shared/exercise-label';
+import {t} from '../../shared/language';
 import { LitElement, html, nothing } from 'lit';
 import { trainingSessions } from '../../api/generated';
 import type { TrainingSession, Transport, User } from '../../shared/types';
@@ -53,14 +55,14 @@ export class RecordsView extends LitElement {
           slot.sets.map((set) => ({
             ...set,
             exercise_id: slot.exercise_id,
-            exercise: slot.exercise_name,
+            exercise: exerciseLabel(slot),
             category: slot.category,
             session_id: session.id,
           })),
         ),
     );
     const ids = [...new Set(main.map((s) => s.exercise_id))];
-    return html`${this.error ? html`<div class="notice error" role="alert">${this.error}<button class="text-button" @click=${this.load}>Erneut laden</button></div>` : nothing}${
+    return html`${this.error ? html`<div class="notice error" role="alert">${this.error}<button class="text-button" @click=${this.load}>${t('Erneut laden', 'Reload')}</button></div>` : nothing}${
       this.loading
         ? html`<div class="empty" role="status"><span class="loader"></span></div>`
         : html`<div class="records-grid">
@@ -83,7 +85,7 @@ export class RecordsView extends LitElement {
                   <value-chart
                     .items=${sets.map((s) => ({ label: dateLabel(s.recorded_at), value: Number(s.e1rm) }))}
                     .unit=${this.user.unit}
-                    label="e1RM (erfasste Sätze)"
+                    label=${t('e1RM (erfasste Sätze)', 'e1RM (recorded sets)')}
                   ></value-chart>
                   <p class="muted">
                     ${dateLabel(best.recorded_at)} · ${formatNumber(best.weight)} ${this.user.unit}
@@ -92,7 +94,7 @@ export class RecordsView extends LitElement {
                 </section>`;
               })}
             </div>
-            ${!ids.length ? empty('Noch keine Bestleistungen', 'Erfasse deine ersten Sätze in einer Hauptübung.') : nothing}`
+            ${!ids.length ? empty(t('Noch keine Bestleistungen', 'No personal records yet'), t('Erfasse deine ersten Sätze in einer Hauptübung.', 'Record a set for a main lift to see your personal records.')) : nothing}`
     }`;
   }
 }

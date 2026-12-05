@@ -1,3 +1,5 @@
+import {exerciseLabel} from '../../shared/exercise-label';
+import {t} from '../../shared/language';
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { plans as api } from '../../api/generated';
@@ -103,7 +105,7 @@ export class PlansView extends LitElement {
   private mutate(action: () => Promise<Plan>) {
     return this.act(async () => {
       this.accept(await action());
-      this.message = 'Gespeichert.';
+      this.message = t('Gespeichert.', 'Saved.');
     });
   }
   private move(day: TrainingDay, index: number, delta: number) {
@@ -142,7 +144,7 @@ export class PlansView extends LitElement {
           { transport: this.api },
         ),
       );
-      this.message = 'Vorgabe gespeichert.';
+      this.message = t('Vorgabe gespeichert.', 'Target saved.');
     });
   }
   private errorNotice() {
@@ -152,8 +154,8 @@ export class PlansView extends LitElement {
     const plan = this.plan;
     return html`<dialog class="modal wide-modal" aria-labelledby="plan-title" @cancel=${this.close}>
       <div class="panel-heading">
-        <h2 id="plan-title">Planeinstellungen</h2>
-        <button class="bare-icon" aria-label="Schließen" @click=${this.close}>
+        <h2 id="plan-title">${t('Planeinstellungen', 'Plan settings')}</h2>
+        <button class="bare-icon" aria-label=${t('Schließen', 'Close')} @click=${this.close}>
           ${icon('close')}
         </button>
       </div>
@@ -175,22 +177,22 @@ export class PlansView extends LitElement {
               ),
             );
             this.editing = false;
-            this.message = 'Plan gespeichert.';
+            this.message = t('Plan gespeichert.', 'Plan saved.');
           });
         }}
       >
         <label
-          >Titel<input name="title" required maxlength="200" .value=${plan.title} autofocus
+          >${t('Titel', 'Title')}<input name="title" required maxlength="200" .value=${plan.title} autofocus
         /></label>
         <div class="input-grid">
           <label
-            >Startdatum<input
+            >${t('Startdatum', 'Start date')}<input
               type="date"
               name="start_date"
               required
               .value=${plan.start_date} /></label
           ><label
-            >Wochen<input name="weeks" type="number" disabled .value=${String(plan.weeks)}
+            >${t('Wochen', 'Weeks')}<input name="weeks" type="number" disabled .value=${String(plan.weeks)}
           /></label>
         </div>
         <label class="check-label"
@@ -198,15 +200,15 @@ export class PlansView extends LitElement {
             type="checkbox"
             name="recommendations"
             .checked=${plan.recommendations}
-          />Gewichtsempfehlungen aktivieren</label
+          />${t('Gewichtsempfehlungen aktivieren', 'Enable weight recommendations')}</label
         >
         <div class="actions modal-actions">
-          <button class="secondary" type="button" @click=${this.close}>Abbrechen</button
-          ><button class="primary" ?disabled=${this.busy}>Speichern</button>
+          <button class="secondary" type="button" @click=${this.close}>${t('Abbrechen', 'Cancel')}</button
+          ><button class="primary" ?disabled=${this.busy}>${t('Speichern', 'Save')}</button>
         </div>
       </form>
       <details>
-        <summary>Trainingstage bearbeiten</summary>
+        <summary>${t('Trainingstage bearbeiten', 'Edit training days')}</summary>
         ${plan.days.map(
           (day) =>
             html`<form
@@ -225,7 +227,7 @@ export class PlansView extends LitElement {
             >
               <label>Name<input name="name" required maxlength="200" .value=${day.name} /></label
               ><label
-                >Wochentag<training-select
+                >${t('Wochentag', 'Weekday')}<training-select
                   ><select name="weekday">
                     ${weekdays.map((name, i) => html`<option value=${i} ?selected=${day.weekday === i}>${name}</option>`)}
                   </select></training-select
@@ -250,14 +252,14 @@ export class PlansView extends LitElement {
       @cancel=${this.close}
     >
       <div class="panel-heading">
-        <h2 id="progression-title">Auto-Progression</h2>
-        <button class="bare-icon" aria-label="Schließen" @click=${this.close}>
+        <h2 id="progression-title">${t('Auto-Progression', 'Automatic progression')}</h2>
+        <button class="bare-icon" aria-label=${t('Schließen', 'Close')} @click=${this.close}>
           ${icon('close')}
         </button>
       </div>
       ${this.errorNotice()}
       <p class="muted">
-        Erzeuge die Folgewochen aus Woche 1 und prüfe die Vorgaben vor der Übernahme.
+        ${t('Erzeuge die Folgewochen aus Woche 1 und prüfe die Vorgaben vor der Übernahme.', 'Generate later weeks from week one and review the targets before applying.')}
       </p>
       <form
         class="progression-form"
@@ -272,15 +274,15 @@ export class PlansView extends LitElement {
         }}
       >
         <label
-          >RPE-Steigerung<training-select
+          >${t('RPE-Steigerung', 'RPE increase')}<training-select
             ><select name="increment">
-              <option value="0.5">+0,5 pro Woche</option>
-              <option value="1">+1 pro Woche</option>
+              <option value="0.5">${t('+0,5 pro Woche', '+0.5 per week')}</option>
+              <option value="1">${t('+1 pro Woche', '+1 per week')}</option>
             </select></training-select
           ></label
         ><label class="check-label"
-          ><input type="checkbox" name="deload" checked />Letzte Woche als Deload</label
-        ><button class="secondary" ?disabled=${this.busy}>Vorschau erstellen</button>
+          ><input type="checkbox" name="deload" checked />${t('Letzte Woche als Deload', 'Deload in the final week')}</label
+        ><button class="secondary" ?disabled=${this.busy}>${t('Vorschau erstellen', 'Generate preview')}</button>
       </form>
       ${
         this.preview
@@ -290,13 +292,13 @@ export class PlansView extends LitElement {
                   html`<h3>${day.name}</h3>
                     ${day.slots.map(
                       (slot) =>
-                        html`<p>${slot.exercise_name}</p>
+                        html`<p>${exerciseLabel(slot)}</p>
                           <div class="week-chips">
                             ${slot.prescriptions.map((rx) => html`<span>W${rx.week}<strong>${rx.sets} × ${rx.reps}</strong>${this.user.effort_scale.toUpperCase()} ${rx.target_effort}</span>`)}
                           </div>`,
                     )}`,
               )}
-              <p class="muted">Ersetzt auch manuell gepflegte Vorgaben der Folgewochen.</p>
+              <p class="muted">${t('Ersetzt auch manuell gepflegte Vorgaben der Folgewochen.', 'This also replaces manually edited targets in later weeks.')}</p>
               <div class="actions modal-actions">
                 <button
                   class="secondary"
@@ -304,7 +306,7 @@ export class PlansView extends LitElement {
                     this.preview = null;
                   }}
                 >
-                  Verwerfen</button
+                  ${t('Verwerfen', 'Discard')}</button
                 ><button
                   class="primary"
                   ?disabled=${this.busy}
@@ -319,24 +321,24 @@ export class PlansView extends LitElement {
                       );
                       this.preview = null;
                       this.progressing = false;
-                      this.message = 'Progression übernommen.';
+                      this.message = t('Progression übernommen.', 'Progression applied.');
                     })}
                 >
-                  Folgewochen ersetzen
+                  ${t('Folgewochen ersetzen', 'Replace later weeks')}
                 </button>
               </div>
             </div>`
           : nothing
       }
       <details>
-        <summary>Woche ${this.week} unverändert in Folgewochen kopieren</summary>
-        <p class="muted">Überschreibt die vorhandenen Vorgaben der Folgewochen.</p>
+        <summary>${t('Woche', 'Week')} ${this.week} ${t('unverändert in Folgewochen kopieren', 'to later weeks')}</summary>
+        <p class="muted">${t('Überschreibt die vorhandenen Vorgaben der Folgewochen.', 'This replaces existing targets in later weeks.')}</p>
         <button
           class="secondary"
           ?disabled=${this.busy}
           @click=${() => this.mutate(() => api.copyWeekForward(plan.id, this.week, { transport: this.api }))}
         >
-          Vorgaben übernehmen
+          ${t('Vorgaben übernehmen', 'Apply targets')}
         </button>
       </details>
     </dialog>`;
@@ -350,7 +352,7 @@ export class PlansView extends LitElement {
             plan
               ? html`<training-select
                     ><select
-                      aria-label="Trainingsplan auswählen"
+                      aria-label=${t('Trainingsplan auswählen', 'Choose plan')}
                       .value=${plan.id}
                       @change=${(e: Event) => {
                         this.selected = (e.target as HTMLSelectElement).value;
@@ -368,7 +370,7 @@ export class PlansView extends LitElement {
               : nothing
           }
         </div>
-        <a class="secondary" href=${'/plans/new' + location.search}>${icon('plus')} Neuer Plan</a>
+        <a class="secondary" href=${'/plans/new' + location.search}>${icon('plus')} ${t('Neuer Plan', 'New plan')}</a>
       </div>
       ${!(this.editing || this.progressing || this.sharing) ? this.errorNotice() : nothing}${this.message ? html`<div class="notice success" role="status">${this.message}</div>` : nothing}
       ${
@@ -381,7 +383,7 @@ export class PlansView extends LitElement {
                       this.editing = true;
                     }}
                   >
-                    ${icon('settings')} Einstellungen</button
+                    ${icon('settings')} ${t('Einstellungen', 'Settings')}</button
                   ><button
                     class="text-button"
                     @click=${() => {
@@ -389,13 +391,13 @@ export class PlansView extends LitElement {
                       this.preview = null;
                     }}
                   >
-                    ${icon('activity')} Auto-Progression</button
+                    ${icon('activity')} ${t('Auto-Progression', 'Automatic progression')}</button
                   ><button
                     class="text-button"
                     ?disabled=${this.busy}
                     @click=${() => this.mutate(() => api.duplicatePlan(plan.id, { title: `${plan.title} · Kopie`, start_date: today() }, { transport: this.api }))}
                   >
-                    ${icon('copy')} Duplizieren</button
+                    ${icon('copy')} ${t('Duplizieren', 'Duplicate')}</button
                   ><button
                     class="text-button"
                     ?disabled=${this.busy}
@@ -406,7 +408,7 @@ export class PlansView extends LitElement {
                         this.sharing = true;
                       })}
                   >
-                    ${icon('share')} Teilen
+                    ${icon('share')} ${t('Teilen', 'Share')}
                   </button>
                 </div>
                 <button
@@ -414,21 +416,21 @@ export class PlansView extends LitElement {
                   ?disabled=${this.busy}
                   @click=${() => this.mutate(() => api.setPlanStatus(plan.id, { status: plan.status === 'active' ? 'archived' : 'active' }, { transport: this.api }))}
                 >
-                  ${plan.status === 'active' ? 'Archivieren' : 'Aktivieren'}
+                  ${plan.status === 'active' ? t('Archivieren', 'Archive') : t('Aktivieren', 'Activate')}
                 </button>
               </div>
               <div class="training-context">
-                <span>${weekdays[day.weekday]} · ${day.name} · Woche ${this.week}</span
+                <span>${weekdays[day.weekday]} · ${day.name} ${t('· Woche', '· Week')} ${this.week}</span
                 ><button
                   class="text-button"
                   ?disabled=${this.busy || !day.slots.length || day.slots.some((s) => !s.prescriptions.some((p) => p.week === this.week))}
                   @click=${() => this.dispatchEvent(new CustomEvent('start-training', { detail: { plan_id: plan.id, day_id: day.id, week: this.week }, bubbles: true }))}
                 >
-                  ${icon('play')} Trainieren
+                  ${icon('play')} ${t('Trainieren', 'Train')}
                 </button>
               </div>
               <div class="training-pagination overview-pagination">
-                <div class="day-pagination" role="group" aria-label="Trainingstag auswählen">
+                <div class="day-pagination" role="group" aria-label=${t('Trainingstag auswählen', 'Choose training day')}>
                   ${plan.days.map(
                     (d, i) =>
                       html`<button
@@ -447,7 +449,7 @@ export class PlansView extends LitElement {
                 <div class="week-navigation">
                   <button
                     class="bare-icon"
-                    aria-label="Vorherige Woche"
+                    aria-label=${t('Vorherige Woche', 'Previous week')}
                     ?disabled=${this.week <= 1}
                     @click=${() => {
                       this.week--;
@@ -457,7 +459,7 @@ export class PlansView extends LitElement {
                   ><span>W${this.week} / ${plan.weeks}</span
                   ><button
                     class="bare-icon"
-                    aria-label="Nächste Woche"
+                    aria-label=${t('Nächste Woche', 'Next week')}
                     ?disabled=${this.week >= plan.weeks}
                     @click=${() => {
                       this.week++;
@@ -471,34 +473,34 @@ export class PlansView extends LitElement {
                 `${plan.id}-${day.id}-${this.week}`,
                 html`<div class="plan-sheet">
                   <div class="plan-column-headings">
-                    <span>Kategorie</span><span>Übung</span><span>Sätze</span><span>Wdh.</span
+                    <span>${t('Kategorie', 'Category')}</span><span>${t('Übung', 'Exercise')}</span><span>${t('Sätze', 'Sets')}</span><span>${t('Wdh.', 'Reps')}</span
                     ><span>${this.user.effort_scale.toUpperCase()}</span><span>Pause (s)</span
-                    ><span>Notiz</span><span></span>
+                    ><span>${t('Notiz', 'Note')}</span><span></span>
                   </div>
                   ${day.slots.map((slot, i) => {
                     const rx = slot.prescriptions.find((p) => p.week === this.week);
                     return html`<form
                       class="plan-sheet-row"
-                      aria-label=${`Vorgabe für ${slot.exercise_name}`}
+                      aria-label=${`Vorgabe für ${exerciseLabel(slot)}`}
                       @submit=${(e: Event) => this.prescription(e, day, slot)}
                     >
                       <div class="sheet-exercise-heading">
                         <span class="row-number">${String(i + 1).padStart(2, '0')}</span>
-                        <h2>${slot.exercise_name}</h2>
+                        <h2>${exerciseLabel(slot)}</h2>
                         <span>${categories[slot.category]}</span>
                       </div>
                       <div class="plan-field plan-category">
-                        <span class="field-label">Kategorie</span
+                        <span class="field-label">${t('Kategorie', 'Category')}</span
                         ><span>${categories[slot.category]}</span>
                       </div>
                       <div class="plan-field plan-exercise-name">
-                        <span class="field-label">Übung</span
+                        <span class="field-label">${t('Übung', 'Exercise')}</span
                         ><span
-                          >${slot.exercise_name}${!rx ? html`<small class="missing-prescription">Vorgabe fehlt</small>` : nothing}</span
+                          >${exerciseLabel(slot)}${!rx ? html`<small class="missing-prescription">${t('Vorgabe fehlt', 'Missing target')}</small>` : nothing}</span
                         >
                       </div>
                       <label class="plan-field"
-                        ><span class="field-label">Sätze</span
+                        ><span class="field-label">${t('Sätze', 'Sets')}</span
                         ><input
                           name="sets"
                           type="number"
@@ -508,7 +510,7 @@ export class PlansView extends LitElement {
                           required
                           .value=${String(rx?.sets ?? 3)} /></label
                       ><label class="plan-field"
-                        ><span class="field-label">Wdh.</span
+                        ><span class="field-label">${t('Wdh.', 'Reps')}</span
                         ><input
                           name="reps"
                           type="number"
@@ -540,7 +542,7 @@ export class PlansView extends LitElement {
                           required
                           .value=${String(slot.rest_seconds)} /></label
                       ><label class="plan-field plan-note"
-                        ><span class="field-label">Notiz</span
+                        ><span class="field-label">${t('Notiz', 'Note')}</span
                         ><input
                           name="note"
                           maxlength="2000"
@@ -551,14 +553,14 @@ export class PlansView extends LitElement {
                         <button
                           class="bare-icon"
                           ?disabled=${this.busy}
-                          aria-label=${`Vorgabe für ${slot.exercise_name} speichern`}
+                          aria-label=${`Vorgabe für ${exerciseLabel(slot)} speichern`}
                         >
                           ${icon('save')}</button
                         ><button
                           type="button"
                           class="bare-icon"
                           ?disabled=${this.busy || i === 0}
-                          aria-label=${`${slot.exercise_name} nach oben`}
+                          aria-label=${`${exerciseLabel(slot)} nach oben`}
                           @click=${() => this.move(day, i, -1)}
                         >
                           ${icon('chevron-left')}</button
@@ -566,7 +568,7 @@ export class PlansView extends LitElement {
                           type="button"
                           class="bare-icon"
                           ?disabled=${this.busy || i === day.slots.length - 1}
-                          aria-label=${`${slot.exercise_name} nach unten`}
+                          aria-label=${`${exerciseLabel(slot)} nach unten`}
                           @click=${() => this.move(day, i, 1)}
                         >
                           ${icon('chevron-right')}</button
@@ -574,7 +576,7 @@ export class PlansView extends LitElement {
                           type="button"
                           class="bare-icon"
                           ?disabled=${this.busy}
-                          aria-label=${`${slot.exercise_name} entfernen`}
+                          aria-label=${`${exerciseLabel(slot)} entfernen`}
                           @click=${() => this.mutate(() => api.removeExerciseSlot(plan.id, day.id, slot.id, { transport: this.api }))}
                         >
                           ${icon('close')}
@@ -586,7 +588,7 @@ export class PlansView extends LitElement {
               )}
               <button
                 class="add-row"
-                aria-label="Übung hinzufügen"
+                aria-label=${t('Übung hinzufügen', 'Add exercise')}
                 @click=${() => {
                   this.adding = !this.adding;
                 }}
@@ -616,10 +618,10 @@ export class PlansView extends LitElement {
                       }}
                     >
                       <label
-                        >Übung<training-select
+                        >${t('Übung', 'Exercise')}<training-select
                           ><select name="exercise_id" required>
-                            <option value="">Übung wählen …</option>
-                            ${this.exercises.filter((e) => !e.archived).map((e) => html`<option value=${e.id}>${e.name}</option>`)}
+                            <option value="">${t('Übung wählen …', 'Choose exercise…')}</option>
+                            ${this.exercises.filter((e) => !e.archived).map((e) => html`<option value=${e.id}>${exerciseLabel(e)}</option>`)}
                           </select></training-select
                         ></label
                       ><label
@@ -628,16 +630,16 @@ export class PlansView extends LitElement {
                           name="rest_seconds"
                           min="0"
                           max="3600"
-                          placeholder="Kategorie-Standard" /></label
+                          placeholder=${t('Kategorie-Standard', 'Category default')} /></label
                       ><button class="secondary" ?disabled=${this.busy}>
-                        ${icon('plus')} Hinzufügen
+                        ${icon('plus')} ${t('Hinzufügen', 'Add')}
                       </button>
                     </form>`
                   : nothing
               } `
           : empty(
-              'Dein erster Trainingsplan',
-              'Lege einen Plan mit Trainingstagen und Wochenvorgaben an.',
+              t('Dein erster Trainingsplan', 'Your first plan'),
+              t('Lege einen Plan mit Trainingstagen und Wochenvorgaben an.', 'Create a plan with training days and weekly targets.'),
             )
       }
       ${this.editing ? this.metadata() : this.progressing ? this.progressionDialog() : nothing}
@@ -645,15 +647,15 @@ export class PlansView extends LitElement {
         this.sharing
           ? html`<dialog class="modal" aria-labelledby="share-title" @cancel=${this.close}>
               <div class="panel-heading">
-                <h2 id="share-title">Plan als Vorlage teilen</h2>
-                <button class="bare-icon" aria-label="Schließen" @click=${this.close}>
+                <h2 id="share-title">${t('Plan als Vorlage teilen', 'Share plan as template')}</h2>
+                <button class="bare-icon" aria-label=${t('Schließen', 'Close')} @click=${this.close}>
                   ${icon('close')}
                 </button>
               </div>
               ${this.errorNotice()}
-              <p>Die Vorlage enthält deinen Plan und keine erfassten Trainings.</p>
-              <label>Vorlagen-Token<input readonly .value=${this.shareToken} /></label>
-              <p class="muted">Der Token kann über „Vorlage importieren“ übernommen werden.</p>
+              <p>${t('Die Vorlage enthält deinen Plan und keine erfassten Trainings.', 'The template contains your plan. Your training history stays private.')}</p>
+              <label>${t('Vorlagen-Token', 'Template code')}<input readonly .value=${this.shareToken} /></label>
+              <p class="muted">${t('Der Token kann über „Vorlage importieren“ übernommen werden.', 'Enter the code under Import template.')}</p>
               <div class="actions modal-actions">
                 <button
                   class="secondary"
@@ -663,18 +665,18 @@ export class PlansView extends LitElement {
                       await api.revokePlanTemplate(this.shareToken, { transport: this.api });
                       this.sharing = false;
                       this.shareToken = '';
-                      this.message = 'Freigabe widerrufen.';
+                      this.message = t('Freigabe widerrufen.', 'Sharing revoked.');
                     })}
                 >
-                  Freigabe widerrufen</button
-                ><button class="primary" @click=${this.close}>Fertig</button>
+                  ${t('Freigabe widerrufen', 'Revoke sharing')}</button
+                ><button class="primary" @click=${this.close}>${t('Fertig', 'Done')}</button>
               </div>
             </dialog>`
           : nothing
       }
       <details class="template-import">
-        <summary>Plan löschen</summary>
-        <p>Aufgezeichnete Trainingseinheiten bleiben im Verlauf erhalten.</p>
+        <summary>${t('Plan löschen', 'Delete plan')}</summary>
+        <p>${t('Aufgezeichnete Trainingseinheiten bleiben im Verlauf erhalten.', 'Recorded sessions stay in your history.')}</p>
         <button
           class="secondary"
           ?disabled=${this.busy}
@@ -684,11 +686,11 @@ export class PlansView extends LitElement {
               this.dispatchEvent(new CustomEvent('plan-deleted', { bubbles: true }));
             })}
         >
-          Plan endgültig löschen
+          ${t('Plan endgültig löschen', 'Permanently delete plan')}
         </button>
       </details>
       <details class="template-import">
-        <summary>Vorlage importieren</summary>
+        <summary>${t('Vorlage importieren', 'Import template')}</summary>
         <form
           class="stack"
           @submit=${(e: Event) => {
@@ -701,18 +703,18 @@ export class PlansView extends LitElement {
                   { transport: this.api },
                 ),
               );
-              this.message = 'Vorlage importiert.';
+              this.message = t('Vorlage importiert.', 'Template imported.');
             });
           }}
         >
-          <label>Vorlagen-Token<input name="token" required /></label>
+          <label>${t('Vorlagen-Token', 'Template code')}<input name="token" required /></label>
           <div class="input-grid">
-            <label>Titel<input name="title" required maxlength="200" /></label
+            <label>${t('Titel', 'Title')}<input name="title" required maxlength="200" /></label
             ><label
-              >Startdatum<input name="start_date" type="date" required .value=${today()}
+              >${t('Startdatum', 'Start date')}<input name="start_date" type="date" required .value=${today()}
             /></label>
           </div>
-          <button class="secondary" ?disabled=${this.busy}>Vorlage importieren</button>
+          <button class="secondary" ?disabled=${this.busy}>${t('Vorlage importieren', 'Import template')}</button>
         </form>
       </details>`;
   }

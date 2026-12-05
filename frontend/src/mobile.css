@@ -570,3 +570,5 @@ html {
 .live .line strong {
   font-weight: 500;
 }
+
+.auth-languages{display:flex;align-items:center;gap:12px}.auth-languages select{font-size:13px;width:auto;min-height:34px;border-radius:20px;padding:4px 8px}.language-choice{flex-direction:row}

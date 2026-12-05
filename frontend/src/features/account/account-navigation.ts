@@ -1,10 +1,11 @@
+import {t} from '../../shared/language';
 import { html, nothing } from 'lit';
 
 export function accountNavigation(current: 'account' | 'settings', demo = false) {
-  return html`<nav class="account-tabs" aria-label="Kontobereiche">
+  return html`<nav class="account-tabs" aria-label=${t('Kontobereiche', 'Account sections')}>
     ${[
-      { page: 'account', label: 'Konto', path: '/profile' },
-      { page: 'settings', label: 'Einstellungen', path: '/profile/settings' },
+      { page: 'account', label: t('Konto', 'Account'), path: '/profile' },
+      { page: 'settings', label: t('Einstellungen', 'Settings'), path: '/profile/settings' },
     ].map(
       (item) =>
         html`<a
