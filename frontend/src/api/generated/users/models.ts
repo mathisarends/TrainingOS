@@ -38,13 +38,11 @@ export interface UserResponse {
  */
 export interface AuthenticationRequiredProblem {
   type: 'urn:trainingos:problem/authentication_required';
-  title: 'Authentication required';
+  title: string;
   status: 401;
   code: 'authentication_required';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -53,13 +51,11 @@ export interface AuthenticationRequiredProblem {
  */
 export interface ForbiddenProblem {
   type: 'urn:trainingos:problem/forbidden';
-  title: 'Request forbidden';
+  title: string;
   status: 403;
   code: 'forbidden';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -68,13 +64,11 @@ export interface ForbiddenProblem {
  */
 export interface NotFoundProblem {
   type: 'urn:trainingos:problem/not_found';
-  title: 'Resource not found';
+  title: string;
   status: 404;
   code: 'not_found';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -83,13 +77,11 @@ export interface NotFoundProblem {
  */
 export interface StateConflictProblem {
   type: 'urn:trainingos:problem/state_conflict';
-  title: 'State conflict';
+  title: string;
   status: 409;
   code: 'state_conflict';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -98,13 +90,56 @@ export interface StateConflictProblem {
  */
 export interface InvalidInputProblem {
   type: 'urn:trainingos:problem/invalid_input';
-  title: 'Invalid input';
+  title: string;
   status: 422;
   code: 'invalid_input';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
+  [key: string]: unknown;
+}
+
+export type RequestValidationProblemErrorsItemIn =
+  (typeof RequestValidationProblemErrorsItemIn)[keyof typeof RequestValidationProblemErrorsItemIn];
+
+export const RequestValidationProblemErrorsItemIn = {
+  path: 'path',
+  query: 'query',
+  header: 'header',
+  cookie: 'cookie',
+} as const;
+
+export type RequestValidationProblemErrorsItem = {
+  code: string;
+  detail: string;
+  pointer?: string;
+  parameter?: string;
+  in?: RequestValidationProblemErrorsItemIn;
+};
+
+/**
+ * RFC 9457 Problem Details with a stable application code.
+ */
+export interface RequestValidationProblem {
+  type: 'urn:trainingos:problem/request_validation_error';
+  title: string;
+  status: 422;
+  code: 'request_validation_error';
+  detail?: string;
+  instance?: string;
+  errors: RequestValidationProblemErrorsItem[];
+  [key: string]: unknown;
+}
+
+/**
+ * RFC 9457 Problem Details with a stable application code.
+ */
+export interface InternalServerProblem {
+  type: 'urn:trainingos:problem/internal_server_error';
+  title: string;
+  status: 500;
+  code: 'internal_server_error';
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 

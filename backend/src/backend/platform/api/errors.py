@@ -1,4 +1,4 @@
-from fastapi_canon import Error, ErrorRegistry
+from fastapi_canon import Error
 
 from backend.shared import (
     AuthenticationRequired,
@@ -17,7 +17,6 @@ authentication_required = Error(
     title="Authentication required",
     detail="Sign in to continue.",
     headers={"WWW-Authenticate": "Bearer"},
-    openapi_headers={"WWW-Authenticate": {"schema": {"type": "string"}}},
 )
 not_found = Error(
     NotFound,
@@ -57,17 +56,4 @@ rate_limited = Error(
     title="Too many attempts",
     detail="Too many sign-in attempts. Please wait five minutes and try again.",
     headers={"Retry-After": "300"},
-    openapi_headers={"Retry-After": {"schema": {"type": "string"}}},
-)
-errors = ErrorRegistry(
-    name="trainingos",
-    errors=[
-        authentication_required,
-        not_found,
-        conflict,
-        invalid_input,
-        forbidden,
-        provider_unavailable,
-        rate_limited,
-    ],
 )

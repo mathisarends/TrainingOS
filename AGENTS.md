@@ -10,7 +10,7 @@ The separate statistics and plan-comparison feature is outside the current scope
 - Domain is framework-free; application depends on nominal domain ports, never adapters.
 - Put HTTP schemas/mappers in presentation and SQL/Google adapters in infrastructure.
 - Keep feature assembly in `feature.py`, and package facades free of composition side effects.
-- Use Canon `Feature`, `Composition`, `CanonRouter` and Problem Details contracts.
+- Use Canon `Feature`, `Composition`, `fastapi_canon.APIRouter` and Problem Details contracts.
 - Inject dependencies with Dishka. The function request scope owns commit/rollback.
 - Every owned query includes `user_id`. Keep owner row locks for aggregate mutations.
 - Never mutate recorded training-session snapshots when editing a plan or exercise catalog.

@@ -1,6 +1,7 @@
 import asyncio
 
 from alembic import context
+from fastapi_canon.integrations.database import run_alembic_environment
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
@@ -41,7 +42,9 @@ async def online() -> None:
     await engine.dispose()
 
 
-if context.is_offline_mode():
+if "connection" in config.attributes:
+    run_alembic_environment()
+elif context.is_offline_mode():
     offline()
 else:
     asyncio.run(online())

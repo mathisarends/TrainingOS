@@ -1,17 +1,57 @@
-from fastapi_canon import Feature
+from dishka import Provider, Scope, provide
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi_canon import APIRouter, Composition, ErrorOptions, Feature
+from fastapi_canon.integrations.database import Database
+from sqlmodel.ext.asyncio.session import AsyncSession
+from starlette.middleware import Middleware
 
 from backend.features.auth.feature import feature as auth
 from backend.features.exercises.feature import feature as exercises
 from backend.features.plans.feature import feature as plans
 from backend.features.training_sessions.feature import feature as training_sessions
 from backend.features.users.feature import feature as users
-from backend.platform.database.di import DatabaseProvider
+from backend.platform.database.migrations import MIGRATIONS
+from backend.settings import AppSettings
 
-FEATURES = (
-    Feature(name="database", providers=[DatabaseProvider]),
-    auth,
-    users,
-    exercises,
-    plans,
-    training_sessions,
-)
+
+class SettingsProvider(Provider):
+    def __init__(self, settings: AppSettings) -> None:
+        super().__init__(scope=Scope.APP)
+        self._settings = settings
+
+    @provide
+    def settings(self) -> AppSettings:
+        return self._settings
+
+
+def create_composition(settings: AppSettings, *extra_features: Feature) -> Composition:
+    return Composition(
+        features=(
+            Feature(name="settings", providers=[SettingsProvider(settings)]),
+            auth,
+            users,
+            exercises,
+            plans,
+            training_sessions,
+            *extra_features,
+        ),
+        router_factory=lambda: APIRouter(prefix="/api/v1"),
+        errors=ErrorOptions(type_base="urn:trainingos:problem"),
+        integrations=[
+            Database(
+                url=settings.database_url,
+                session_class=AsyncSession,
+                engine_options={"pool_pre_ping": True},
+                migrations=MIGRATIONS,
+            ),
+        ],
+        outer_middleware=[
+            Middleware(
+                CORSMiddleware,
+                allow_origins=settings.allowed_origins,
+                allow_credentials=True,
+                allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+                allow_headers=["Authorization", "Content-Type"],
+            ),
+        ],
+    )

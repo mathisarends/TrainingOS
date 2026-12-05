@@ -1,14 +1,14 @@
 from typing import Annotated
 from uuid import UUID
 
-from dishka.integrations.fastapi import FromDishka
 from fastapi import Query
+from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.presentation import CurrentUser
 from backend.features.training.domain import effort_to_rpe
 from backend.features.training_sessions.application import TrainingSessionService
 from backend.features.users.domain import EffortScale
-from backend.platform.api.router import protected_router
+from backend.platform.api.router import protected_errors
 
 from .mapper import to_feedback_response, to_guidance_response, to_list_response, to_response
 from .schemas import (
@@ -23,7 +23,7 @@ from .schemas import (
     TrainingSessionResponse,
 )
 
-router = protected_router(prefix="/training-sessions", tag="training-sessions")
+router = APIRouter(prefix="/training-sessions", tags=["training-sessions"], policy=protected_errors)
 
 
 @router.post(
@@ -35,7 +35,7 @@ router = protected_router(prefix="/training-sessions", tag="training-sessions")
 async def start_training_session(
     body: StartTrainingSessionRequest,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> TrainingSessionResponse:
     training_session = await training_session_service.start(
         user_id=user.id, plan_id=body.plan_id, day_id=body.day_id, week=body.week
@@ -51,7 +51,7 @@ async def start_training_session(
 )
 async def list_training_sessions(
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> TrainingSessionListResponse:
@@ -70,7 +70,7 @@ async def list_training_sessions(
 async def get_training_session(
     training_session_id: UUID,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> TrainingSessionResponse:
     training_session = await training_session_service.get(
         user_id=user.id, training_session_id=training_session_id
@@ -88,7 +88,7 @@ async def correct_training_session_times(
     training_session_id: UUID,
     body: CorrectTrainingSessionRequest,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> TrainingSessionResponse:
     training_session = await training_session_service.correct_times(
         user_id=user.id,
@@ -108,7 +108,7 @@ async def correct_training_session_times(
 async def finish_training_session(
     training_session_id: UUID,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> TrainingSessionResponse:
     training_session = await training_session_service.finish(
         user_id=user.id, training_session_id=training_session_id
@@ -127,7 +127,7 @@ async def record_work_set(
     slot_id: UUID,
     body: RecordSetRequest,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> SetFeedbackResponse:
     rpe = effort_to_rpe(body.effort, rir=user.preferences.effort_scale == EffortScale.RIR)
     feedback = await training_session_service.record(
@@ -154,7 +154,7 @@ async def correct_work_set(
     set_id: UUID,
     body: RecordSetRequest,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> SetFeedbackResponse:
     rpe = effort_to_rpe(body.effort, rir=user.preferences.effort_scale == EffortScale.RIR)
     feedback = await training_session_service.record(
@@ -181,7 +181,7 @@ async def delete_work_set(
     slot_id: UUID,
     set_id: UUID,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> TrainingSessionResponse:
     training_session = await training_session_service.remove_set(
         user_id=user.id, training_session_id=training_session_id, slot_id=slot_id, set_id=set_id
@@ -200,7 +200,7 @@ async def skip_slot(
     slot_id: UUID,
     body: SkipSlotRequest,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> TrainingSessionResponse:
     training_session = await training_session_service.skip(
         user_id=user.id,
@@ -221,7 +221,7 @@ async def slot_guidance(
     training_session_id: UUID,
     slot_id: UUID,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> GuidanceResponse:
     guidance = await training_session_service.guidance(
         user_id=user.id,
@@ -242,7 +242,7 @@ async def adjust_timer(
     training_session_id: UUID,
     body: TimerRequest,
     user: CurrentUser,
-    training_session_service: FromDishka[TrainingSessionService],
+    training_session_service: Inject[TrainingSessionService],
 ) -> TrainingSessionResponse:
     training_session = await training_session_service.timer(
         user_id=user.id, training_session_id=training_session_id, delta_seconds=body.delta_seconds

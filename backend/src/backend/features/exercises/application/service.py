@@ -21,11 +21,9 @@ class ExerciseService:
         training_session_repository: TrainingSessionRepository,
         plan_repository: PlanRepository,
     ) -> None:
-        self._exercises, self._training_sessions, self._plans = (
-            exercise_repository,
-            training_session_repository,
-            plan_repository,
-        )
+        self._exercises: ExerciseRepository = exercise_repository
+        self._training_sessions: TrainingSessionRepository = training_session_repository
+        self._plans: PlanRepository = plan_repository
 
     async def list(self, *, user_id: UUID) -> list[Exercise]:
         return await self._exercises.list(user_id=user_id)

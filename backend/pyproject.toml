@@ -4,9 +4,9 @@ version = "0.1.0"
 description = "TrainingOS strength training backend"
 requires-python = ">=3.13,<3.15"
 dependencies = [
-  "fastapi-canon==0.7.0",
+  "fastapi-canon[migrations,postgres,sqlmodel]==0.31.0",
   "dishka>=1.10,<2",
-  "fastapi>=0.141,<1",
+  "fastapi>=0.165,<1",
   "sqlmodel>=0.0.31",
   "sqlalchemy[asyncio]>=2.0,<3",
   "asyncpg>=0.31",

@@ -40,8 +40,9 @@ class TrainingSessionService:
         plan_repository: PlanRepository,
         exercise_repository: ExerciseRepository,
     ) -> None:
-        self._training_sessions, self._plans = training_session_repository, plan_repository
-        self._exercises = exercise_repository
+        self._training_sessions: TrainingSessionRepository = training_session_repository
+        self._plans: PlanRepository = plan_repository
+        self._exercises: ExerciseRepository = exercise_repository
 
     async def get(self, *, user_id: UUID, training_session_id: UUID) -> TrainingSession:
         training_session = await self._training_sessions.get(

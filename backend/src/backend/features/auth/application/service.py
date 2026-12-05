@@ -41,13 +41,13 @@ class AuthService:
         passwords: PasswordHasher,
         throttle: CredentialThrottle,
     ) -> None:
-        self._auth, self._users, self._exercises = (
-            auth_repository,
-            user_repository,
-            exercise_repository,
-        )
+        self._auth: AuthRepository = auth_repository
+        self._users: UserRepository = user_repository
+        self._exercises: ExerciseRepository = exercise_repository
         self._session_days = session_days
-        self._credentials, self._passwords, self._throttle = credentials, passwords, throttle
+        self._credentials: CredentialRepository = credentials
+        self._passwords: PasswordHasher = passwords
+        self._throttle: CredentialThrottle = throttle
 
     async def password_register(self, *, email: str, password: str, client_key: str) -> SignedIn:
         email = email.strip().casefold()

@@ -40,13 +40,11 @@ export interface UserResponse {
  */
 export interface AuthenticationRequiredProblem {
   type: 'urn:trainingos:problem/authentication_required';
-  title: 'Authentication required';
+  title: string;
   status: 401;
   code: 'authentication_required';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -55,13 +53,11 @@ export interface AuthenticationRequiredProblem {
  */
 export interface ForbiddenProblem {
   type: 'urn:trainingos:problem/forbidden';
-  title: 'Request forbidden';
+  title: string;
   status: 403;
   code: 'forbidden';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -70,13 +66,11 @@ export interface ForbiddenProblem {
  */
 export interface StateConflictProblem {
   type: 'urn:trainingos:problem/state_conflict';
-  title: 'State conflict';
+  title: string;
   status: 409;
   code: 'state_conflict';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -85,28 +79,11 @@ export interface StateConflictProblem {
  */
 export interface InvalidInputProblem {
   type: 'urn:trainingos:problem/invalid_input';
-  title: 'Invalid input';
+  title: string;
   status: 422;
   code: 'invalid_input';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
-  [key: string]: unknown;
-}
-
-/**
- * RFC 9457 Problem Details with a stable application code.
- */
-export interface RateLimitedProblem {
-  type: 'urn:trainingos:problem/rate_limited';
-  title: 'Too many attempts';
-  status: 429;
-  code: 'rate_limited';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -133,14 +110,38 @@ export type RequestValidationProblemErrorsItem = {
  */
 export interface RequestValidationProblem {
   type: 'urn:trainingos:problem/request_validation_error';
-  title: 'Request validation failed';
+  title: string;
   status: 422;
   code: 'request_validation_error';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   errors: RequestValidationProblemErrorsItem[];
+  [key: string]: unknown;
+}
+
+/**
+ * RFC 9457 Problem Details with a stable application code.
+ */
+export interface RateLimitedProblem {
+  type: 'urn:trainingos:problem/rate_limited';
+  title: string;
+  status: 429;
+  code: 'rate_limited';
+  detail?: string;
+  instance?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * RFC 9457 Problem Details with a stable application code.
+ */
+export interface InternalServerProblem {
+  type: 'urn:trainingos:problem/internal_server_error';
+  title: string;
+  status: 500;
+  code: 'internal_server_error';
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 
@@ -149,13 +150,11 @@ export interface RequestValidationProblem {
  */
 export interface IdentityProviderUnavailableProblem {
   type: 'urn:trainingos:problem/identity_provider_unavailable';
-  title: 'Identity provider unavailable';
+  title: string;
   status: 503;
   code: 'identity_provider_unavailable';
-  /** @nullable */
-  detail?: string | null;
-  /** @nullable */
-  instance?: string | null;
+  detail?: string;
+  instance?: string;
   [key: string]: unknown;
 }
 

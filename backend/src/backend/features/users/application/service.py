@@ -37,14 +37,12 @@ class UserService:
         auth_repository: AuthRepository,
         credentials: CredentialRepository,
     ) -> None:
-        self._users, self._exercises, self._plans = (
-            user_repository,
-            exercise_repository,
-            plan_repository,
-        )
-        self._training_sessions = training_session_repository
-        self._auth = auth_repository
-        self._credentials = credentials
+        self._users: UserRepository = user_repository
+        self._exercises: ExerciseRepository = exercise_repository
+        self._plans: PlanRepository = plan_repository
+        self._training_sessions: TrainingSessionRepository = training_session_repository
+        self._auth: AuthRepository = auth_repository
+        self._credentials: CredentialRepository = credentials
 
     async def configure(self, *, user_id: UUID, preferences: Preferences) -> User:
         user = await self._users.get(user_id=user_id)

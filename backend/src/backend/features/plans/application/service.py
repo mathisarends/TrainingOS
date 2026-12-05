@@ -41,11 +41,9 @@ class PlanService:
         exercise_repository: ExerciseRepository,
         training_session_repository: TrainingSessionRepository,
     ) -> None:
-        self._plans, self._exercises, self._training_sessions = (
-            plan_repository,
-            exercise_repository,
-            training_session_repository,
-        )
+        self._plans: PlanRepository = plan_repository
+        self._exercises: ExerciseRepository = exercise_repository
+        self._training_sessions: TrainingSessionRepository = training_session_repository
 
     async def list(self, *, user_id: UUID) -> list[Plan]:
         return await self._plans.list(user_id=user_id)
@@ -214,7 +212,7 @@ class PlanService:
         deload: bool,
         expected_revision: int | None = None,
     ) -> Plan:
-        plan = copy.deepcopy(await self.get(user_id=user_id, plan_id=plan_id))
+        plan: Plan = copy.deepcopy(await self.get(user_id=user_id, plan_id=plan_id))
         if expected_revision is not None and expected_revision != plan.revision:
             raise Conflict("Plan changed; request a new progression preview")
         plan.progress(increment=increment, deload=deload)

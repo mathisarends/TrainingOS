@@ -8,8 +8,10 @@ import { ApiError } from '../../request';
 import type {
   AuthenticationRequiredProblem,
   ForbiddenProblem,
+  InternalServerProblem,
   InvalidInputProblem,
   NotFoundProblem,
+  RequestValidationProblem,
   StateConflictProblem,
 } from './models';
 
@@ -18,140 +20,180 @@ export type ListPlansProblem =
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type CreatePlanProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type GetNextTrainingProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type GetPlanProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ConfigurePlanProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type DeletePlanProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type SetPlanStatusProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type EditTrainingDayProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type AddExerciseSlotProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ReorderExerciseSlotsProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type EditExerciseSlotProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type RemoveExerciseSlotProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type SetWeekPrescriptionProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type CopyWeekForwardProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type PreviewProgressionProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ApplyProgressionProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type DuplicatePlanProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type SharePlanTemplateProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ImportPlanTemplateProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type RevokePlanTemplateProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type PlansProblem =
   | ListPlansProblem

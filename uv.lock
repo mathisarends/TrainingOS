@@ -220,7 +220,7 @@ dependencies = [
     { name = "dishka" },
     { name = "email-validator" },
     { name = "fastapi" },
-    { name = "fastapi-canon" },
+    { name = "fastapi-canon", extra = ["migrations", "postgres", "sqlmodel"] },
     { name = "httpx" },
     { name = "pydantic-settings" },
     { name = "pyjwt", extra = ["crypto"] },
@@ -237,8 +237,8 @@ requires-dist = [
     { name = "asyncpg", specifier = ">=0.31" },
     { name = "dishka", specifier = ">=1.10,<2" },
     { name = "email-validator", specifier = ">=2.3,<3" },
-    { name = "fastapi", specifier = ">=0.141,<1" },
-    { name = "fastapi-canon", specifier = "==0.7.0" },
+    { name = "fastapi", specifier = ">=0.165,<1" },
+    { name = "fastapi-canon", extras = ["migrations", "postgres", "sqlmodel"], specifier = "==0.31.0" },
     { name = "httpx", specifier = ">=0.28,<1" },
     { name = "pydantic-settings", specifier = ">=2.14" },
     { name = "pyjwt", extras = ["crypto"], specifier = ">=2.10,<3" },
@@ -420,33 +420,51 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.162.0"
+version = "0.165.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
+    { name = "anyio" },
     { name = "opentelemetry-api" },
     { name = "pydantic" },
     { name = "starlette" },
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e9/eb/2cf8c80abf09b2800aef0a83b41066fbfda8ee5495b7a08b9d1af40f7046/fastapi-0.162.0.tar.gz", hash = "sha256:6a22c1e2e6e32e0633ee7e170f00009a29b8228b16feb219ee42f32fd8d88a8f", size = 527867, upload-time = "2026-10-23T18:47:33.264Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/24/06/01d4248ce9aa478969328411e9028c04b07df549239f720457e0a3e8c7a7/fastapi-0.165.1.tar.gz", hash = "sha256:d8c10e536963d61a40379cc9e7e3dc677b4be27061aa4c8b5332dea7ec30c4a8", size = 558685, upload-time = "2026-12-03T13:11:39.62Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b4/4f/3f2c25c9b43970b5e9a08beb5e04776247edea684ddc0930f4f02f0bb6cb/fastapi-0.162.0-py3-none-any.whl", hash = "sha256:3785963de305dd09912426cb81f2d230fce98ab3521cdfe97265c8d14983128c", size = 148912, upload-time = "2026-10-23T18:47:31.734Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/f7/7b5ee0a6b83e48196f2b7c7f407c917dbaa5996f37e91aa29e4c0f258fe7/fastapi-0.165.1-py3-none-any.whl", hash = "sha256:67064692e45839910709f7d39e1ebaafcc7af022e3b2e1d3a80eea6baceb3c8b", size = 159878, upload-time = "2026-12-03T13:11:38.202Z" },
 ]
 
 [[package]]
 name = "fastapi-canon"
-version = "0.7.0"
+version = "0.31.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dishka" },
     { name = "fastapi" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4a/46/a6cf51b9f42f7210acc8b72007b4c1d436da09476007e157504feb0027c7/fastapi_canon-0.7.0.tar.gz", hash = "sha256:0d68acd82d68eeec0ca6c9eabe926cd8120700e1a43998ec79914862356e4f52", size = 64189, upload-time = "2026-10-24T08:55:17.348Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4a/cd/a13d964050dd7a4456c36f10439a80f746d7d45fcc9495e4a33f5b3bcd0c/fastapi_canon-0.31.0.tar.gz", hash = "sha256:647bb8c717f02a24f555f4685421f641a47d0596ff5abc0ad2d8fa5c804a4839", size = 489923, upload-time = "2026-12-02T00:38:14.155Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/79/7f/34b71cd397a99f1d4bddd822075c0275a2c0fec1ae9822d696946910832c/fastapi_canon-0.7.0-py3-none-any.whl", hash = "sha256:48c3b70bb2cf8016700795ebac0aeed3d587bf00956302b0572f7de99aec9797", size = 39933, upload-time = "2026-10-24T08:55:15.945Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/d2/30092fb44c9710266dc788830415f7dceb7509f8f9050ca76d3a8a728c57/fastapi_canon-0.31.0-py3-none-any.whl", hash = "sha256:6360e4cb2b913513365b46db25a96d44bdcb2ea0e681053c3c1ac859ad2ddd29", size = 569382, upload-time = "2026-12-02T00:38:12.694Z" },
+]
+
+[package.optional-dependencies]
+migrations = [
+    { name = "alembic" },
+    { name = "anyio" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+postgres = [
+    { name = "anyio" },
+    { name = "asyncpg" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+sqlmodel = [
+    { name = "anyio" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "sqlmodel" },
 ]
 
 [[package]]

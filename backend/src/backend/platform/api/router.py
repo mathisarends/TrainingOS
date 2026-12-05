@@ -1,14 +1,7 @@
-from dishka.integrations.fastapi import DishkaRoute
-from fastapi_canon import CanonRouter
+from fastapi_canon import RouterPolicy
 
-from .errors import authentication_required, conflict, errors, forbidden, invalid_input, not_found
+from .errors import authentication_required, conflict, forbidden, invalid_input, not_found
 
-
-def protected_router(*, prefix: str, tag: str) -> CanonRouter:
-    return CanonRouter(
-        prefix=prefix,
-        tags=[tag],
-        route_class=DishkaRoute,
-        error_registry=errors,
-        raises=[authentication_required, not_found, conflict, invalid_input, forbidden],
-    )
+protected_errors = RouterPolicy(
+    raises=[authentication_required, not_found, conflict, invalid_input, forbidden],
+)

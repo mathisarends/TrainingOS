@@ -21,6 +21,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
+                }
+              }
+            }
           }
         }
       }
@@ -56,7 +66,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             },
@@ -83,7 +94,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -103,7 +128,8 @@
             "headers": {
               "Retry-After": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "300"
                 }
               }
             },
@@ -111,6 +137,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/RateLimitedProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -149,7 +185,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             },
@@ -171,12 +208,37 @@
               }
             }
           },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many attempts",
             "headers": {
               "Retry-After": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "300"
                 }
               }
             },
@@ -188,12 +250,12 @@
               }
             }
           },
-          "422": {
-            "description": "Request validation failed",
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RequestValidationProblem"
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -221,6 +283,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/IdentityProviderUnavailableProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -283,7 +355,32 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -298,12 +395,12 @@
               }
             }
           },
-          "422": {
-            "description": "Request validation failed",
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RequestValidationProblem"
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -332,7 +429,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             },
@@ -350,6 +448,40 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -371,7 +503,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             },
@@ -389,6 +522,40 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -424,17 +591,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -464,7 +632,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -475,6 +657,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -500,17 +692,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -540,7 +733,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -551,6 +758,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -569,17 +786,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -609,7 +827,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -620,6 +852,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -645,17 +887,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -685,7 +928,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -696,6 +953,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -751,7 +1018,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -781,7 +1049,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -792,6 +1074,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -817,17 +1109,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -857,7 +1150,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -868,6 +1175,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -901,17 +1218,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -941,7 +1259,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -952,6 +1284,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1009,7 +1351,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1039,7 +1382,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1050,6 +1407,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1088,7 +1455,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1118,7 +1486,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1129,6 +1511,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1154,17 +1546,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1194,7 +1587,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1205,6 +1612,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1238,17 +1655,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1278,7 +1696,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1289,6 +1721,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1314,17 +1756,18 @@
           },
           "401": {
             "description": "Authentication required",
-            "headers": {
-              "WWW-Authenticate": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1354,7 +1797,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1365,6 +1822,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1412,7 +1879,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1442,7 +1910,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1453,6 +1935,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1508,7 +2000,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1538,7 +2031,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1549,6 +2056,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1587,7 +2104,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1617,7 +2135,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1628,6 +2160,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1685,7 +2227,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1715,7 +2258,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1726,6 +2283,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1793,7 +2360,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1823,7 +2391,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1834,6 +2416,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -1901,7 +2493,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -1931,7 +2524,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -1942,6 +2549,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2009,7 +2626,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2039,7 +2657,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2050,6 +2682,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2127,7 +2769,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2157,7 +2800,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2168,6 +2825,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2233,7 +2900,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2263,7 +2931,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2274,6 +2956,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2350,7 +3042,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2380,7 +3073,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2391,6 +3098,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2447,7 +3164,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2477,7 +3195,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2488,6 +3220,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2545,7 +3287,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2575,7 +3318,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2586,6 +3343,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2643,7 +3410,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2673,7 +3441,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2684,6 +3466,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2741,7 +3533,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2771,7 +3564,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2782,6 +3589,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2829,7 +3646,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2859,7 +3677,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2870,6 +3702,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -2926,7 +3768,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -2956,7 +3799,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -2967,6 +3824,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3006,7 +3873,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3036,7 +3904,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3047,6 +3929,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3092,7 +3984,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3122,7 +4015,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3133,6 +4040,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3191,7 +4108,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3221,7 +4139,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3232,6 +4164,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3279,7 +4221,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3309,7 +4252,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3320,6 +4277,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3377,7 +4344,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3407,7 +4375,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3418,6 +4400,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3465,7 +4457,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3495,7 +4488,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3506,6 +4513,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3573,7 +4590,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3603,7 +4621,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3614,6 +4646,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3691,7 +4733,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3721,7 +4764,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3732,6 +4789,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3797,7 +4864,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3827,7 +4895,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3838,6 +4920,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -3905,7 +4997,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -3935,7 +5028,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -3946,6 +5053,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -4003,7 +5120,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -4033,7 +5151,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -4044,6 +5176,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -4101,7 +5243,8 @@
             "headers": {
               "WWW-Authenticate": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "const": "Bearer"
                 }
               }
             }
@@ -4131,7 +5274,21 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidInputProblem"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
                 }
               }
             }
@@ -4142,6 +5299,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
                 }
               }
             }
@@ -4699,19 +5866,6 @@
           "last_performed_at"
         ],
         "title": "GuidanceResponse"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
       },
       "HealthResponse": {
         "properties": {
@@ -5446,42 +6600,6 @@
         "required": ["id", "unit", "rounding_step", "effort_scale", "timezone"],
         "title": "UserResponse"
       },
-      "ValidationError": {
-        "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
-          }
-        },
-        "type": "object",
-        "required": ["loc", "msg", "type"],
-        "title": "ValidationError"
-      },
       "WeightUnit": {
         "type": "string",
         "enum": ["kg", "lb"],
@@ -5547,15 +6665,16 @@
             "pattern": "^[a-z][a-z0-9_]{2,}$"
           },
           "detail": {
-            "type": ["string", "null"]
+            "type": "string"
           },
           "instance": {
-            "type": ["string", "null"],
+            "type": "string",
             "format": "uri-reference"
           }
         },
         "required": ["type", "title", "status", "code"],
-        "additionalProperties": true
+        "additionalProperties": true,
+        "x-canon-problem": true
       },
       "AuthenticationRequiredProblem": {
         "type": "object",
@@ -5568,8 +6687,7 @@
             "const": "urn:trainingos:problem/authentication_required"
           },
           "title": {
-            "type": "string",
-            "const": "Authentication required"
+            "type": "string"
           },
           "status": {
             "type": "integer",
@@ -5580,48 +6698,16 @@
             "const": "authentication_required"
           },
           "detail": {
-            "type": ["string", "null"]
+            "type": "string"
           },
           "instance": {
-            "type": ["string", "null"],
+            "type": "string",
             "format": "uri-reference"
           }
         },
         "required": ["type", "title", "status", "code"],
-        "additionalProperties": true
-      },
-      "NotFoundProblem": {
-        "type": "object",
-        "title": "NotFoundProblem",
-        "description": "RFC 9457 Problem Details with a stable application code.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "format": "uri-reference",
-            "const": "urn:trainingos:problem/not_found"
-          },
-          "title": {
-            "type": "string",
-            "const": "Resource not found"
-          },
-          "status": {
-            "type": "integer",
-            "const": 404
-          },
-          "code": {
-            "type": "string",
-            "const": "not_found"
-          },
-          "detail": {
-            "type": ["string", "null"]
-          },
-          "instance": {
-            "type": ["string", "null"],
-            "format": "uri-reference"
-          }
-        },
-        "required": ["type", "title", "status", "code"],
-        "additionalProperties": true
+        "additionalProperties": true,
+        "x-canon-problem": true
       },
       "StateConflictProblem": {
         "type": "object",
@@ -5634,8 +6720,7 @@
             "const": "urn:trainingos:problem/state_conflict"
           },
           "title": {
-            "type": "string",
-            "const": "State conflict"
+            "type": "string"
           },
           "status": {
             "type": "integer",
@@ -5646,15 +6731,16 @@
             "const": "state_conflict"
           },
           "detail": {
-            "type": ["string", "null"]
+            "type": "string"
           },
           "instance": {
-            "type": ["string", "null"],
+            "type": "string",
             "format": "uri-reference"
           }
         },
         "required": ["type", "title", "status", "code"],
-        "additionalProperties": true
+        "additionalProperties": true,
+        "x-canon-problem": true
       },
       "InvalidInputProblem": {
         "type": "object",
@@ -5667,8 +6753,7 @@
             "const": "urn:trainingos:problem/invalid_input"
           },
           "title": {
-            "type": "string",
-            "const": "Invalid input"
+            "type": "string"
           },
           "status": {
             "type": "integer",
@@ -5679,15 +6764,16 @@
             "const": "invalid_input"
           },
           "detail": {
-            "type": ["string", "null"]
+            "type": "string"
           },
           "instance": {
-            "type": ["string", "null"],
+            "type": "string",
             "format": "uri-reference"
           }
         },
         "required": ["type", "title", "status", "code"],
-        "additionalProperties": true
+        "additionalProperties": true,
+        "x-canon-problem": true
       },
       "ForbiddenProblem": {
         "type": "object",
@@ -5700,8 +6786,7 @@
             "const": "urn:trainingos:problem/forbidden"
           },
           "title": {
-            "type": "string",
-            "const": "Request forbidden"
+            "type": "string"
           },
           "status": {
             "type": "integer",
@@ -5712,48 +6797,16 @@
             "const": "forbidden"
           },
           "detail": {
-            "type": ["string", "null"]
+            "type": "string"
           },
           "instance": {
-            "type": ["string", "null"],
+            "type": "string",
             "format": "uri-reference"
           }
         },
         "required": ["type", "title", "status", "code"],
-        "additionalProperties": true
-      },
-      "IdentityProviderUnavailableProblem": {
-        "type": "object",
-        "title": "IdentityProviderUnavailableProblem",
-        "description": "RFC 9457 Problem Details with a stable application code.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "format": "uri-reference",
-            "const": "urn:trainingos:problem/identity_provider_unavailable"
-          },
-          "title": {
-            "type": "string",
-            "const": "Identity provider unavailable"
-          },
-          "status": {
-            "type": "integer",
-            "const": 503
-          },
-          "code": {
-            "type": "string",
-            "const": "identity_provider_unavailable"
-          },
-          "detail": {
-            "type": ["string", "null"]
-          },
-          "instance": {
-            "type": ["string", "null"],
-            "format": "uri-reference"
-          }
-        },
-        "required": ["type", "title", "status", "code"],
-        "additionalProperties": true
+        "additionalProperties": true,
+        "x-canon-problem": true
       },
       "RateLimitedProblem": {
         "type": "object",
@@ -5766,8 +6819,7 @@
             "const": "urn:trainingos:problem/rate_limited"
           },
           "title": {
-            "type": "string",
-            "const": "Too many attempts"
+            "type": "string"
           },
           "status": {
             "type": "integer",
@@ -5778,15 +6830,82 @@
             "const": "rate_limited"
           },
           "detail": {
-            "type": ["string", "null"]
+            "type": "string"
           },
           "instance": {
-            "type": ["string", "null"],
+            "type": "string",
             "format": "uri-reference"
           }
         },
         "required": ["type", "title", "status", "code"],
-        "additionalProperties": true
+        "additionalProperties": true,
+        "x-canon-problem": true
+      },
+      "IdentityProviderUnavailableProblem": {
+        "type": "object",
+        "title": "IdentityProviderUnavailableProblem",
+        "description": "RFC 9457 Problem Details with a stable application code.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference",
+            "const": "urn:trainingos:problem/identity_provider_unavailable"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "const": 503
+          },
+          "code": {
+            "type": "string",
+            "const": "identity_provider_unavailable"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        },
+        "required": ["type", "title", "status", "code"],
+        "additionalProperties": true,
+        "x-canon-problem": true
+      },
+      "NotFoundProblem": {
+        "type": "object",
+        "title": "NotFoundProblem",
+        "description": "RFC 9457 Problem Details with a stable application code.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference",
+            "const": "urn:trainingos:problem/not_found"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "const": 404
+          },
+          "code": {
+            "type": "string",
+            "const": "not_found"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        },
+        "required": ["type", "title", "status", "code"],
+        "additionalProperties": true,
+        "x-canon-problem": true
       },
       "RequestValidationProblem": {
         "type": "object",
@@ -5799,8 +6918,7 @@
             "const": "urn:trainingos:problem/request_validation_error"
           },
           "title": {
-            "type": "string",
-            "const": "Request validation failed"
+            "type": "string"
           },
           "status": {
             "type": "integer",
@@ -5811,10 +6929,10 @@
             "const": "request_validation_error"
           },
           "detail": {
-            "type": ["string", "null"]
+            "type": "string"
           },
           "instance": {
-            "type": ["string", "null"],
+            "type": "string",
             "format": "uri-reference"
           },
           "errors": {
@@ -5845,7 +6963,41 @@
           }
         },
         "required": ["type", "title", "status", "code", "errors"],
-        "additionalProperties": true
+        "additionalProperties": true,
+        "x-canon-problem": true
+      },
+      "InternalServerProblem": {
+        "type": "object",
+        "title": "InternalServerProblem",
+        "description": "RFC 9457 Problem Details with a stable application code.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference",
+            "const": "urn:trainingos:problem/internal_server_error"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "const": 500
+          },
+          "code": {
+            "type": "string",
+            "const": "internal_server_error"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        },
+        "required": ["type", "title", "status", "code"],
+        "additionalProperties": true,
+        "x-canon-problem": true
       }
     }
   }

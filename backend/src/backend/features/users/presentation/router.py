@@ -1,17 +1,17 @@
-from dishka.integrations.fastapi import FromDishka
 from fastapi import Response
+from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.presentation import CurrentUser
 from backend.features.auth.presentation.cookies import AuthCookies
 from backend.features.users.application import UserService
 from backend.features.users.domain import Preferences
-from backend.platform.api.router import protected_router
+from backend.platform.api.router import protected_errors
 
 from .export import AccountExportResponse, to_export_response
 from .mapper import to_response
 from .schemas import PreferencesRequest, UserResponse
 
-router = protected_router(prefix="/users/me", tag="users")
+router = APIRouter(prefix="/users/me", tags=["users"], policy=protected_errors)
 
 
 @router.put(
@@ -21,7 +21,7 @@ router = protected_router(prefix="/users/me", tag="users")
     response_model=UserResponse,
 )
 async def configure_user(
-    body: PreferencesRequest, user: CurrentUser, user_service: FromDishka[UserService]
+    body: PreferencesRequest, user: CurrentUser, user_service: Inject[UserService]
 ) -> UserResponse:
     preferences = Preferences(
         unit=body.unit,
@@ -40,7 +40,7 @@ async def configure_user(
     response_model=AccountExportResponse,
 )
 async def export_user(
-    user: CurrentUser, response: Response, user_service: FromDishka[UserService]
+    user: CurrentUser, response: Response, user_service: Inject[UserService]
 ) -> AccountExportResponse:
     export = await user_service.export(user_id=user.id)
     response.headers["Content-Disposition"] = 'attachment; filename="trainingos-export.json"'
@@ -51,8 +51,8 @@ async def export_user(
 @router.delete("", operation_id="delete_user_account", status_code=204, response_model=None)
 async def delete_user(
     user: CurrentUser,
-    user_service: FromDishka[UserService],
-    auth_cookies: FromDishka[AuthCookies],
+    user_service: Inject[UserService],
+    auth_cookies: Inject[AuthCookies],
 ) -> Response:
     await user_service.delete(user_id=user.id)
     response = Response(status_code=204)

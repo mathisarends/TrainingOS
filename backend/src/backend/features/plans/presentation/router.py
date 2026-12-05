@@ -1,14 +1,14 @@
 from uuid import UUID
 
-from dishka.integrations.fastapi import FromDishka
 from fastapi import Response
+from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.presentation import CurrentUser
 from backend.features.plans.application import DayDefinition, PlanService
 from backend.features.plans.domain import Prescription
 from backend.features.training.domain import effort_to_rpe
 from backend.features.users.domain import EffortScale
-from backend.platform.api.router import protected_router
+from backend.platform.api.router import protected_errors
 
 from .mapper import to_list_response, to_next_response, to_response
 from .schemas import (
@@ -30,11 +30,11 @@ from .schemas import (
     StatusRequest,
 )
 
-router = protected_router(prefix="/plans", tag="plans")
+router = APIRouter(prefix="/plans", tags=["plans"], policy=protected_errors)
 
 
 @router.get("", operation_id="list_plans", status_code=200, response_model=PlanListResponse)
-async def list_plans(user: CurrentUser, plan_service: FromDishka[PlanService]) -> PlanListResponse:
+async def list_plans(user: CurrentUser, plan_service: Inject[PlanService]) -> PlanListResponse:
     plans = await plan_service.list(user_id=user.id)
     return to_list_response(plans, user.preferences)
 
@@ -46,7 +46,7 @@ async def list_plans(user: CurrentUser, plan_service: FromDishka[PlanService]) -
     response_model=NextTrainingResponse,
 )
 async def next_training(
-    user: CurrentUser, plan_service: FromDishka[PlanService]
+    user: CurrentUser, plan_service: Inject[PlanService]
 ) -> NextTrainingResponse:
     training = await plan_service.next_training(user_id=user.id)
     return to_next_response(training)
@@ -54,7 +54,7 @@ async def next_training(
 
 @router.post("", operation_id="create_plan", status_code=201, response_model=PlanResponse)
 async def create_plan(
-    body: CreatePlanRequest, user: CurrentUser, plan_service: FromDishka[PlanService]
+    body: CreatePlanRequest, user: CurrentUser, plan_service: Inject[PlanService]
 ) -> PlanResponse:
     days = tuple(DayDefinition(name=day.name, weekday=day.weekday) for day in body.days)
     plan = await plan_service.create(
@@ -69,7 +69,7 @@ async def create_plan(
 
 @router.get("/{plan_id}", operation_id="get_plan", status_code=200, response_model=PlanResponse)
 async def get_plan(
-    plan_id: UUID, user: CurrentUser, plan_service: FromDishka[PlanService]
+    plan_id: UUID, user: CurrentUser, plan_service: Inject[PlanService]
 ) -> PlanResponse:
     plan = await plan_service.get(user_id=user.id, plan_id=plan_id)
     return to_response(plan, user.preferences)
@@ -82,7 +82,7 @@ async def configure_plan(
     plan_id: UUID,
     body: ConfigurePlanRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.configure(
         user_id=user.id,
@@ -104,7 +104,7 @@ async def set_plan_status(
     plan_id: UUID,
     body: StatusRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.set_status(user_id=user.id, plan_id=plan_id, status=body.status)
     return to_response(plan, user.preferences)
@@ -112,7 +112,7 @@ async def set_plan_status(
 
 @router.delete("/{plan_id}", operation_id="delete_plan", status_code=204, response_model=None)
 async def delete_plan(
-    plan_id: UUID, user: CurrentUser, plan_service: FromDishka[PlanService]
+    plan_id: UUID, user: CurrentUser, plan_service: Inject[PlanService]
 ) -> Response:
     await plan_service.remove(user_id=user.id, plan_id=plan_id)
     return Response(status_code=204)
@@ -129,7 +129,7 @@ async def edit_day(
     day_id: UUID,
     body: DayRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     definition = DayDefinition(name=body.name, weekday=body.weekday)
     plan = await plan_service.edit_day(
@@ -149,7 +149,7 @@ async def add_slot(
     day_id: UUID,
     body: AddSlotRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.add_slot(
         user_id=user.id,
@@ -172,7 +172,7 @@ async def reorder_slots(
     day_id: UUID,
     body: ReorderSlotsRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.reorder(
         user_id=user.id, plan_id=plan_id, day_id=day_id, slot_ids=tuple(body.slot_ids)
@@ -192,7 +192,7 @@ async def edit_slot(
     slot_id: UUID,
     body: EditSlotRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.edit_slot(
         user_id=user.id,
@@ -215,7 +215,7 @@ async def remove_slot(
     day_id: UUID,
     slot_id: UUID,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.edit_slot(
         user_id=user.id, plan_id=plan_id, day_id=day_id, slot_id=slot_id, rest_seconds=None
@@ -235,7 +235,7 @@ async def prescribe(
     week: int,
     body: PrescriptionRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     target_rpe = effort_to_rpe(
         body.target_effort, rir=user.preferences.effort_scale == EffortScale.RIR
@@ -256,7 +256,7 @@ async def prescribe(
     response_model=PlanResponse,
 )
 async def copy_week(
-    plan_id: UUID, week: int, user: CurrentUser, plan_service: FromDishka[PlanService]
+    plan_id: UUID, week: int, user: CurrentUser, plan_service: Inject[PlanService]
 ) -> PlanResponse:
     plan = await plan_service.copy_week(user_id=user.id, plan_id=plan_id, week=week)
     return to_response(plan, user.preferences)
@@ -272,7 +272,7 @@ async def preview_progression(
     plan_id: UUID,
     body: ProgressionRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> ProgressionPreviewResponse:
     original = await plan_service.get(user_id=user.id, plan_id=plan_id)
     preview = await plan_service.progression(
@@ -293,7 +293,7 @@ async def apply_progression(
     plan_id: UUID,
     body: ApplyProgressionRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.progression(
         user_id=user.id,
@@ -315,7 +315,7 @@ async def duplicate_plan(
     plan_id: UUID,
     body: DuplicatePlanRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.duplicate(
         user_id=user.id, plan_id=plan_id, title=body.title, start_date=body.start_date
@@ -330,13 +330,13 @@ async def duplicate_plan(
     response_model=ShareResponse,
 )
 async def share_plan(
-    plan_id: UUID, user: CurrentUser, plan_service: FromDishka[PlanService]
+    plan_id: UUID, user: CurrentUser, plan_service: Inject[PlanService]
 ) -> ShareResponse:
     token = await plan_service.share(user_id=user.id, plan_id=plan_id)
     return ShareResponse(token=token)
 
 
-templates_router = protected_router(prefix="/templates", tag="plans")
+templates_router = APIRouter(prefix="/templates", tags=["plans"], policy=protected_errors)
 
 
 @templates_router.post(
@@ -349,7 +349,7 @@ async def import_template(
     token: str,
     body: DuplicatePlanRequest,
     user: CurrentUser,
-    plan_service: FromDishka[PlanService],
+    plan_service: Inject[PlanService],
 ) -> PlanResponse:
     plan = await plan_service.import_template(
         user_id=user.id, token=token, title=body.title, start_date=body.start_date
@@ -361,7 +361,7 @@ async def import_template(
     "/{token}", operation_id="revoke_plan_template", status_code=204, response_model=None
 )
 async def revoke_template(
-    token: str, user: CurrentUser, plan_service: FromDishka[PlanService]
+    token: str, user: CurrentUser, plan_service: Inject[PlanService]
 ) -> Response:
     await plan_service.revoke_share(user_id=user.id, token=token)
     return Response(status_code=204)

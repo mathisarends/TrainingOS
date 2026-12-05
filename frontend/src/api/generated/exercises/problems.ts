@@ -8,8 +8,10 @@ import { ApiError } from '../../request';
 import type {
   AuthenticationRequiredProblem,
   ForbiddenProblem,
+  InternalServerProblem,
   InvalidInputProblem,
   NotFoundProblem,
+  RequestValidationProblem,
   StateConflictProblem,
 } from './models';
 
@@ -18,42 +20,54 @@ export type ListCategoryDefaultsProblem =
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ConfigureCategoryDefaultsProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ListExercisesProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type CreateExerciseProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ReviseExerciseProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type RemoveExerciseProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ExercisesProblem =
   | ListCategoryDefaultsProblem
