@@ -38,7 +38,7 @@ architecture:
       min_importers_to_export: 2
     user_storage:
       match: backend.features.users.infrastructure
-      public: [codec, di]
+      public: [di, mapper, orm]
   cross_feature:
     default: deny
     allow:
@@ -83,3 +83,14 @@ architecture:
       - {from: users.presentation, to: exercises.presentation}
       - {from: users.presentation, to: plans.presentation}
       - {from: users.presentation, to: training_sessions.presentation}
+style:
+  overrides:
+    presentation-schemas:
+      match: backend.features.*.presentation
+      bases:
+        pydantic.BaseModel: backend.platform.api.schema.Schema
+      rules:
+        modeling/prefer-project-base-class: error
+rules:
+  frameworks/fastapi-canon-wire-model-in-router: error
+  frameworks/fastapi-canon-error-in-router: error

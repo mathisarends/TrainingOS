@@ -1,12 +1,11 @@
-import asyncio
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from uuid import UUID
 
 import pytest
 import sqlalchemy as sa
-from alembic import command
-from sqlalchemy.ext.asyncio import create_async_engine
+from fastapi_canon.integrations.database import AlembicMigrations
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from backend.features.auth.infrastructure.repository import SqlAuthRepository
@@ -18,15 +17,16 @@ from backend.features.users.domain import EffortScale, WeightUnit
 from backend.features.users.infrastructure.repository import (  # smelt: ignore[ARC007] -- Verify the SQL adapter against migrated data.
     SqlUserRepository,
 )
-from backend.platform.database.migrations import migration_config
 
 pytestmark = pytest.mark.integration
 
 
-def test_rename_preserves_existing_user_training_and_template_data(database_url: str) -> None:
+async def test_rename_preserves_existing_user_training_and_template_data(
+    database_url: str, database_migrations: tuple[AlembicMigrations, AsyncEngine]
+) -> None:
     """Seed the published 0001 schema independently of the new ORM, then migrate it."""
-    config = migration_config()
-    command.downgrade(config, "0001")
+    migrations, engine = database_migrations
+    await migrations.downgrade(engine, "0001")
     user_id, exercise_id, plan_id, day_id, slot_id, training_session_id = (
         UUID(int=value) for value in range(1, 7)
     )
@@ -156,7 +156,7 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
         finally:
             await engine.dispose()
 
-    async def inspect_migrated() -> None:
+    async def inspect_migrated() -> Decimal:
         engine = create_async_engine(database_url)
         try:
             async with AsyncSession(engine) as sql_session:
@@ -177,7 +177,6 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
                 )
                 assert training_session is not None and training_session.user_id == user_id
                 assert training_session.slots[0].id == slot_id
-                assert training_session.slots[0].sets[0].weight_kg == Decimal("100.25")
                 assert training_session.rest_ends_at == now
                 login = await SqlAuthRepository(sql_session).get_session(
                     token_hash="legacy-session"
@@ -206,14 +205,15 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
                     )
                 ).one()[0]
                 assert payload["days"] == legacy_plan["days"]
+            return training_session.slots[0].sets[0].weight_kg
         finally:
             await engine.dispose()
 
-    asyncio.run(seed_legacy())
-    command.upgrade(config, "head")
-    command.check(config)
-    asyncio.run(inspect_migrated())
+    await seed_legacy()
+    await migrations.upgrade(engine)
+    await migrations.check(engine)
+    assert await inspect_migrated() == Decimal("100.25")
     # Existing data must also survive a rollback and a second upgrade.
-    command.downgrade(config, "0001")
-    command.upgrade(config, "head")
-    asyncio.run(inspect_migrated())
+    await migrations.downgrade(engine, "0001")
+    await migrations.upgrade(engine)
+    assert await inspect_migrated() == Decimal("100.25")

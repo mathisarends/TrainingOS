@@ -1,14 +1,12 @@
-import asyncio
 from datetime import date
 from uuid import UUID
 
 import pytest
 import sqlalchemy as sa
-from alembic import command
+from fastapi_canon.integrations.database import AlembicMigrations
 from httpx import AsyncClient
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from backend.platform.database.migrations import migration_config
 from tests.support import configured_plan, record_set, start_training_session
 
 pytestmark = pytest.mark.integration
@@ -17,14 +15,15 @@ pytestmark = pytest.mark.integration
 async def test_migration_removes_measurements_and_target_but_preserves_training(
     client: AsyncClient,
     database_url: str,
+    database_migrations: tuple[AlembicMigrations, AsyncEngine],
 ) -> None:
     plan = await configured_plan(client)
     session = await start_training_session(client, plan)
     await record_set(client, session)
     user_id = UUID((await client.get("/api/v1/auth/me")).json()["id"])
     before = (await client.get(f"/api/v1/training-sessions/{session['id']}")).json()
-    config = migration_config()
-    await asyncio.to_thread(command.downgrade, config, "0004")
+    migrations, migration_engine = database_migrations
+    await migrations.downgrade(migration_engine, "0004")
     engine = create_async_engine(database_url)
     users = sa.table("users", sa.column("id", sa.Uuid()), sa.column("preferences", sa.JSON()))
     weights = sa.table(
@@ -49,8 +48,8 @@ async def test_migration_removes_measurements_and_target_but_preserves_training(
                     id=UUID(int=20), user_id=user_id, date=date(2026, 10, 29), weight_kg=80
                 )
             )
-        await asyncio.to_thread(command.upgrade, config, "head")
-        await asyncio.to_thread(command.check, config)
+        await migrations.upgrade(migration_engine)
+        await migrations.check(migration_engine)
         # Inspect committed data from a new database scope after migration closes.
         async with engine.connect() as connection:
             names = await connection.run_sync(lambda conn: sa.inspect(conn).get_table_names())

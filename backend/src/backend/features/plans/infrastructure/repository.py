@@ -5,9 +5,9 @@ from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from backend.features.plans.domain import Plan, PlanRepository
-from backend.platform.database.orm import PlanRow, TemplateRow
 
 from .codec import from_payload, to_payload
+from .orm import PlanRow, TemplateRow
 
 
 class SqlPlanRepository(PlanRepository):

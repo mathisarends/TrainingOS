@@ -10,7 +10,8 @@ from backend.features.exercises.domain import (
     Exercise,
     ExerciseRepository,
 )
-from backend.platform.database.orm import CategoryDefaultsRow, ExerciseRow
+
+from .orm import CategoryDefaultsRow, ExerciseRow
 
 
 def to_domain(row: ExerciseRow) -> Exercise:

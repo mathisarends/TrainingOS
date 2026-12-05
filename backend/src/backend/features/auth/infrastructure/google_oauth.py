@@ -35,13 +35,6 @@ class GoogleOAuthClient(IdentityProvider):
         self._keys: jwt.PyJWKSet | None = None
         self._keys_until = 0.0
 
-    def _check_configured(self) -> None:
-        if (
-            not self._settings.google_client_id
-            or not self._settings.google_client_secret.get_secret_value()
-        ):
-            raise ProviderUnavailable
-
     def authorize_url(self, *, state: str, verifier: str, nonce: str) -> str:
         self._check_configured()
         challenge = (
@@ -61,14 +54,6 @@ class GoogleOAuthClient(IdentityProvider):
                 "code_challenge_method": "S256",
             }
         )
-
-    async def _signing_keys(self, *, refresh: bool = False) -> jwt.PyJWKSet:
-        if refresh or self._keys is None or time.monotonic() >= self._keys_until:
-            response = await self._http.get("https://www.googleapis.com/oauth2/v3/certs")
-            response.raise_for_status()
-            self._keys = jwt.PyJWKSet.from_dict(response.json())
-            self._keys_until = time.monotonic() + 3600
-        return self._keys
 
     async def exchange(self, *, code: str, verifier: str, nonce: str) -> ExternalIdentity:
         self._check_configured()
@@ -117,3 +102,18 @@ class GoogleOAuthClient(IdentityProvider):
             raise ProviderUnavailable from exc
         except (jwt.PyJWTError, ValueError, KeyError, TypeError) as exc:
             raise AuthenticationRequired from exc
+
+    def _check_configured(self) -> None:
+        if (
+            not self._settings.google_client_id
+            or not self._settings.google_client_secret.get_secret_value()
+        ):
+            raise ProviderUnavailable
+
+    async def _signing_keys(self, *, refresh: bool = False) -> jwt.PyJWKSet:
+        if refresh or self._keys is None or time.monotonic() >= self._keys_until:
+            response = await self._http.get("https://www.googleapis.com/oauth2/v3/certs")
+            response.raise_for_status()
+            self._keys = jwt.PyJWKSet.from_dict(response.json())
+            self._keys_until = time.monotonic() + 3600
+        return self._keys

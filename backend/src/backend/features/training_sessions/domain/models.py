@@ -114,9 +114,6 @@ class TrainingSession(Aggregate):
                 return slot
         raise NotFound
 
-    def _replace_slot(self, slot: TrainingSessionSlot) -> None:
-        self._slots = tuple(slot if item.id == slot.id else item for item in self.slots)
-
     def record(
         self,
         *,
@@ -195,3 +192,6 @@ class TrainingSession(Aggregate):
             if deadline > now + timedelta(days=1):
                 raise InvalidInput("Timer cannot exceed one day")
             self._rest_ends_at = max(now, deadline)
+
+    def _replace_slot(self, slot: TrainingSessionSlot) -> None:
+        self._slots = tuple(slot if item.id == slot.id else item for item in self.slots)

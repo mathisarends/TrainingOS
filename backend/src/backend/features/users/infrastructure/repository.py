@@ -1,4 +1,3 @@
-from typing import cast
 from uuid import UUID
 
 from sqlalchemy import delete
@@ -6,9 +5,9 @@ from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from backend.features.users.domain import User, UserRepository
-from backend.platform.database.orm import UserRow
 
-from .codec import preferences_adapter
+from .mapper import user_from_row, user_to_row
+from .orm import UserRow
 
 
 class SqlUserRepository(UserRepository):
@@ -20,20 +19,10 @@ class SqlUserRepository(UserRepository):
         if lock:
             query = query.with_for_update().execution_options(populate_existing=True)
         row = (await self._session.exec(query)).one_or_none()
-        return (
-            User(id=row.id, preferences=preferences_adapter.validate_python(row.preferences))
-            if row
-            else None
-        )
+        return user_from_row(row) if row else None
 
     async def save(self, *, user: User) -> None:
-        row = UserRow(
-            id=user.id,
-            preferences=cast(
-                dict[str, str | None],
-                preferences_adapter.dump_python(user.preferences, mode="json"),
-            ),
-        )
+        row = user_to_row(user)
         await self._session.merge(row)
         await self._session.flush()
 

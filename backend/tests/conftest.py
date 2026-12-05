@@ -1,18 +1,20 @@
 import asyncio
 import os
 from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
 
 import asyncpg
 import httpx
 import pytest
-from alembic import command
 from fastapi import FastAPI
+from fastapi_canon.integrations.database import AlembicMigrations
+from fastapi_canon.integrations.database.database import installed_database
 from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from backend.app import create_app
-from backend.platform.database.migrations import migration_config
 from tests.fakes import GoogleTestProvider
 from tests.support import sign_in
 
@@ -46,8 +48,13 @@ def database_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[st
     monkeypatch.setenv("TRAININGOS_ENVIRONMENT", "local")
     monkeypatch.setenv("TRAININGOS_SECURE_COOKIES", "false")
     monkeypatch.setenv("TRAININGOS_ALLOWED_ORIGINS", '["http://localhost:5173"]')
+
+    async def upgrade() -> None:
+        async with _open_migrations() as (migrations, engine):
+            await migrations.upgrade(engine)
+
     try:
-        command.upgrade(migration_config(), "head")
+        asyncio.run(upgrade())
         yield url
     finally:
         if postgres_url:
@@ -62,6 +69,14 @@ def database_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[st
                     await connection.close()
 
             asyncio.run(drop_database())
+
+
+@pytest.fixture
+async def database_migrations(
+    database_url: str,
+) -> AsyncIterator[tuple[AlembicMigrations, AsyncEngine]]:
+    async with _open_migrations() as target:
+        yield target
 
 
 @pytest.fixture
@@ -91,3 +106,11 @@ async def other_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
     ) as client:
         await sign_in(client, "user-b")
         yield client
+
+
+@asynccontextmanager
+async def _open_migrations() -> AsyncIterator[tuple[AlembicMigrations, AsyncEngine]]:
+    installed = installed_database(create_app())
+    assert installed is not None and installed.migrations is not None
+    async with installed.database.open_engine() as engine:
+        yield installed.migrations, engine

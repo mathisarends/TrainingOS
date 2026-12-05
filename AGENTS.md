@@ -9,6 +9,7 @@ The separate statistics and plan-comparison feature is outside the current scope
 - Own business code by `backend/src/backend/features/<feature>/<layer>`.
 - Domain is framework-free; application depends on nominal domain ports, never adapters.
 - Put HTTP schemas/mappers in presentation and SQL/Google adapters in infrastructure.
+- Keep SQLModel tables in the owning feature's `infrastructure/orm.py` and register them with Canon `Tables` in `feature.py`.
 - Keep feature assembly in `feature.py`, and package facades free of composition side effects.
 - Use Canon `Feature`, `Composition`, `fastapi_canon.APIRouter` and Problem Details contracts.
 - Inject dependencies with Dishka. The function request scope owns commit/rollback.

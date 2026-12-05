@@ -347,7 +347,7 @@ backend/
     features/<feature>/
       domain/                    # Framework-free entities, rules and ABC ports
       application/               # Constructor-injected use cases
-      infrastructure/            # SQL and Google adapters, Dishka providers
+      infrastructure/            # SQLModel tables, adapters, Dishka providers
       presentation/              # HTTP schemas, mappers and routers
       feature.py                 # Feature assembly
     platform/                    # Shared API and database mechanisms
@@ -356,7 +356,8 @@ backend/
 ```
 
 Presentation calls application, application uses domain ports, and infrastructure
-implements those ports. Each `feature.py` declares its routes and providers.
+implements those ports. Each `feature.py` declares its routes, providers and
+Canon `Tables` registrations.
 `Composition.build()` installs the features in one Dishka container, and
 `Inject[T]` resolves dependencies for Canon's `APIRouter` and FastAPI dependencies.
 Routes and router policies declare Problem Details with `raises=`. Canon uses
@@ -364,19 +365,22 @@ those declarations for runtime handling and OpenAPI. Operation IDs and success
 statuses are explicit.
 [Canon composition guide](https://github.com/mathisarends/fastapi-canon/blob/fastapi-canon-v0.31.0/docs/05-composition.md)
 
-Smelt enforces the Python architecture in the portable CI job. The workspace
-rules live in [smelt.yml](smelt.yml) and the backend declares its layers, domain
-APIs and permitted feature dependencies in [backend/smelt.yml](backend/smelt.yml).
+Prompster is the reference for keeping SQLModel tables beside their feature's
+repositories and for separating shared Smelt rules from backend-specific policy.
+The portable CI job runs [the workspace rules](smelt.yml). The backend declares
+its layers, package APIs, permitted feature dependencies and Canon conventions
+in [backend/smelt.yml](backend/smelt.yml).
 Domain and application code use the standard library and governed project modules.
 Callers use a feature's domain facade for its ports and types. Cross-feature
 imports need an explicit source and target layer pair. The two registration paths
-share the user preferences codec when creating a user in their transaction.
+use the Users persistence mapper when creating a user in their transaction.
 
 Use a single-dot relative import for siblings and absolute imports across packages.
 External callers use the nearest public re-export. In a feature's domain,
 application or presentation package, a symbol used by two external production
-modules must be exported by the package facade. Use explicit `__all__` lists.
-Keep provider registration and router assembly in the wiring modules.
+modules must be exported by the package facade. Use explicit `__all__` lists
+and re-export from the package that owns the definition. Place public definitions
+before private helpers. Wire providers, routes and tables in `feature.py`.
 
 Supply IDs when constructing aggregates or recording sets. Application code
 allocates new UUIDs for plans, days, slots, catalog exercises, sessions and sets.
@@ -384,8 +388,8 @@ Storage adapters pass the persisted IDs when loading them. Ruff checks feature
 domain modules and the shared domain base for standard-library UUID generators.
 
 Smelt also checks concrete import cycles, Canon wire models and errors in routers,
-explicit enum values, private member access and bounded waits in tests. Numbered
-Alembic revisions are loaded by filename and verified by the migration suite.
+the shared `Schema` base for HTTP models, reasons for suppressions and bounded waits
+in tests. Numbered Alembic revisions are verified by the migration suite.
 Run the full policy locally or inspect the rules for a planned module:
 
 ```console
@@ -412,12 +416,13 @@ query includes the user ID. Request-scoped owner row locks serialize aggregate
 mutations; database constraints additionally enforce one active plan, one running
 training session and one training session per training day/week.
 
-Canon's `Database` integration owns the engine and provides one SQLModel session per
-HTTP request. Repositories flush their writes. The function-scoped Dishka transaction
+Canon's `Database` integration builds migration metadata from the features' `Tables`
+registrations and provides one SQLModel session per HTTP request. Repositories flush
+their writes. The function-scoped Dishka transaction
 commits before sending a successful response and rolls back when the handler or
 response validation fails. The application checks that the database is at the
-packaged Alembic revision before starting. The dedicated migration command applies
-revisions before the API starts.
+packaged Alembic revision before starting. `trainingos-migrate` runs Canon's
+database upgrade against the same composition before the API starts.
 [Canon database guide](https://github.com/mathisarends/fastapi-canon/blob/fastapi-canon-v0.31.0/docs/09-database.md)
 
 To check revisions and schema drift against the configured database, run
