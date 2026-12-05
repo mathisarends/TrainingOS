@@ -5,7 +5,7 @@ from uuid import uuid4
 import pytest
 
 from backend.features.exercises.domain import Category
-from backend.features.plans.domain import Prescription
+from backend.features.plans.domain import ExerciseTargets
 from backend.features.training_sessions.domain import TrainingSession, TrainingSessionSlot
 from backend.shared import Conflict, InvalidInput
 
@@ -21,7 +21,7 @@ def test_timer_uses_absolute_deadline_and_completion_clears_it() -> None:
         category=Category.SQUAT,
         main=True,
         rest_seconds=180,
-        prescription=Prescription(week=1, sets=3, reps=5, target_rpe=D(8)),
+        prescription=ExerciseTargets(week=1, sets=3, reps=5, target_rpe=D(8)),
     )
     session = TrainingSession(
         user_id=uuid4(),

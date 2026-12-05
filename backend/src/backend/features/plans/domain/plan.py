@@ -1,0 +1,275 @@
+from collections.abc import Callable
+from copy import copy
+from dataclasses import dataclass, replace
+from datetime import date
+from decimal import Decimal
+from enum import StrEnum
+from uuid import UUID, uuid4
+
+from backend.features.effort.domain import validate_rpe
+from backend.features.exercises.domain import Category
+from backend.shared import Aggregate, Conflict, InvalidInput, NotFound
+
+from .progression import Progression
+
+
+class PlanStatus(StrEnum):
+    DRAFT = "draft"
+    ACTIVE = "active"
+    ENDED = "ended"
+    ARCHIVED = "archived"
+
+
+@dataclass(frozen=True)
+class ExerciseTargets:
+    week: int
+    sets: int
+    reps: int
+    target_rpe: Decimal
+    note: str = ""
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.week <= 104 or not 1 <= self.sets <= 100 or not 1 <= self.reps <= 100:
+            raise InvalidInput("Invalid prescription bounds")
+        validate_rpe(self.target_rpe)
+
+
+@dataclass(frozen=True)
+class PlannedExercise:
+    id: UUID
+    exercise_id: UUID
+    exercise_name: str
+    category: Category
+    main: bool
+    rest_seconds: int
+    weekly_targets: tuple[ExerciseTargets, ...] = ()
+
+    def targets_for_week(self, week: int) -> ExerciseTargets:
+        for item in self.weekly_targets:
+            if item.week == week:
+                return item
+        raise Conflict("A prescription is missing for this week")
+
+
+@dataclass(frozen=True)
+class TrainingDay:
+    id: UUID
+    name: str
+    weekday: int
+    exercises: tuple[PlannedExercise, ...] = ()
+
+
+class Plan(Aggregate):
+    def __init__(
+        self,
+        *,
+        user_id: UUID,
+        title: str,
+        start_date: date,
+        weeks: int,
+        days: tuple[TrainingDay, ...],
+        status: PlanStatus = PlanStatus.DRAFT,
+        recommendations: bool = True,
+        revision: int = 1,
+        id: UUID | None = None,
+    ) -> None:
+        super().__init__(id=id)
+        if not 1 <= weeks <= 104 or not days:
+            raise InvalidInput("A plan needs 1–104 weeks and at least one training day")
+        self._user_id, self._title, self._start_date, self._weeks = (
+            user_id,
+            title,
+            start_date,
+            weeks,
+        )
+        self._days, self._status = days, status
+        self._recommendations, self._revision = recommendations, revision
+
+    @property
+    def user_id(self) -> UUID:
+        return self._user_id
+
+    @property
+    def title(self) -> str:
+        return self._title
+
+    @property
+    def start_date(self) -> date:
+        return self._start_date
+
+    @property
+    def weeks(self) -> int:
+        return self._weeks
+
+    @property
+    def days(self) -> tuple[TrainingDay, ...]:
+        return self._days
+
+    @property
+    def status(self) -> PlanStatus:
+        return self._status
+
+    @property
+    def recommendations(self) -> bool:
+        return self._recommendations
+
+    @property
+    def revision(self) -> int:
+        return self._revision
+
+    def day(self, day_id: UUID) -> TrainingDay:
+        for day in self.days:
+            if day.id == day_id:
+                return day
+        raise NotFound
+
+    def set_status(self, status: PlanStatus) -> None:
+        self._status = status
+        self._revision += 1
+
+    def configure(self, *, title: str, start_date: date, recommendations: bool) -> None:
+        self._title, self._start_date, self._recommendations = title, start_date, recommendations
+        self._revision += 1
+
+    def replace_day(self, day: TrainingDay) -> None:
+        self.day(day.id)
+        self._days = tuple(day if item.id == day.id else item for item in self.days)
+        self._revision += 1
+
+    def add_exercise(self, *, day_id: UUID, exercise: PlannedExercise) -> None:
+        day = self.day(day_id)
+        self.replace_day(replace(day, exercises=(*day.exercises, exercise)))
+
+    def reorder_exercises(self, *, day_id: UUID, exercise_ids: tuple[UUID, ...]) -> None:
+        day = self.day(day_id)
+        by_id = {exercise.id: exercise for exercise in day.exercises}
+        if len(exercise_ids) != len(day.exercises) or set(exercise_ids) != by_id.keys():
+            raise InvalidInput("Supply each existing slot exactly once")
+        self.replace_day(replace(day, exercises=tuple(by_id[id] for id in exercise_ids)))
+
+    def edit_day(self, *, day_id: UUID, name: str, weekday: int) -> None:
+        self.replace_day(replace(self.day(day_id), name=name, weekday=weekday))
+
+    def edit_exercise(
+        self, *, day_id: UUID, planned_exercise_id: UUID, rest_seconds: int | None
+    ) -> None:
+        day = self.day(day_id)
+        if not any(exercise.id == planned_exercise_id for exercise in day.exercises):
+            raise NotFound
+        if rest_seconds is None:
+            exercises = tuple(item for item in day.exercises if item.id != planned_exercise_id)
+        else:
+            exercises = tuple(
+                replace(item, rest_seconds=rest_seconds) if item.id == planned_exercise_id else item
+                for item in day.exercises
+            )
+        self.replace_day(replace(day, exercises=exercises))
+
+    def update_exercise_details(
+        self, *, exercise_id: UUID, name: str, category: Category, main: bool
+    ) -> bool:
+        days = tuple(
+            replace(
+                day,
+                exercises=tuple(
+                    replace(exercise, exercise_name=name, category=category, main=main)
+                    if exercise.exercise_id == exercise_id
+                    else exercise
+                    for exercise in day.exercises
+                ),
+            )
+            for day in self.days
+        )
+        return self._update_days(days)
+
+    def set_targets(self, *, planned_exercise_id: UUID, targets: ExerciseTargets) -> None:
+        if targets.week > self.weeks:
+            raise InvalidInput("Week exceeds plan length")
+        for day in self.days:
+            for exercise in day.exercises:
+                if exercise.id == planned_exercise_id:
+                    updated = replace(
+                        exercise,
+                        weekly_targets=tuple(
+                            sorted(
+                                [
+                                    item
+                                    for item in exercise.weekly_targets
+                                    if item.week != targets.week
+                                ]
+                                + [targets],
+                                key=lambda item: item.week,
+                            )
+                        ),
+                    )
+                    self.replace_day(
+                        replace(
+                            day,
+                            exercises=tuple(
+                                updated if item.id == planned_exercise_id else item
+                                for item in day.exercises
+                            ),
+                        )
+                    )
+                    return
+        raise NotFound
+
+    def copy_week(self, week: int) -> None:
+        if not 1 <= week <= self.weeks:
+            raise InvalidInput("Week exceeds plan length")
+        self._replace_following_targets(
+            week, lambda source, _main, week: replace(source, week=week)
+        )
+
+    def with_progression(self, *, increment: Decimal, deload: bool) -> "Plan":
+        progression = Progression(weeks=self.weeks, increment=increment, deload=deload)
+        # Days, exercises and targets are immutable, so the new revision can share them.
+        plan: Plan = copy(self)
+        plan._replace_following_targets(1, progression.targets)
+        return plan
+
+    def duplicate(self, *, user_id: UUID, title: str, start_date: date) -> "Plan":
+        days = tuple(
+            replace(
+                day,
+                id=uuid4(),
+                exercises=tuple(replace(exercise, id=uuid4()) for exercise in day.exercises),
+            )
+            for day in self.days
+        )
+        return Plan(
+            user_id=user_id,
+            title=title,
+            start_date=start_date,
+            weeks=self.weeks,
+            days=days,
+            recommendations=self.recommendations,
+        )
+
+    def _replace_following_targets(
+        self,
+        from_week: int,
+        generate: Callable[[ExerciseTargets, bool, int], ExerciseTargets],
+    ) -> None:
+        def update(exercise: PlannedExercise) -> PlannedExercise:
+            source = exercise.targets_for_week(from_week)
+            existing = tuple(item for item in exercise.weekly_targets if item.week <= from_week)
+            following = tuple(
+                generate(source, exercise.main, week)
+                for week in range(from_week + 1, self.weeks + 1)
+            )
+            return replace(exercise, weekly_targets=existing + following)
+
+        self._update_days(
+            tuple(
+                replace(day, exercises=tuple(update(exercise) for exercise in day.exercises))
+                for day in self.days
+            )
+        )
+
+    def _update_days(self, days: tuple[TrainingDay, ...]) -> bool:
+        if days == self._days:
+            return False
+        self._days = days
+        self._revision += 1
+        return True

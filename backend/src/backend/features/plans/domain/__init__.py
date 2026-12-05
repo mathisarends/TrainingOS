@@ -1,4 +1,11 @@
-from .models import Plan, PlanStatus, Prescription, Slot, TrainingDay
+from .plan import ExerciseTargets, Plan, PlannedExercise, PlanStatus, TrainingDay
 from .repository import PlanRepository
 
-__all__ = ["Plan", "PlanStatus", "Prescription", "Slot", "TrainingDay", "PlanRepository"]
+__all__ = [
+    "ExerciseTargets",
+    "Plan",
+    "PlannedExercise",
+    "PlanRepository",
+    "PlanStatus",
+    "TrainingDay",
+]

@@ -1,44 +1,13 @@
-from datetime import date
-from typing import cast
 from uuid import UUID
 
-from pydantic import TypeAdapter
 from sqlalchemy import delete
 from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from backend.features.plans.domain import Plan, PlanRepository, PlanStatus, TrainingDay
+from backend.features.plans.domain import Plan, PlanRepository
 from backend.platform.database.orm import PlanRow, TemplateRow
 
-days_adapter = TypeAdapter(tuple[TrainingDay, ...])
-
-
-def to_payload(plan: Plan) -> dict[str, object]:
-    return {
-        "id": str(plan.id),
-        "user_id": str(plan.user_id),
-        "title": plan.title,
-        "start_date": plan.start_date.isoformat(),
-        "weeks": plan.weeks,
-        "days": days_adapter.dump_python(plan.days, mode="json"),
-        "status": plan.status.value,
-        "recommendations": plan.recommendations,
-        "revision": plan.revision,
-    }
-
-
-def from_payload(data: dict[str, object]) -> Plan:
-    return Plan(
-        id=UUID(str(data["id"])),
-        user_id=UUID(str(data["user_id"])),
-        title=str(data["title"]),
-        start_date=date.fromisoformat(str(data["start_date"])),
-        weeks=cast(int, data["weeks"]),
-        days=days_adapter.validate_python(data["days"]),
-        status=PlanStatus(str(data["status"])),
-        recommendations=cast(bool, data["recommendations"]),
-        revision=cast(int, data["revision"]),
-    )
+from .codec import from_payload, to_payload
 
 
 class SqlPlanRepository(PlanRepository):
@@ -58,18 +27,19 @@ class SqlPlanRepository(PlanRepository):
         return [from_payload(row.payload) for row in rows]
 
     async def get(self, *, user_id: UUID, plan_id: UUID) -> Plan | None:
-        row = (
-            await self._session.exec(
-                select(PlanRow).where(col(PlanRow.user_id) == user_id, col(PlanRow.id) == plan_id)
-            )
-        ).one_or_none()
+        row = await self._owned_row(user_id=user_id, plan_id=plan_id)
         return from_payload(row.payload) if row else None
 
     async def save(self, *, plan: Plan) -> None:
-        row = PlanRow(
-            id=plan.id, user_id=plan.user_id, status=plan.status, payload=to_payload(plan)
-        )
-        await self._session.merge(row)
+        row = await self._owned_row(user_id=plan.user_id, plan_id=plan.id)
+        payload = to_payload(plan)
+        if row is None:
+            self._session.add(
+                PlanRow(id=plan.id, user_id=plan.user_id, status=plan.status, payload=payload)
+            )
+        else:
+            row.status = plan.status
+            row.payload = payload
         await self._session.flush()
 
     async def delete(self, *, user_id: UUID, plan_id: UUID) -> None:
@@ -93,3 +63,9 @@ class SqlPlanRepository(PlanRepository):
                 col(TemplateRow.user_id) == user_id, col(TemplateRow.token_hash) == token_hash
             )
         )
+
+    async def _owned_row(self, *, user_id: UUID, plan_id: UUID) -> PlanRow | None:
+        rows = await self._session.exec(
+            select(PlanRow).where(col(PlanRow.user_id) == user_id, col(PlanRow.id) == plan_id)
+        )
+        return rows.one_or_none()

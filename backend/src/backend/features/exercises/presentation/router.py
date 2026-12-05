@@ -4,9 +4,9 @@ from fastapi import Response
 from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.presentation import CurrentUser
+from backend.features.effort.domain import effort_to_rpe
 from backend.features.exercises.application import ExerciseService
 from backend.features.exercises.domain import Category, CategoryDefaults
-from backend.features.training.domain import effort_to_rpe
 from backend.features.users.domain import EffortScale
 from backend.platform.api.router import protected_errors
 

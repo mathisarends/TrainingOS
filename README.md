@@ -364,6 +364,19 @@ those declarations for runtime handling and OpenAPI. Operation IDs and success
 statuses are explicit.
 [Canon composition guide](https://github.com/mathisarends/fastapi-canon/blob/fastapi-canon-v0.31.0/docs/05-composition.md)
 
+The plan aggregate owns recurring training days and their planned exercises. A
+planned exercise keeps its identity across weeks and holds the sets, reps and
+target RPE for each week. Copying targets forward or applying progression updates
+all affected weeks as one plan revision when the targets change. The preview
+returns the revision of the same plan it uses to calculate the new targets.
+The HTTP and persistence adapters retain the existing `slots` and
+`prescriptions` fields.
+
+The effort domain owns RPE validation and RIR conversion for plans, catalog
+defaults and training sessions. Progression and deload belong to the plan domain.
+e1RM and backoff calculations belong to the training-session domain, alongside
+the recorded sets they use.
+
 PostgreSQL stores relational ownership and indexes. Nested plan and training-session contents
 are JSON aggregate snapshots with explicit codecs and Decimal weights. Every owned
 query includes the user ID. Request-scoped owner row locks serialize aggregate

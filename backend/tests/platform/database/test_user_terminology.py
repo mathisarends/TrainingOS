@@ -163,13 +163,12 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
                 assert user.preferences.unit == WeightUnit.LB
                 assert user.preferences.effort_scale == EffortScale.RIR
                 assert user.preferences.rounding_step == Decimal(5)
-                plan = await SqlPlanRepository(sql_session).get(user_id=user_id, plan_id=plan_id)
+                plans = SqlPlanRepository(sql_session)
+                plan = await plans.get(user_id=user_id, plan_id=plan_id)
                 assert plan is not None and plan.user_id == user_id and plan.revision == 7
-                assert plan.days[0].slots[0].id == slot_id
-                assert plan.days[0].slots[0].prescriptions[0].note == "Retain this"
-                template = await SqlPlanRepository(sql_session).template(
-                    token_hash="legacy-template"
-                )
+                assert plan.days[0].exercises[0].id == slot_id
+                assert plan.days[0].exercises[0].weekly_targets[0].note == "Retain this"
+                template = await plans.template(token_hash="legacy-template")
                 assert template is not None and template.user_id == user_id
                 training_session = await SqlTrainingSessionRepository(sql_session).get(
                     user_id=user_id, training_session_id=training_session_id
@@ -193,6 +192,18 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
                     owner_table = sa.table(name, sa.column("user_id", sa.Uuid()))
                     owners = (await sql_session.exec(sa.select(owner_table.c.user_id))).all()
                     assert [row[0] for row in owners] == [user_id], name
+                await plans.save(plan=plan)
+                await sql_session.commit()
+            async with AsyncSession(engine) as sql_session:
+                plans_table = sa.table(
+                    "plans", sa.column("user_id", sa.Uuid()), sa.column("payload", sa.JSON())
+                )
+                payload = (
+                    await sql_session.exec(
+                        sa.select(plans_table.c.payload).where(plans_table.c.user_id == user_id)
+                    )
+                ).one()[0]
+                assert payload["days"] == legacy_plan["days"]
         finally:
             await engine.dispose()
 

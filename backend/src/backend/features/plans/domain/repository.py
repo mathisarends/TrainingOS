@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 
-from .models import Plan
+from .plan import Plan
 
 
 class PlanRepository(ABC):

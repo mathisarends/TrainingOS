@@ -3,9 +3,9 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
 
+from backend.features.effort.domain import validate_rpe
 from backend.features.exercises.domain import Category
-from backend.features.plans.domain import Prescription
-from backend.features.training.domain import validate_effort
+from backend.features.plans.domain import ExerciseTargets
 from backend.shared import Aggregate, Conflict, InvalidInput, NotFound
 
 
@@ -20,7 +20,7 @@ class WorkSet:
     def __post_init__(self) -> None:
         if not self.weight_kg.is_finite() or self.weight_kg < 0 or not 1 <= self.reps <= 100:
             raise InvalidInput("Weight must be nonnegative and reps between 1 and 100")
-        validate_effort(self.rpe)
+        validate_rpe(self.rpe)
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,7 @@ class TrainingSessionSlot:
     category: Category
     main: bool
     rest_seconds: int
-    prescription: Prescription
+    prescription: ExerciseTargets
     skipped: bool = False
     sets: tuple[WorkSet, ...] = ()
 
