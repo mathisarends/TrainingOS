@@ -31,7 +31,7 @@ class PlanCalendarQuery:
         self._plans = plan_repository
         self._sessions = training_session_repository
 
-    async def get(self, *, user_id: UUID, plan_id: UUID) -> PlanCalendar:
+    async def __call__(self, *, user_id: UUID, plan_id: UUID) -> PlanCalendar:
         plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
         if plan is None:
             raise NotFound
