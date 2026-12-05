@@ -1,5 +1,5 @@
 from .models import TrainingSession, TrainingSessionSlot, WorkSet
-from .repository import TrainingSessionRepository
+from .repository import SessionReference, TrainingSessionRepository
 from .weights import backoff, e1rm
 
 __all__ = [
@@ -9,4 +9,5 @@ __all__ = [
     "TrainingSessionSlot",
     "WorkSet",
     "TrainingSessionRepository",
+    "SessionReference",
 ]

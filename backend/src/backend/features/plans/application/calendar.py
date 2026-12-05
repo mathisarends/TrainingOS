@@ -1,0 +1,52 @@
+from dataclasses import dataclass
+from datetime import date
+from uuid import UUID
+
+from backend.features.plans.domain import Plan, PlanRepository
+from backend.features.training_sessions.domain import TrainingSessionRepository
+from backend.shared import NotFound
+
+
+@dataclass(frozen=True)
+class ScheduledTraining:
+    day_id: UUID
+    week: int
+    scheduled_date: date
+    training_session_id: UUID | None
+    completed: bool
+
+
+@dataclass(frozen=True)
+class PlanCalendar:
+    plan: Plan
+    occurrences: tuple[ScheduledTraining, ...]
+
+
+class PlanCalendarQuery:
+    def __init__(
+        self,
+        plan_repository: PlanRepository,
+        training_session_repository: TrainingSessionRepository,
+    ) -> None:
+        self._plans = plan_repository
+        self._sessions = training_session_repository
+
+    async def get(self, *, user_id: UUID, plan_id: UUID) -> PlanCalendar:
+        plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
+        if plan is None:
+            raise NotFound
+        sessions = await self._sessions.for_plan(user_id=user_id, plan_id=plan_id)
+        by_day = {(item.week, item.day_id): item for item in sessions}
+        occurrences = []
+        for week, day, scheduled_date in plan.schedule():
+            session = by_day.get((week, day.id))
+            occurrences.append(
+                ScheduledTraining(
+                    day_id=day.id,
+                    week=week,
+                    scheduled_date=scheduled_date,
+                    training_session_id=session.id if session else None,
+                    completed=session is not None and session.completed,
+                )
+            )
+        return PlanCalendar(plan=plan, occurrences=tuple(occurrences))

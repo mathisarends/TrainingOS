@@ -1,7 +1,7 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from copy import copy
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID
@@ -102,6 +102,17 @@ class Plan(Aggregate):
     @property
     def revision(self) -> int:
         return self._revision
+
+    def schedule(self) -> Iterator[tuple[int, TrainingDay, date]]:
+        days = sorted(self.days, key=lambda day: (day.weekday - self.start_date.weekday()) % 7)
+        for week in range(1, self.weeks + 1):
+            for day in days:
+                offset = (week - 1) * 7 + (day.weekday - self.start_date.weekday()) % 7
+                try:
+                    scheduled_date = self.start_date + timedelta(days=offset)
+                except OverflowError as exc:
+                    raise InvalidInput("Schedule exceeds supported calendar dates") from exc
+                yield week, day, scheduled_date
 
     def day(self, day_id: UUID) -> TrainingDay:
         for day in self.days:

@@ -219,6 +219,19 @@ export interface NextTrainingResponse {
   running_training_session_id?: string | null;
 }
 
+export interface ScheduledTrainingResponse {
+  day_id: string;
+  week: number;
+  scheduled_date: string;
+  training_session_id: string | null;
+  completed: boolean;
+}
+
+export interface PlanCalendarResponse {
+  plan: PlanResponse;
+  occurrences: ScheduledTrainingResponse[];
+}
+
 export interface ConfigurePlanRequest {
   /**
    * @minLength 1

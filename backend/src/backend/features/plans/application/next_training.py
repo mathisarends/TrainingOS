@@ -1,8 +1,8 @@
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from uuid import UUID
 
-from backend.features.plans.domain import PlanRepository, PlanStatus
+from backend.features.plans.domain import Plan, PlanRepository, PlanStatus
 from backend.features.training_sessions.domain import TrainingSessionRepository
 
 
@@ -43,7 +43,9 @@ class NextTrainingQuery:
                 running_training_session_id=running.id,
             )
         plans = await self._plans.list(user_id=user_id)
-        active = next((plan for plan in plans if plan.status == PlanStatus.ACTIVE), None)
+        active: Plan | None = next(
+            (plan for plan in plans if plan.status == PlanStatus.ACTIVE), None
+        )
         if active is None:
             return None
         completed = {
@@ -51,15 +53,9 @@ class NextTrainingQuery:
             for training_session in training_sessions
             if training_session.plan_id == active.id and training_session.ended_at is not None
         }
-        # Week 1 is the seven-day interval beginning on start_date. Weekdays wrap within it.
-        days = sorted(active.days, key=lambda day: (day.weekday - active.start_date.weekday()) % 7)
-        for week in range(1, active.weeks + 1):
-            for day in days:
-                if (day.id, week) not in completed:
-                    scheduled = active.start_date + timedelta(
-                        days=(week - 1) * 7 + (day.weekday - active.start_date.weekday()) % 7
-                    )
-                    return NextTraining(
-                        plan_id=active.id, day_id=day.id, week=week, scheduled_date=scheduled
-                    )
+        for week, day, scheduled in active.schedule():
+            if (day.id, week) not in completed:
+                return NextTraining(
+                    plan_id=active.id, day_id=day.id, week=week, scheduled_date=scheduled
+                )
         return None
