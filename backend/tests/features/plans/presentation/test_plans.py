@@ -1,3 +1,5 @@
+import asyncio
+import os
 from decimal import Decimal as D
 
 import pytest
@@ -13,12 +15,15 @@ async def test_progression_preview_is_not_saved_and_apply_checks_revision(
 ) -> None:
     plan = await configured_plan(client, weeks=4)
     plan_id = plan["id"]
+    session = await start_training_session(client, plan, week=2)
     preview = await client.post(
         f"/api/v1/plans/{plan_id}/progression/preview", json={"increment": "0.5", "deload": True}
     )
     assert preview.status_code == 200, preview.text
     current = (await client.get(f"/api/v1/plans/{plan_id}")).json()
     assert current == plan
+    assert preview.json()["base_revision"] == plan["revision"]
+    assert preview.json()["plan"]["revision"] == plan["revision"] + 1
     prescriptions = preview.json()["plan"]["days"][0]["slots"][0]["prescriptions"]
     assert [D(p["target_rpe"]) for p in prescriptions] == [D(8), D("8.5"), D(9), D(6)]
     assert prescriptions[-1]["sets"] == 2
@@ -47,7 +52,63 @@ async def test_progression_preview_is_not_saved_and_apply_checks_revision(
         json={"increment": "0.5", "deload": True, "expected_revision": fresh["base_revision"]},
     )
     assert applied.status_code == 200
+    assert applied.json() == fresh["plan"]
     assert (await client.get(f"/api/v1/plans/{plan_id}")).json() == applied.json()
+    reloaded = (await client.get(f"/api/v1/training-sessions/{session['id']}")).json()
+    assert reloaded["slots"] == session["slots"]
+
+
+async def test_copy_forward_replaces_later_targets_in_one_revision(client: AsyncClient) -> None:
+    plan = await configured_plan(client, weeks=4)
+    path = f"/api/v1/plans/{plan['id']}"
+    slot = plan["days"][0]["slots"][0]
+    edited = await client.put(
+        f"{path}/slots/{slot['id']}/weeks/2",
+        json={"sets": 4, "reps": 6, "target_effort": "8.5", "note": "Week two"},
+    )
+    assert edited.status_code == 200, edited.text
+    copied = await client.post(f"{path}/weeks/2/copy-forward")
+    assert copied.status_code == 200, copied.text
+
+    persisted = (await client.get(path)).json()
+    assert persisted == copied.json()
+    assert persisted["revision"] == edited.json()["revision"] + 1
+    updated = persisted["days"][0]["slots"][0]
+    assert updated["id"] == slot["id"]
+    week_one, source, third, fourth = updated["prescriptions"]
+    assert week_one == slot["prescriptions"][0]
+    assert third == source | {"week": 3}
+    assert fourth == source | {"week": 4}
+
+
+@pytest.mark.postgres
+@pytest.mark.skipif(
+    not os.environ.get("TRAININGOS_TEST_POSTGRES_URL"),
+    reason="Requires the dedicated PostgreSQL test URL",
+)
+async def test_concurrent_progression_confirmation_accepts_one_revision(
+    client: AsyncClient,
+) -> None:
+    plan = await configured_plan(client, weeks=4)
+    path = f"/api/v1/plans/{plan['id']}"
+    revision = plan["revision"]
+    responses = await asyncio.wait_for(
+        asyncio.gather(
+            client.post(
+                f"{path}/progression/apply",
+                json={"increment": "0.5", "expected_revision": revision},
+            ),
+            client.post(
+                f"{path}/progression/apply",
+                json={"increment": "1", "expected_revision": revision},
+            ),
+        ),
+        timeout=10,
+    )
+    assert sorted(response.status_code for response in responses) == [200, 409]
+    accepted = next(response.json() for response in responses if response.status_code == 200)
+    assert accepted["revision"] == revision + 1
+    assert (await client.get(path)).json() == accepted
 
 
 async def test_activating_another_plan_ends_previous_and_selects_next_day(

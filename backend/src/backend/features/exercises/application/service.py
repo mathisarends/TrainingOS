@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from dataclasses import replace
 from uuid import UUID
 
 from backend.features.exercises.domain import (
@@ -51,18 +50,9 @@ class ExerciseService:
         exercise.revise(name=name, category=category, main=main)
         await self._exercises.save(exercise=exercise)
         for plan in await self._plans.list(user_id=user_id):
-            changed = False
-            for day in plan.days:
-                if any(slot.exercise_id == exercise_id for slot in day.slots):
-                    slots = tuple(
-                        replace(slot, exercise_name=name, category=category, main=main)
-                        if slot.exercise_id == exercise_id
-                        else slot
-                        for slot in day.slots
-                    )
-                    plan.replace_day(replace(day, slots=slots))
-                    changed = True
-            if changed:
+            if plan.update_exercise_details(
+                exercise_id=exercise_id, name=name, category=category, main=main
+            ):
                 await self._plans.save(plan=plan)
         return exercise
 
@@ -81,10 +71,10 @@ class ExerciseService:
             return
         plans = await self._plans.list(user_id=user_id)
         if any(
-            slot.exercise_id == exercise_id
+            planned.exercise_id == exercise_id
             for plan in plans
             for day in plan.days
-            for slot in day.slots
+            for planned in day.exercises
         ):
             raise Conflict("Remove this exercise from plan slots before deleting it")
         await self._exercises.delete(user_id=user_id, exercise_id=exercise_id)

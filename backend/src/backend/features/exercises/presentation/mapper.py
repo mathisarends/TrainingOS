@@ -1,3 +1,4 @@
+from backend.features.effort.domain import rpe_to_effort
 from backend.features.exercises.domain import CategoryDefaults, Exercise
 from backend.features.users.domain import EffortScale, Preferences
 
@@ -13,9 +14,9 @@ def to_defaults_response(
         sets=defaults.sets,
         reps=defaults.reps,
         target_rpe=defaults.target_rpe,
-        target_effort=10 - defaults.target_rpe
-        if preferences.effort_scale == EffortScale.RIR
-        else defaults.target_rpe,
+        target_effort=rpe_to_effort(
+            defaults.target_rpe, rir=preferences.effort_scale == EffortScale.RIR
+        ),
     )
 
 

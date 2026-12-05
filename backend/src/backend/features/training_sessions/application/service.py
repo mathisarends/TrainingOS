@@ -5,13 +5,13 @@ from uuid import UUID
 
 from backend.features.exercises.domain import ExerciseRepository
 from backend.features.plans.domain import PlanRepository, PlanStatus
-from backend.features.training.domain import backoff, e1rm
 from backend.features.training_sessions.domain import (
     TrainingSession,
     TrainingSessionRepository,
     TrainingSessionSlot,
     WorkSet,
 )
+from backend.features.training_sessions.domain.weights import backoff, e1rm
 from backend.features.users.domain import Preferences
 from backend.shared import Conflict, InvalidInput, NotFound
 
@@ -67,7 +67,7 @@ class TrainingSessionService:
         if not 1 <= week <= plan.weeks:
             raise InvalidInput("Week exceeds plan length")
         day = plan.day(day_id)
-        if not day.slots:
+        if not day.exercises:
             raise Conflict("The training day has no exercise slots")
         training_sessions = await self._training_sessions.list(user_id=user_id)
         if any(item.ended_at is None for item in training_sessions):
@@ -85,9 +85,9 @@ class TrainingSessionService:
                 category=slot.category,
                 main=slot.main,
                 rest_seconds=slot.rest_seconds,
-                prescription=slot.prescription(week),
+                prescription=slot.targets_for_week(week),
             )
-            for slot in day.slots
+            for slot in day.exercises
         )
         training_session = TrainingSession(
             user_id=user_id,

@@ -1,5 +1,6 @@
+from backend.features.effort.domain import rpe_to_effort
 from backend.features.plans.application import NextTraining
-from backend.features.plans.domain import Plan, Prescription
+from backend.features.plans.domain import ExerciseTargets, Plan
 from backend.features.users.domain import EffortScale, Preferences
 
 from .schemas import (
@@ -13,17 +14,17 @@ from .schemas import (
 
 
 def prescription_response(
-    prescription: Prescription, preferences: Preferences
+    targets: ExerciseTargets, preferences: Preferences
 ) -> PrescriptionResponse:
     return PrescriptionResponse(
-        week=prescription.week,
-        sets=prescription.sets,
-        reps=prescription.reps,
-        target_rpe=prescription.target_rpe,
-        target_effort=10 - prescription.target_rpe
-        if preferences.effort_scale == EffortScale.RIR
-        else prescription.target_rpe,
-        note=prescription.note,
+        week=targets.week,
+        sets=targets.sets,
+        reps=targets.reps,
+        target_rpe=targets.target_rpe,
+        target_effort=rpe_to_effort(
+            targets.target_rpe, rir=preferences.effort_scale == EffortScale.RIR
+        ),
+        note=targets.note,
     )
 
 
@@ -43,17 +44,18 @@ def to_response(plan: Plan, preferences: Preferences) -> PlanResponse:
                 weekday=day.weekday,
                 slots=[
                     SlotResponse(
-                        id=slot.id,
-                        exercise_id=slot.exercise_id,
-                        exercise_name=slot.exercise_name,
-                        category=slot.category,
-                        main=slot.main,
-                        rest_seconds=slot.rest_seconds,
+                        id=exercise.id,
+                        exercise_id=exercise.exercise_id,
+                        exercise_name=exercise.exercise_name,
+                        category=exercise.category,
+                        main=exercise.main,
+                        rest_seconds=exercise.rest_seconds,
                         prescriptions=[
-                            prescription_response(item, preferences) for item in slot.prescriptions
+                            prescription_response(item, preferences)
+                            for item in exercise.weekly_targets
                         ],
                     )
-                    for slot in day.slots
+                    for exercise in day.exercises
                 ],
             )
             for day in plan.days

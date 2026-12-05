@@ -1,0 +1,87 @@
+from datetime import date
+from typing import cast
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+
+from backend.features.exercises.domain import Category
+from backend.features.plans.domain import (
+    ExerciseTargets,
+    Plan,
+    PlannedExercise,
+    PlanStatus,
+    TrainingDay,
+)
+
+
+class _PlannedExercisePayload(BaseModel):
+    model_config = ConfigDict(from_attributes=True, validate_by_name=True)
+
+    id: UUID
+    exercise_id: UUID
+    exercise_name: str
+    category: Category
+    main: bool
+    rest_seconds: int
+    weekly_targets: tuple[ExerciseTargets, ...] = Field(default=(), alias="prescriptions")
+
+    def to_domain(self) -> PlannedExercise:
+        return PlannedExercise(
+            id=self.id,
+            exercise_id=self.exercise_id,
+            exercise_name=self.exercise_name,
+            category=self.category,
+            main=self.main,
+            rest_seconds=self.rest_seconds,
+            weekly_targets=self.weekly_targets,
+        )
+
+
+class _TrainingDayPayload(BaseModel):
+    model_config = ConfigDict(from_attributes=True, validate_by_name=True)
+
+    id: UUID
+    name: str
+    weekday: int
+    exercises: tuple[_PlannedExercisePayload, ...] = Field(default=(), alias="slots")
+
+    def to_domain(self) -> TrainingDay:
+        return TrainingDay(
+            id=self.id,
+            name=self.name,
+            weekday=self.weekday,
+            exercises=tuple(exercise.to_domain() for exercise in self.exercises),
+        )
+
+
+_days_adapter = TypeAdapter(tuple[_TrainingDayPayload, ...])
+
+
+def to_payload(plan: Plan) -> dict[str, object]:
+    days = _days_adapter.validate_python(plan.days)
+    return {
+        "id": str(plan.id),
+        "user_id": str(plan.user_id),
+        "title": plan.title,
+        "start_date": plan.start_date.isoformat(),
+        "weeks": plan.weeks,
+        "days": _days_adapter.dump_python(days, mode="json", by_alias=True),
+        "status": plan.status.value,
+        "recommendations": plan.recommendations,
+        "revision": plan.revision,
+    }
+
+
+def from_payload(data: dict[str, object]) -> Plan:
+    days: tuple[_TrainingDayPayload, ...] = _days_adapter.validate_python(data["days"])
+    return Plan(
+        id=UUID(str(data["id"])),
+        user_id=UUID(str(data["user_id"])),
+        title=str(data["title"]),
+        start_date=date.fromisoformat(str(data["start_date"])),
+        weeks=cast(int, data["weeks"]),
+        days=tuple(day.to_domain() for day in days),
+        status=PlanStatus(str(data["status"])),
+        recommendations=cast(bool, data["recommendations"]),
+        revision=cast(int, data["revision"]),
+    )

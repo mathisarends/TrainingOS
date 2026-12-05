@@ -2,9 +2,8 @@ from decimal import Decimal as D
 
 import pytest
 
-from backend.features.training.domain import backoff, e1rm, effort_to_rpe
+from backend.features.training_sessions.domain.weights import backoff, e1rm
 from backend.features.users.domain import Preferences, WeightUnit
-from backend.shared import InvalidInput
 
 pytestmark = pytest.mark.unit
 
@@ -27,13 +26,3 @@ def test_lb_rounding_happens_in_display_unit() -> None:
     preferences = Preferences(unit=WeightUnit.LB, rounding_step=D(5))
     result = e1rm(weight_kg=preferences.to_kg(D(220)), reps=5, rpe=D(8), preferences=preferences)
     assert preferences.from_kg(result) == D(275)
-
-
-@pytest.mark.parametrize("effort", [D(-1), D("0.25"), D("9.5"), D(10)])
-def test_invalid_rir_is_rejected(effort: D) -> None:
-    with pytest.raises(InvalidInput):
-        effort_to_rpe(effort, rir=True)
-
-
-def test_rir_is_normalized_to_rpe() -> None:
-    assert effort_to_rpe(D("2.5"), rir=True) == D("7.5")

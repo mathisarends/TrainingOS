@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
-from backend.features.training.domain import validate_effort
+from backend.features.effort.domain import validate_rpe
 from backend.shared import InvalidInput
 
 from .models import Category
@@ -22,7 +22,7 @@ class CategoryDefaults:
             or not 1 <= self.reps <= 100
         ):
             raise InvalidInput("Invalid category default bounds")
-        validate_effort(self.target_rpe)
+        validate_rpe(self.target_rpe)
 
 
 def standard_defaults(category: Category) -> CategoryDefaults:

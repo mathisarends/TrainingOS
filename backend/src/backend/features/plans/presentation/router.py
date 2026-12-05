@@ -4,9 +4,14 @@ from fastapi import Response
 from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.presentation import CurrentUser
-from backend.features.plans.application import DayDefinition, PlanService
-from backend.features.plans.domain import Prescription
-from backend.features.training.domain import effort_to_rpe
+from backend.features.effort.domain import effort_to_rpe
+from backend.features.plans.application import (
+    DayDefinition,
+    NextTrainingQuery,
+    PlanService,
+    PlanTemplates,
+)
+from backend.features.plans.domain import ExerciseTargets
 from backend.features.users.domain import EffortScale
 from backend.platform.api.router import protected_errors
 
@@ -46,9 +51,9 @@ async def list_plans(user: CurrentUser, plan_service: Inject[PlanService]) -> Pl
     response_model=NextTrainingResponse,
 )
 async def next_training(
-    user: CurrentUser, plan_service: Inject[PlanService]
+    user: CurrentUser, query: Inject[NextTrainingQuery]
 ) -> NextTrainingResponse:
-    training = await plan_service.next_training(user_id=user.id)
+    training = await query.get(user_id=user.id)
     return to_next_response(training)
 
 
@@ -151,7 +156,7 @@ async def add_slot(
     user: CurrentUser,
     plan_service: Inject[PlanService],
 ) -> PlanResponse:
-    plan = await plan_service.add_slot(
+    plan = await plan_service.add_exercise(
         user_id=user.id,
         plan_id=plan_id,
         day_id=day_id,
@@ -174,8 +179,8 @@ async def reorder_slots(
     user: CurrentUser,
     plan_service: Inject[PlanService],
 ) -> PlanResponse:
-    plan = await plan_service.reorder(
-        user_id=user.id, plan_id=plan_id, day_id=day_id, slot_ids=tuple(body.slot_ids)
+    plan = await plan_service.reorder_exercises(
+        user_id=user.id, plan_id=plan_id, day_id=day_id, exercise_ids=tuple(body.slot_ids)
     )
     return to_response(plan, user.preferences)
 
@@ -194,11 +199,11 @@ async def edit_slot(
     user: CurrentUser,
     plan_service: Inject[PlanService],
 ) -> PlanResponse:
-    plan = await plan_service.edit_slot(
+    plan = await plan_service.edit_exercise(
         user_id=user.id,
         plan_id=plan_id,
         day_id=day_id,
-        slot_id=slot_id,
+        planned_exercise_id=slot_id,
         rest_seconds=body.rest_seconds,
     )
     return to_response(plan, user.preferences)
@@ -217,8 +222,12 @@ async def remove_slot(
     user: CurrentUser,
     plan_service: Inject[PlanService],
 ) -> PlanResponse:
-    plan = await plan_service.edit_slot(
-        user_id=user.id, plan_id=plan_id, day_id=day_id, slot_id=slot_id, rest_seconds=None
+    plan = await plan_service.edit_exercise(
+        user_id=user.id,
+        plan_id=plan_id,
+        day_id=day_id,
+        planned_exercise_id=slot_id,
+        rest_seconds=None,
     )
     return to_response(plan, user.preferences)
 
@@ -240,11 +249,11 @@ async def prescribe(
     target_rpe = effort_to_rpe(
         body.target_effort, rir=user.preferences.effort_scale == EffortScale.RIR
     )
-    prescription = Prescription(
+    targets = ExerciseTargets(
         week=week, sets=body.sets, reps=body.reps, target_rpe=target_rpe, note=body.note
     )
-    plan = await plan_service.prescribe(
-        user_id=user.id, plan_id=plan_id, slot_id=slot_id, prescription=prescription
+    plan = await plan_service.set_targets(
+        user_id=user.id, plan_id=plan_id, planned_exercise_id=slot_id, targets=targets
     )
     return to_response(plan, user.preferences)
 
@@ -274,12 +283,11 @@ async def preview_progression(
     user: CurrentUser,
     plan_service: Inject[PlanService],
 ) -> ProgressionPreviewResponse:
-    original = await plan_service.get(user_id=user.id, plan_id=plan_id)
-    preview = await plan_service.progression(
+    preview = await plan_service.preview_progression(
         user_id=user.id, plan_id=plan_id, increment=body.increment, deload=body.deload
     )
     return ProgressionPreviewResponse(
-        base_revision=original.revision, plan=to_response(preview, user.preferences)
+        base_revision=preview.base_revision, plan=to_response(preview.plan, user.preferences)
     )
 
 
@@ -295,7 +303,7 @@ async def apply_progression(
     user: CurrentUser,
     plan_service: Inject[PlanService],
 ) -> PlanResponse:
-    plan = await plan_service.progression(
+    plan = await plan_service.apply_progression(
         user_id=user.id,
         plan_id=plan_id,
         increment=body.increment,
@@ -330,9 +338,9 @@ async def duplicate_plan(
     response_model=ShareResponse,
 )
 async def share_plan(
-    plan_id: UUID, user: CurrentUser, plan_service: Inject[PlanService]
+    plan_id: UUID, user: CurrentUser, templates: Inject[PlanTemplates]
 ) -> ShareResponse:
-    token = await plan_service.share(user_id=user.id, plan_id=plan_id)
+    token = await templates.share(user_id=user.id, plan_id=plan_id)
     return ShareResponse(token=token)
 
 
@@ -349,9 +357,9 @@ async def import_template(
     token: str,
     body: DuplicatePlanRequest,
     user: CurrentUser,
-    plan_service: Inject[PlanService],
+    templates: Inject[PlanTemplates],
 ) -> PlanResponse:
-    plan = await plan_service.import_template(
+    plan = await templates.import_template(
         user_id=user.id, token=token, title=body.title, start_date=body.start_date
     )
     return to_response(plan, user.preferences)
@@ -361,7 +369,7 @@ async def import_template(
     "/{token}", operation_id="revoke_plan_template", status_code=204, response_model=None
 )
 async def revoke_template(
-    token: str, user: CurrentUser, plan_service: Inject[PlanService]
+    token: str, user: CurrentUser, templates: Inject[PlanTemplates]
 ) -> Response:
-    await plan_service.revoke_share(user_id=user.id, token=token)
+    await templates.revoke_share(user_id=user.id, token=token)
     return Response(status_code=204)

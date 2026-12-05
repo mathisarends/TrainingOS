@@ -1,10 +1,11 @@
 import math
 from datetime import UTC, datetime
 
+from backend.features.effort.domain import rpe_to_effort
 from backend.features.plans.presentation.mapper import prescription_response
-from backend.features.training.domain import e1rm
 from backend.features.training_sessions.application import SetFeedback, SlotGuidance
 from backend.features.training_sessions.domain import TrainingSession, WorkSet
+from backend.features.training_sessions.domain.weights import e1rm
 from backend.features.users.domain import EffortScale, Preferences
 
 from .schemas import (
@@ -24,7 +25,7 @@ def set_response(item: WorkSet, preferences: Preferences) -> WorkSetResponse:
         weight=preferences.from_kg(item.weight_kg),
         reps=item.reps,
         rpe=item.rpe,
-        effort=10 - item.rpe if preferences.effort_scale == EffortScale.RIR else item.rpe,
+        effort=rpe_to_effort(item.rpe, rir=preferences.effort_scale == EffortScale.RIR),
         e1rm=preferences.from_kg(maximum),
         recorded_at=item.recorded_at,
     )
