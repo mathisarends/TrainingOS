@@ -11,7 +11,8 @@ from backend.features.training_sessions.domain import (
     TrainingSessionRepository,
     TrainingSessionSlot,
 )
-from backend.platform.database.orm import TrainingSessionRow
+
+from .orm import TrainingSessionRow
 
 slots_adapter = TypeAdapter(tuple[TrainingSessionSlot, ...])
 

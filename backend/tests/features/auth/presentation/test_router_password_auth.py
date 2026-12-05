@@ -4,11 +4,12 @@ import os
 import httpx
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import func, select
+from sqlalchemy import func, select, table
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from backend.features.auth.infrastructure.orm import LoginRow, PasswordCredentialRow
+from backend.features.exercises.infrastructure.orm import ExerciseRow
 from backend.features.exercises.infrastructure.repository import SqlExerciseRepository
-from backend.platform.database.orm import ExerciseRow, LoginRow, PasswordCredentialRow, UserRow
 
 pytestmark = [pytest.mark.integration, pytest.mark.contract]
 ORIGIN = {"Origin": "http://localhost:5173"}
@@ -110,7 +111,7 @@ async def test_duplicate_registration_keeps_existing_account_and_catalog(
     engine = create_async_engine(database_url)
     try:
         async with engine.connect() as connection:
-            assert await connection.scalar(select(func.count()).select_from(UserRow)) == 1
+            assert await connection.scalar(select(func.count()).select_from(table("users"))) == 1
     finally:
         await engine.dispose()
 
@@ -190,8 +191,8 @@ async def test_registration_rolls_back_all_rows_when_catalog_seeding_fails(
     engine = create_async_engine(database_url)
     try:
         async with engine.connect() as connection:
-            for table in (UserRow, PasswordCredentialRow, LoginRow, ExerciseRow):
-                assert await connection.scalar(select(func.count()).select_from(table)) == 0
+            for source in (table("users"), PasswordCredentialRow, LoginRow, ExerciseRow):
+                assert await connection.scalar(select(func.count()).select_from(source)) == 0
     finally:
         await engine.dispose()
 

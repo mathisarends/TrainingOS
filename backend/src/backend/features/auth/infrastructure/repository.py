@@ -12,9 +12,10 @@ from backend.features.auth.domain import (
     LoginAttempt,
     LoginSession,
 )
-from backend.features.users.domain import Preferences
-from backend.features.users.infrastructure.codec import preferences_adapter
-from backend.platform.database.orm import AttemptRow, IdentityRow, LoginRow, UserRow
+from backend.features.users.domain import User
+from backend.features.users.infrastructure.mapper import user_to_row
+
+from .orm import AttemptRow, IdentityRow, LoginRow
 
 
 def aware(value: datetime) -> datetime:
@@ -77,12 +78,7 @@ class SqlAuthRepository(AuthRepository):
             return existing.user_id
         try:
             async with self._session.begin_nested():
-                self._session.add(
-                    UserRow(
-                        id=candidate_id,
-                        preferences=preferences_adapter.dump_python(Preferences(), mode="json"),
-                    )
-                )
+                self._session.add(user_to_row(User(id=candidate_id)))
                 await self._session.flush()
                 self._session.add(
                     IdentityRow(

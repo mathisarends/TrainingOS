@@ -5,9 +5,10 @@ from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from backend.features.auth.domain import CredentialRepository, PasswordCredential
-from backend.features.users.domain import Preferences
-from backend.features.users.infrastructure.codec import preferences_adapter
-from backend.platform.database.orm import PasswordCredentialRow, UserRow
+from backend.features.users.domain import User
+from backend.features.users.infrastructure.mapper import user_to_row
+
+from .orm import PasswordCredentialRow
 
 
 class SqlCredentialRepository(CredentialRepository):
@@ -34,12 +35,7 @@ class SqlCredentialRepository(CredentialRepository):
     async def register(self, *, credential: PasswordCredential) -> bool:
         try:
             async with self._session.begin_nested():
-                self._session.add(
-                    UserRow(
-                        id=credential.user_id,
-                        preferences=preferences_adapter.dump_python(Preferences(), mode="json"),
-                    )
-                )
+                self._session.add(user_to_row(User(id=credential.user_id)))
                 await self._session.flush()
                 self._session.add(
                     PasswordCredentialRow(

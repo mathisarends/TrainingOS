@@ -81,25 +81,6 @@ class AuthService:
             raise AuthenticationRequired
         return await self._sign_in(user=user)
 
-    async def _seed_catalog(self, *, user: User) -> None:
-        for name, category, main in STANDARD_CATALOG:
-            await self._exercises.save(
-                exercise=Exercise(
-                    id=uuid4(), user_id=user.id, name=name, category=category, main=main
-                )
-            )
-
-    async def _sign_in(self, *, user: User) -> SignedIn:
-        token = secrets.token_urlsafe(48)
-        await self._auth.save_session(
-            login_session=LoginSession(
-                token_hash=token_hash(token),
-                user_id=user.id,
-                expires_at=datetime.now(UTC) + timedelta(days=self._session_days),
-            )
-        )
-        return SignedIn(user=user, token=token)
-
     async def external_sign_in(self, *, identity: ExternalIdentity) -> SignedIn:
         candidate_id = uuid4()
         user_id = await self._auth.resolve_identity(identity=identity, candidate_id=candidate_id)
@@ -125,3 +106,22 @@ class AuthService:
 
     async def logout(self, *, token: str) -> None:
         await self._auth.revoke(token_hash=token_hash(token))
+
+    async def _seed_catalog(self, *, user: User) -> None:
+        for name, category, main in STANDARD_CATALOG:
+            await self._exercises.save(
+                exercise=Exercise(
+                    id=uuid4(), user_id=user.id, name=name, category=category, main=main
+                )
+            )
+
+    async def _sign_in(self, *, user: User) -> SignedIn:
+        token = secrets.token_urlsafe(48)
+        await self._auth.save_session(
+            login_session=LoginSession(
+                token_hash=token_hash(token),
+                user_id=user.id,
+                expires_at=datetime.now(UTC) + timedelta(days=self._session_days),
+            )
+        )
+        return SignedIn(user=user, token=token)
