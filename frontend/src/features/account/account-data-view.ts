@@ -1,3 +1,4 @@
+import { t } from '../../shared/language';
 import { LitElement, html, nothing } from 'lit';
 import { users } from '../../api/generated';
 import type { Transport } from '../../shared/types';
@@ -52,23 +53,31 @@ export class AccountDataView extends LitElement {
     return html`<div class="account-data-sections">
         ${this.error ? html`<div class="notice error" role="alert">${this.error}</div>` : nothing}
         <section class="settings-section" aria-labelledby="account-export-title">
-          <div class="settings-section-heading"><h2 id="account-export-title">Daten</h2></div>
+          <div class="settings-section-heading">
+            <h2 id="account-export-title">${t('Daten', 'Data')}</h2>
+          </div>
           <div class="settings-row">
             <div class="settings-row-copy">
-              <strong>Daten exportieren</strong>
-              <small>Deine Pläne, erfassten Trainings und Einstellungen als JSON-Datei.</small>
+              <strong>${t('Daten exportieren', 'Export data')}</strong>
+              <small
+                >${t('Deine Pläne, erfassten Trainings und Einstellungen als JSON-Datei.', 'Download your plans, recorded sessions and settings as JSON.')}</small
+              >
             </div>
             <button class="secondary" ?disabled=${this.busy} @click=${this.download}>
-              ${icon('download')} Herunterladen
+              ${icon('download')} ${t('Herunterladen', 'Download')}
             </button>
           </div>
         </section>
         <section class="settings-section danger-section" aria-labelledby="account-manage-title">
-          <div class="settings-section-heading"><h2 id="account-manage-title">Konto</h2></div>
+          <div class="settings-section-heading">
+            <h2 id="account-manage-title">${t('Konto', 'Account')}</h2>
+          </div>
           <div class="settings-row">
             <div class="settings-row-copy">
-              <strong>Konto löschen</strong>
-              <small>Dein Konto und alle zugehörigen Daten werden dauerhaft gelöscht.</small>
+              <strong>${t('Konto löschen', 'Delete account')}</strong>
+              <small
+                >${t('Dein Konto und alle zugehörigen Daten werden dauerhaft gelöscht.', 'Your account and all its data will be permanently deleted.')}</small
+              >
             </div>
             <button
               class="text-button danger-text"
@@ -77,7 +86,7 @@ export class AccountDataView extends LitElement {
                 this.confirmed = false;
               }}
             >
-              Konto löschen
+              ${t('Konto löschen', 'Delete account')}
             </button>
           </div>
         </section>
@@ -91,10 +100,11 @@ export class AccountDataView extends LitElement {
                 this.deleting = false;
               }}
             >
-              <h2 id="delete-account-title">Konto endgültig löschen?</h2>
+              <h2 id="delete-account-title">
+                ${t('Konto endgültig löschen?', 'Permanently delete account?')}
+              </h2>
               <p>
-                Alle Pläne, Trainings und Einstellungen werden entfernt. Das lässt sich nicht
-                rückgängig machen.
+                ${t('Alle Pläne, Trainings und Einstellungen werden entfernt. Das lässt sich nicht rückgängig machen.', 'All plans, sessions and settings will be permanently deleted.')}
               </p>
               <label class="check-label"
                 ><input
@@ -103,7 +113,7 @@ export class AccountDataView extends LitElement {
                   @change=${(e: Event) => {
                     this.confirmed = (e.target as HTMLInputElement).checked;
                   }}
-                />Ich möchte alle meine Daten endgültig löschen.</label
+                />${t('Ich möchte alle meine Daten endgültig löschen.', 'I want to permanently delete all my data.')}</label
               >
               <div class="actions">
                 <button
@@ -113,7 +123,7 @@ export class AccountDataView extends LitElement {
                     this.deleting = false;
                   }}
                 >
-                  Abbrechen</button
+                  ${t('Abbrechen', 'Cancel')}</button
                 ><button
                   class="primary danger-button"
                   ?disabled=${this.busy || !this.confirmed}
@@ -123,7 +133,7 @@ export class AccountDataView extends LitElement {
                       this.dispatchEvent(new CustomEvent('account-deleted', { bubbles: true }));
                     })}
                 >
-                  Endgültig löschen
+                  ${t('Endgültig löschen', 'Delete permanently')}
                 </button>
               </div>
             </dialog>`

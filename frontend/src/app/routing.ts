@@ -1,3 +1,4 @@
+import { t } from '../shared/language';
 import { html } from 'lit';
 
 export type Page =
@@ -32,19 +33,19 @@ export const paths: Record<Page, string> = {
 };
 
 export const titles: Record<Page, string> = {
-  login: 'Anmelden',
-  register: 'Registrieren',
+  login: t('Anmelden', 'Sign in'),
+  register: t('Registrieren', 'Register'),
   home: 'Training',
-  planEdit: 'Plan bearbeiten',
-  plans: 'Bearbeiten',
+  planEdit: t('Plan bearbeiten', 'Edit plan'),
+  plans: t('Bearbeiten', 'Edit'),
   training: 'Training',
-  statistics: 'Statistik',
-  history: 'Verlauf',
-  catalog: 'Übungen',
-  account: 'Konto',
-  records: 'Bestleistungen',
-  settings: 'Einstellungen',
-  data: 'Konto',
+  statistics: t('Statistik', 'Statistics'),
+  history: t('Verlauf', 'History'),
+  catalog: t('Übungen', 'Exercises'),
+  account: t('Konto', 'Account'),
+  records: t('Bestleistungen', 'Personal records'),
+  settings: t('Einstellungen', 'Settings'),
+  data: t('Konto', 'Account'),
 };
 
 export interface TrainingSelection {

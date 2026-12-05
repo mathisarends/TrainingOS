@@ -1,4 +1,5 @@
-﻿import { t } from '../../shared/language';
+import { exerciseLabel } from '../../shared/exercise-label';
+import { t } from '../../shared/language';
 import { trainingSessions } from '../../api/generated';
 import { LitElement, html, nothing } from 'lit';
 import type { TrainingSession, Transport } from '../../shared/types';
@@ -102,17 +103,18 @@ export class RestTimer extends LitElement {
     );
     return html`<aside
       class="rest-dock ${this.expanded ? 'expanded' : ''}"
-      aria-label="Pausentimer"
+      aria-label=${t('Pausentimer', 'Rest timer')}
     >
       ${
         this.expanded
           ? html`<div class="rest-dock-controls">
               <div class="rest-dock-title">
                 <strong
-                  >${recent?.exercise_name ?? this.session.day_name} · ${t('Pause', 'Rest')}</strong
+                  >${recent ? exerciseLabel(recent) : this.session.day_name} ·
+                  ${t('Pause', 'Rest')}</strong
                 ><button
                   class="icon-button"
-                  aria-label="Timer zuklappen"
+                  aria-label=${t('Timer zuklappen', 'Collapse timer')}
                   @click=${() => (this.expanded = false)}
                 >
                   ${icon('close')}
@@ -137,13 +139,15 @@ export class RestTimer extends LitElement {
                   ?disabled=${this.busy || !this.remaining}
                   @click=${() => this.adjust(null)}
                 >
-                  Überspringen
+                  ${t('Überspringen', 'Skip')}
                 </button>
               </div>
               <button class="text-button" @click=${this.enable}>
-                ${this.wake ? 'Bildschirm bleibt an' : 'Bildschirm & Tonsignal aktivieren'}
+                ${this.wake ? t('Bildschirm bleibt an', 'Keep screen on') : t('Bildschirm & Tonsignal aktivieren', 'Enable screen and audio cues')}
               </button>
-              <p>Signale bei gesperrtem Bildschirm sind browserabhängig.</p>
+              <p>
+                ${t('Signale bei gesperrtem Bildschirm sind browserabhängig.', 'Alerts while the screen is locked depend on your browser.')}
+              </p>
               ${this.error ? html`<p class="notice error" role="alert">${this.error}</p>` : nothing}
             </div>`
           : nothing

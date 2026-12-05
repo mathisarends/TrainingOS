@@ -1,3 +1,4 @@
+import { t } from '../../shared/language';
 import { defineFeature, definePage } from 'lit-canon-composition';
 import { shell, trainingSelectionFromSearch } from '../../app/routing';
 
@@ -6,7 +7,7 @@ export const trainingFeature = defineFeature({
   pages: [
     definePage({
       path: '/statistics',
-      title: 'Statistik',
+      title: t('Statistik', 'Statistics'),
       load: () => import('./statistics-view'),
       render: () => shell('statistics'),
     }),
@@ -24,7 +25,7 @@ export const trainingFeature = defineFeature({
     }),
     definePage({
       path: '/logs',
-      title: 'Logs',
+      title: t('Verlauf', 'History'),
       load: () => import('./history-view'),
       render: () => shell('history'),
     }),

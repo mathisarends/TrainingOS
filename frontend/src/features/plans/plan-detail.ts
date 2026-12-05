@@ -1,3 +1,4 @@
+import { exerciseLabel } from '../../shared/exercise-label';
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { plans } from '../../api/generated';
 import type { Plan, ProgressionPreview, TrainingSession, Transport } from '../../shared/types';
@@ -163,7 +164,7 @@ export class PlanDetail extends LitElement {
                   aria-label=${t('Übung', 'Exercise')}
                   @change=${(e: Event) => (this.sample = Number((e.target as HTMLSelectElement).value))}
                 >
-                  ${slots.map((slot, i) => html`<option value=${i} ?selected=${s === slot}>${slot.exercise_name}</option>`)}
+                  ${slots.map((slot, i) => html`<option value=${i} ?selected=${s === slot}>${exerciseLabel(slot)}</option>`)}
                 </select>
               </div>
               ${progressChart(
@@ -186,7 +187,7 @@ export class PlanDetail extends LitElement {
         <small
           >${this.preview ? t('Manuelle Änderungen in Folgewochen', 'Manual changes in later weeks') + ' · ' + this.preview.manual_targets_replaced : ''}</small
         ><button class="primary wide" ?disabled=${!this.preview || this.busy} @click=${this.apply}>
-          ${t('Wochen', 'Weeks')} 2–${this.plan.weeks} ${t('ersetzen', '· replace')}
+          ${t(`Wochen 2–${this.plan.weeks} ersetzen`, `Replace weeks 2–${this.plan.weeks}`)}
         </button>
       </footer>
     </dialog>`;
@@ -246,7 +247,7 @@ export class PlanDetail extends LitElement {
                   ${d.slots.map((s) => {
                     const rx = s.prescriptions.find((r) => r.week === this.week);
                     return html`<div class="between">
-                      <strong>${s.exercise_name}</strong
+                      <strong>${exerciseLabel(s)}</strong
                       ><span
                         >${rx ? rx.sets + ' × ' + rx.reps + ' · @ ' + formatNumber(rx.target_effort) : '–'}</span
                       >

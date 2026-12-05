@@ -1,7 +1,7 @@
 import 'urlpattern-polyfill';
 import './style.css';
 import './mobile.css';
-import { language } from './shared/language';
+import { language, t } from './shared/language';
 document.documentElement.lang = language();
 import './app/training-app';
 import { html } from 'lit';
@@ -52,8 +52,10 @@ const app = createApp({
   ],
   notFound: () =>
     html`<div class="empty">
-      <h1>Seite nicht gefunden</h1>
-      <a class="secondary" href=${demo ? '/?demo=1' : '/'}>Zur Übersicht</a>
+      <h1>${t('Seite nicht gefunden', 'Page not found')}</h1>
+      <a class="secondary" href=${demo ? '/?demo=1' : '/'}
+        >${t('Zur Übersicht', 'Back to overview')}</a
+      >
     </div>`,
   baseTitle: 'TrainingOS',
 });

@@ -125,15 +125,23 @@ export class HistoryView extends LitElement {
           >
             ${t('Heute', 'Today')}
           </button>
-          <button class="bare-icon" aria-label="Vorheriger Monat" @click=${() => this.move(-1)}>
+          <button
+            class="bare-icon"
+            aria-label=${t('Vorheriger Monat', 'Previous month')}
+            @click=${() => this.move(-1)}
+          >
             ${icon('chevron-left')}
           </button>
-          <button class="bare-icon" aria-label="Nächster Monat" @click=${() => this.move(1)}>
+          <button
+            class="bare-icon"
+            aria-label=${t('Nächster Monat', 'Next month')}
+            @click=${() => this.move(1)}
+          >
             ${icon('chevron-right')}
           </button>
           <button
             class="bare-icon"
-            aria-label=${this.list ? 'Kalender anzeigen' : 'Liste anzeigen'}
+            aria-label=${this.list ? t('Kalender anzeigen', 'Show calendar') : t('Liste anzeigen', 'Show list')}
             aria-pressed=${this.list}
             @click=${() => {
               this.list = !this.list;
@@ -143,11 +151,14 @@ export class HistoryView extends LitElement {
           </button>
         </div>
       </div>
-      ${this.error ? html`<div class="notice error" role="alert">${this.error}<button class="text-button" @click=${this.loadRemaining}>Erneut laden</button></div>` : nothing}
+      ${this.error ? html`<div class="notice error" role="alert">${this.error}<button class="text-button" @click=${this.loadRemaining}>${t('Erneut laden', 'Reload')}</button></div>` : nothing}
       ${
         this.list
           ? this.monthList(monthSessions)
-          : html`<div class="log-calendar" aria-label="Trainingskalender">
+          : html`<div
+                class="log-calendar"
+                aria-label=${t('Trainingskalender', 'Training calendar')}
+              >
                 ${Array.from({ length: 7 }, (_, i) => weekday(i, 'narrow')).map((label) => html`<div class="calendar-day-name">${label}</div>`)}
                 ${Array.from({ length: cells }, (_, i) => {
                   const date = new Date(this.year, this.month, i - offset + 1);
@@ -179,15 +190,18 @@ export class HistoryView extends LitElement {
               ${
                 listed.length
                   ? html`<div class="mobile-month-history">
-                      <p class="month-session-count">
+                      <p class="month-session-count between">
                         ${current ? t('Diese Woche', 'This week') : first.toLocaleDateString(language(), { month: 'long' })}
+                        <button class="plain" @click=${() => (this.list = true)}>
+                          ${t('Alle Einheiten', 'All sessions')}
+                        </button>
                       </p>
                       ${this.monthList(listed)}
                     </div>`
                   : nothing
               }`
       }
-      ${!monthSessions.length && !this.busy ? html`<div class="history-empty">${empty('Keine Trainings in diesem Monat', 'Wechsle den Monat oder starte dein nächstes Training.')}</div>` : nothing}`;
+      ${!monthSessions.length && !this.busy ? html`<div class="history-empty">${empty(t('Keine Trainings in diesem Monat', 'No sessions this month'), t('Wechsle den Monat oder starte dein nächstes Training.', 'Choose another month or start your next session.'))}</div>` : nothing}`;
   }
 }
 customElements.define('history-view', HistoryView);

@@ -1,6 +1,6 @@
 export type Language = 'de' | 'en';
 export function language(): Language {
-  const saved = localStorage.getItem('trainingos.language');
+  const saved = globalThis.localStorage?.getItem('trainingos.language');
   return saved === 'de' || saved === 'en' ? saved : 'de';
 }
 export const t = (de: string, en: string) => (language() === 'de' ? de : en);

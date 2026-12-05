@@ -1,33 +1,33 @@
 import { html, type TemplateResult } from 'lit';
-import { language } from './language';
+import { language, t } from './language';
 import { icons } from './icons';
 import './select-control';
 export const categories: Record<string, string> = {
-  squat: 'Kniebeuge',
-  bench_press: 'Bankdrücken',
-  deadlift: 'Kreuzheben',
-  overhead_press: 'Überkopfdrücken',
-  back: 'Rücken',
-  chest: 'Brust',
-  shoulders: 'Schultern',
-  legs: 'Beine',
-  biceps: 'Bizeps',
-  triceps: 'Trizeps',
+  squat: t('Kniebeuge', 'Squat'),
+  bench_press: t('Bankdrücken', 'Bench press'),
+  deadlift: t('Kreuzheben', 'Deadlift'),
+  overhead_press: t('Überkopfdrücken', 'Overhead press'),
+  back: t('Rücken', 'Back'),
+  chest: t('Brust', 'Chest'),
+  shoulders: t('Schultern', 'Shoulders'),
+  legs: t('Beine', 'Legs'),
+  biceps: t('Bizeps', 'Biceps'),
+  triceps: t('Trizeps', 'Triceps'),
 };
 export const weekdays = [
-  'Montag',
-  'Dienstag',
-  'Mittwoch',
-  'Donnerstag',
-  'Freitag',
-  'Samstag',
-  'Sonntag',
+  t('Montag', 'Monday'),
+  t('Dienstag', 'Tuesday'),
+  t('Mittwoch', 'Wednesday'),
+  t('Donnerstag', 'Thursday'),
+  t('Freitag', 'Friday'),
+  t('Samstag', 'Saturday'),
+  t('Sonntag', 'Sunday'),
 ];
 export const statuses = {
-  draft: 'Entwurf',
-  active: 'Aktiv',
-  ended: 'Beendet',
-  archived: 'Archiviert',
+  draft: t('Entwurf', 'Draft'),
+  active: t('Aktiv', 'Active'),
+  ended: t('Beendet', 'Ended'),
+  archived: t('Archiviert', 'Archived'),
 };
 export const formatNumber = (n: string | number) =>
   Number(n).toLocaleString(language(), { maximumFractionDigits: 2 });

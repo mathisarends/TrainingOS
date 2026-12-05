@@ -1,3 +1,4 @@
+import { t } from '../../shared/language';
 import { LitElement, html } from 'lit';
 import type { Transport, User } from '../../shared/types';
 import { icon } from '../../shared/ui';
@@ -22,14 +23,20 @@ export class ProfileView extends LitElement {
     const suffix = this.demo ? '?demo=1' : '';
     const entries = [
       {
-        label: 'Übungen',
-        description: 'Übungen verwalten und Kategorie-Vorgaben festlegen.',
+        label: t('Übungen', 'Exercises'),
+        description: t(
+          'Übungen verwalten und Kategorie-Vorgaben festlegen.',
+          'Manage exercises and category defaults.',
+        ),
         icon: 'dumbbell',
         path: '/profile/exercises',
       },
       {
-        label: 'Bestleistungen',
-        description: 'Deine Bestwerte und erfassten Trainings ansehen.',
+        label: t('Bestleistungen', 'Personal records'),
+        description: t(
+          'Deine Bestwerte und erfassten Trainings ansehen.',
+          'View your best lifts and recorded sessions.',
+        ),
         icon: 'award',
         path: '/profile/best-performance',
       },
@@ -39,12 +46,14 @@ export class ProfileView extends LitElement {
       <div class="profile-identity">
         <div class="profile-avatar">${icon('user')}</div>
         <div class="profile-identity-copy">
-          <h1>${this.demo ? 'Vorschau' : 'Dein Trainingskonto'}</h1>
+          <h1>
+            ${this.demo ? t('Vorschau', 'Preview') : t('Dein Trainingskonto', 'Your training account')}
+          </h1>
           <p
-            title=${this.demo ? 'Isolierte Vorschau. Änderungen werden beim Neuladen zurückgesetzt.' : ''}
+            title=${this.demo ? t('Isolierte Vorschau. Änderungen werden beim Neuladen zurückgesetzt.', 'Preview changes reset when you reload.') : ''}
           >
-            ${this.demo ? 'Beispieldaten' : 'Angemeldet'} · ${this.user.unit} ·
-            ${this.user.effort_scale.toUpperCase()}
+            ${this.demo ? t('Beispieldaten', 'Sample data') : t('Angemeldet', 'Signed in')} ·
+            ${this.user.unit} · ${this.user.effort_scale.toUpperCase()}
           </p>
         </div>
         <button
@@ -55,7 +64,7 @@ export class ProfileView extends LitElement {
           @click=${() => this.dispatchEvent(new CustomEvent('logout', { bubbles: true }))}
         >
           ${icon('logout')}
-          ${this.signingOut ? 'Wird abgemeldet …' : this.demo ? 'Vorschau verlassen' : 'Abmelden'}
+          ${this.signingOut ? t('Wird abgemeldet …', 'Signing out…') : this.demo ? t('Vorschau verlassen', 'Leave preview') : t('Abmelden', 'Sign out')}
         </button>
       </div>
       <section class="settings-section" aria-labelledby="account-training-title">
