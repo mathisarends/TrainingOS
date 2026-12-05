@@ -1,4 +1,4 @@
-import {t} from '../../shared/language';
+import { t } from '../../shared/language';
 import { html, nothing } from 'lit';
 
 export function accountNavigation(current: 'account' | 'settings', demo = false) {

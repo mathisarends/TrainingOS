@@ -1,4 +1,4 @@
-import {exerciseLabel} from '../../shared/exercise-label';
+import { exerciseLabel } from '../../shared/exercise-label';
 import { html, nothing } from 'lit';
 import type { Plan, TrainingSession, NextTraining } from '../../shared/types';
 import { t, weekday } from '../../shared/language';
@@ -104,7 +104,7 @@ export function todayOverview(
               ?disabled=${busy || (!running && (!day.slots.length || day.slots.some((s) => !s.prescriptions.some((p) => p.week === week))))}
               @click=${start}
             >
-              ${running ? t('Training fortsetzen', 'Resume training') : sessions.some(s=>s.plan_id===plan.id&&s.day_id===day.id&&s.week===week&&s.ended_at)?t('Training ansehen','View session'):t('Training starten', 'Start training')}
+              ${running ? t('Training fortsetzen', 'Resume training') : sessions.some((s) => s.plan_id === plan.id && s.day_id === day.id && s.week === week && s.ended_at) ? t('Training ansehen', 'View session') : t('Training starten', 'Start training')}
             </button>
           </section>`
         : html`<p>${t('Alle Einheiten abgeschlossen.', 'All sessions completed.')}</p>`

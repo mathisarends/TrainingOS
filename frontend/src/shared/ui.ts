@@ -1,5 +1,5 @@
 import { html, type TemplateResult } from 'lit';
-import { language,t } from './language';
+import { language, t } from './language';
 import { icons } from './icons';
 import './select-control';
 export const categories: Record<string, string> = {

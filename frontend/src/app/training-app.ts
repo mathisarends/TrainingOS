@@ -1,5 +1,5 @@
-import {languageControl} from '../shared/language-control';
-import {exerciseLabel} from '../shared/exercise-label';
+import { languageControl } from '../shared/language-control';
+import { exerciseLabel } from '../shared/exercise-label';
 import { language, t } from '../shared/language';
 import { todayOverview, plansOverview } from '../features/plans/overview';
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
@@ -290,7 +290,10 @@ export class TrainingApp extends LitElement {
       this.clearUserState();
       this.navigate('login');
     } catch {
-      this.error = t('Abmelden fehlgeschlagen. Bitte prüfe die Verbindung und versuche es erneut.', 'Could not sign out. Check your connection and try again.');
+      this.error = t(
+        'Abmelden fehlgeschlagen. Bitte prüfe die Verbindung und versuche es erneut.',
+        'Could not sign out. Check your connection and try again.',
+      );
     } finally {
       this.signingOut = false;
     }
@@ -309,8 +312,12 @@ export class TrainingApp extends LitElement {
         >
       </section>`;
     const week = this.next.week ?? this.currentWeek(plan);
-    const id = plan.days.some(d=>d.id===this.homeDay)?this.homeDay:this.next.day_id??'';
-    const recorded=this.sessions.find(s=>s.plan_id===plan.id && s.day_id===id && s.week===week && s.ended_at);
+    const id = plan.days.some((d) => d.id === this.homeDay)
+      ? this.homeDay
+      : (this.next.day_id ?? '');
+    const recorded = this.sessions.find(
+      (s) => s.plan_id === plan.id && s.day_id === id && s.week === week && s.ended_at,
+    );
     if (this.runningSession && !id)
       return html`<a class="primary wide" href=${this.href('training', this.runningSession.id)}
         >${t('Training fortsetzen', 'Resume training')}</a
@@ -322,7 +329,10 @@ export class TrainingApp extends LitElement {
       week,
       id,
       (d) => (this.homeDay = d),
-      () => recorded && !this.runningSession ? this.navigate('training',recorded.id) : this.start({ plan_id: plan.id, day_id: id, week }),
+      () =>
+        recorded && !this.runningSession
+          ? this.navigate('training', recorded.id)
+          : this.start({ plan_id: plan.id, day_id: id, week }),
       !!this.runningSession,
       this.busy,
     );
@@ -347,7 +357,9 @@ export class TrainingApp extends LitElement {
       );
       return html`${empty(t('Trainingstag nicht verfügbar', 'Training day unavailable'), t('Der verlinkte Trainingstag ist in diesem Plan nicht mehr verfügbar.', 'The linked training day is no longer available in this plan.'))}
         <div class="actions">
-          <a class="secondary" href=${this.href('history')}>${t('Zurück zu den Logs', 'Back to history')}</a>
+          <a class="secondary" href=${this.href('history')}
+            >${t('Zurück zu den Logs', 'Back to history')}</a
+          >
           ${recorded ? html`<a class="secondary" href=${this.href('training', recorded.id)}>${t('Gespeichertes Training ansehen', 'View recorded session')}</a>` : nothing}
         </div>`;
     }
@@ -365,7 +377,11 @@ export class TrainingApp extends LitElement {
     return html`<div class="training-context">
         <div class="training-context-title">
           <p class="eyebrow">${plan.title}</p>
-          <h1>${day.name}<span> ${t('· Woche', '· Week')} ${week} ${t('von', 'of')} ${plan.weeks}</span></h1>
+          <h1>
+            ${day.name}<span>
+              ${t('· Woche', '· Week')} ${week} ${t('von', 'of')} ${plan.weeks}</span
+            >
+          </h1>
         </div>
         <div class="actions">
           <a
@@ -383,7 +399,11 @@ export class TrainingApp extends LitElement {
         </div>
       </div>
       <div class="training-pagination overview-pagination">
-        <div class="day-pagination" role="group" aria-label=${t('Trainingstag auswählen', 'Choose training day')}>
+        <div
+          class="day-pagination"
+          role="group"
+          aria-label=${t('Trainingstag auswählen', 'Choose training day')}
+        >
           ${plan.days.map(
             (d, i) =>
               html`<button
@@ -424,9 +444,12 @@ export class TrainingApp extends LitElement {
       </div>
       <div class="training-sheet preview-sheet">
         <div class="sheet-column-headings">
-          <span>${t('Kategorie', 'Category')}</span><span>${t('Übung', 'Exercise')}</span><span>${t('Sätze', 'Sets')}</span><span>${t('Wdh.', 'Reps')}</span
-          ><span>${t('Gewicht', 'Weight')}</span><span>${this.user!.effort_scale.toUpperCase()}</span
-          ><span>@${this.user!.effort_scale.toUpperCase()}</span><span>e1RM</span><span>${t('Notiz', 'Note')}</span>
+          <span>${t('Kategorie', 'Category')}</span><span>${t('Übung', 'Exercise')}</span
+          ><span>${t('Sätze', 'Sets')}</span><span>${t('Wdh.', 'Reps')}</span
+          ><span>${t('Gewicht', 'Weight')}</span
+          ><span>${this.user!.effort_scale.toUpperCase()}</span
+          ><span>@${this.user!.effort_scale.toUpperCase()}</span><span>e1RM</span
+          ><span>${t('Notiz', 'Note')}</span>
         </div>
         ${day.slots.map((slot, index) => {
           const rx = slot.prescriptions.find((p) => p.week === week);
@@ -437,7 +460,7 @@ export class TrainingApp extends LitElement {
               <span>${categories[slot.category]}</span>
             </div>
             <div class="training-sheet-form">
-              ${[categories[slot.category], exerciseLabel(slot), rx?.sets ?? '–', rx?.reps ?? '–', '–', rx ? formatNumber(rx.target_effort) : '–', '–', '–', rx?.note || '–'].map((value, i) => html`<div class="sheet-field ${i === 0 ? 'sheet-category' : i === 1 ? 'sheet-name' : i === 8 ? 'sheet-note' : ''} ${value === '–' ? 'empty-value' : ''}"><span class="field-label">${[t('Kategorie', 'Category'), t('Übung', 'Exercise'), t('Sätze', 'Sets'), t('Wdh.', 'Reps'), `Gewicht (${this.user!.unit})`, this.user!.effort_scale.toUpperCase(), `@${this.user!.effort_scale.toUpperCase()}`, 'e1RM', t('Notiz', 'Note')][i]}</span><span>${value}</span></div>`)}
+              ${[categories[slot.category], exerciseLabel(slot), rx?.sets ?? '–', rx?.reps ?? '–', '–', rx ? formatNumber(rx.target_effort) : '–', '–', '–', rx?.note || '–'].map((value, i) => html`<div class="sheet-field ${i === 0 ? 'sheet-category' : i === 1 ? 'sheet-name' : i === 8 ? 'sheet-note' : ''} ${value === '–' ? 'empty-value' : ''}"><span class="field-label">${[t('Kategorie', 'Category'), t('Übung', 'Exercise'), t('Sätze', 'Sets'), t('Wdh.', 'Reps'), `${t('Gewicht', 'Weight')} (${this.user!.unit})`, this.user!.effort_scale.toUpperCase(), `@${this.user!.effort_scale.toUpperCase()}`, 'e1RM', t('Notiz', 'Note')][i]}</span><span>${value}</span></div>`)}
               <div class="sheet-field preview-rest">
                 <span class="field-label">${t('Pause', 'Rest')}</span
                 ><span
@@ -569,7 +592,9 @@ export class TrainingApp extends LitElement {
         ></catalog-view>`;
       case 'account':
       case 'data':
-        return html`<label class="language-choice">${t('Sprache','Language')}${languageControl()}</label><profile-view
+        return html`<label class="language-choice"
+            >${t('Sprache', 'Language')}${languageControl()}</label
+          ><profile-view
             .user=${this.user}
             .api=${this.api}
             .demo=${this.demo}

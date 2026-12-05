@@ -1,4 +1,4 @@
-import {t} from '../shared/language';
+import { t } from '../shared/language';
 import { html } from 'lit';
 
 export type Page =

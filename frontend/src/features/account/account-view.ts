@@ -1,4 +1,4 @@
-import {t} from '../../shared/language';
+import { t } from '../../shared/language';
 import { LitElement, html, nothing } from 'lit';
 import { users } from '../../api/generated';
 import type { Transport, User } from '../../shared/types';
@@ -60,22 +60,38 @@ export class AccountView extends LitElement {
           <label class="settings-row"
             ><span class="settings-row-copy"
               ><strong>${t('Gewichtseinheit', 'Weight unit')}</strong
-              ><small>${t('Gewichte für dein Training und deine Empfehlungen.', 'Weight unit for training and recommendations.')}</small></span
+              ><small
+                >${t('Gewichte für dein Training und deine Empfehlungen.', 'Weight unit for training and recommendations.')}</small
+              ></span
             >
             <training-select
-              ><select aria-label=${t('Gewichtseinheit', 'Weight unit')} name="unit" ?disabled=${this.busy}>
-                <option value="kg" ?selected=${this.user.unit === 'kg'}>${t('Kilogramm (kg)', 'Kilograms (kg)')}</option>
-                <option value="lb" ?selected=${this.user.unit === 'lb'}>${t('Pfund (lb)', 'Pounds (lb)')}</option>
+              ><select
+                aria-label=${t('Gewichtseinheit', 'Weight unit')}
+                name="unit"
+                ?disabled=${this.busy}
+              >
+                <option value="kg" ?selected=${this.user.unit === 'kg'}>
+                  ${t('Kilogramm (kg)', 'Kilograms (kg)')}
+                </option>
+                <option value="lb" ?selected=${this.user.unit === 'lb'}>
+                  ${t('Pfund (lb)', 'Pounds (lb)')}
+                </option>
               </select></training-select
             >
           </label>
           <label class="settings-row"
             ><span class="settings-row-copy"
               ><strong>${t('Anstrengungsskala', 'Effort scale')}</strong
-              ><small>${t('RPE 8 entspricht zwei Wiederholungen in Reserve (RIR 2).', 'RPE 8 corresponds to two repetitions in reserve (RIR 2).')}</small></span
+              ><small
+                >${t('RPE 8 entspricht zwei Wiederholungen in Reserve (RIR 2).', 'RPE 8 corresponds to two repetitions in reserve (RIR 2).')}</small
+              ></span
             >
             <training-select
-              ><select aria-label=${t('Anstrengungsskala', 'Effort scale')} name="effort_scale" ?disabled=${this.busy}>
+              ><select
+                aria-label=${t('Anstrengungsskala', 'Effort scale')}
+                name="effort_scale"
+                ?disabled=${this.busy}
+              >
                 <option value="rpe" ?selected=${this.user.effort_scale === 'rpe'}>
                   ${t('RPE · Anstrengung', 'RPE · Perceived exertion')}
                 </option>
@@ -88,7 +104,9 @@ export class AccountView extends LitElement {
           <label class="settings-row"
             ><span class="settings-row-copy"
               ><strong>${t('Rundungsschritt', 'Rounding increment')}</strong
-              ><small>${t('Schrittweite für Gewichtsempfehlungen in der gewählten Einheit.', 'Round suggested weights to this increment.')}</small></span
+              ><small
+                >${t('Schrittweite für Gewichtsempfehlungen in der gewählten Einheit.', 'Round suggested weights to this increment.')}</small
+              ></span
             >
             <input
               aria-label=${t('Rundungsschritt', 'Rounding increment')}
@@ -110,7 +128,9 @@ export class AccountView extends LitElement {
           <label class="settings-row"
             ><span class="settings-row-copy"
               ><strong>${t('Zeitzone', 'Time zone')}</strong
-              ><small>${t('Ordnet deine Trainings dem richtigen Kalendertag zu.', 'Assigns each session to its local calendar day.')}</small></span
+              ><small
+                >${t('Ordnet deine Trainings dem richtigen Kalendertag zu.', 'Assigns each session to its local calendar day.')}</small
+              ></span
             >
             <input
               aria-label=${t('Zeitzone', 'Time zone')}
@@ -123,7 +143,9 @@ export class AccountView extends LitElement {
           </label>
         </section>
         <div class="settings-actions">
-          <p>${t('Gespeicherte Trainingswerte bleiben erhalten.', 'Your recorded sessions are preserved.')}</p>
+          <p>
+            ${t('Gespeicherte Trainingswerte bleiben erhalten.', 'Your recorded sessions are preserved.')}
+          </p>
           <button class="primary" ?disabled=${this.busy}>
             ${this.busy ? t('Wird gespeichert …', 'Saving…') : t('Einstellungen speichern', 'Save settings')}
           </button>

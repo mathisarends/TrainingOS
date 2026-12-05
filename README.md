@@ -44,7 +44,7 @@ Vite fails on a port conflict instead of silently changing the origin.
 
 ## Frontend
 
-The mobile interface uses a near-black canvas, orange progress markers and a floating four-tab navigation. The same content column stays centered on desktop. Rendered examples are available in [the mobile screenshots](frontend/screenshots/mobile). The Today screen shows the next prescribed training day, weekly completions and the set targets. Live training focuses on one exercise at a time and keeps rest controls within reach. History links recorded days to their training overview. Statistics loads weekly volume, adherence and records from the statistics API. The profile language control switches the new interface between German and English.
+The mobile interface uses a near-black canvas, orange progress markers and a floating four-tab navigation. The same content column stays centered on desktop. Rendered examples are available in [the mobile screenshots](frontend/screenshots/mobile). The Today screen shows the next prescribed training day, weekly completions and the set targets. Live training focuses on one exercise at a time and keeps rest controls within reach. History links recorded days to their training overview. Statistics loads weekly volume, adherence and records from the statistics API. The language control on the sign-in and profile screens switches between German and English. It stores the selection on the device. Standard exercises use catalog keys for translation. Custom exercise, plan and day names retain their recorded wording.
 
 Pages and flows:
 
@@ -66,7 +66,7 @@ Pages and flows:
   recording, previous performance, backend e1RM/backoff feedback, skipping exercises,
   completion, set correction/deletion and training-time correction.
 - `/logs`: monthly calendar, month navigation and list view.
-  The month is a secondary heading with a muted year beneath the Logs page header.
+  The calendar marks completed and scheduled training days and shows the current week beneath the current month.
   Calendar entries and list rows open the normal training overview with the exact
   plan, day and week selected through URL parameters. Reload and browser Back
   preserve the selection; day/week controls update the URL. Recorded sets remain

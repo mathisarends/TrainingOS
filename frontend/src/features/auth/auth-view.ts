@@ -1,5 +1,5 @@
-import {languageControl} from '../../shared/language-control';
-import {t} from '../../shared/language';
+import { languageControl } from '../../shared/language-control';
+import { t } from '../../shared/language';
 import { LitElement, html, nothing } from 'lit';
 import { auth } from '../../api/generated';
 import { ApiError } from '../../shared/api';
@@ -57,12 +57,24 @@ export class AuthView extends LitElement {
         status === 401
           ? t('Die E-Mail oder das Passwort stimmt nicht.', 'The email or password is incorrect.')
           : status === 409
-            ? t('Registrierung nicht möglich. Melde dich an oder nutze eine andere E-Mail.', 'Unable to register. Sign in or use a different email.')
+            ? t(
+                'Registrierung nicht möglich. Melde dich an oder nutze eine andere E-Mail.',
+                'Unable to register. Sign in or use a different email.',
+              )
             : status === 429
-              ? t('Zu viele Versuche. Bitte warte fünf Minuten und versuche es erneut.', 'Too many attempts. Wait five minutes and try again.')
+              ? t(
+                  'Zu viele Versuche. Bitte warte fünf Minuten und versuche es erneut.',
+                  'Too many attempts. Wait five minutes and try again.',
+                )
               : status === 422
-                ? t('Bitte prüfe deine Eingaben. Verwende zur Registrierung mindestens 15 Zeichen für dein Passwort.', 'Check your details. Use at least 15 characters for your password.')
-                : t('Die Anfrage konnte nicht abgeschlossen werden. Prüfe deine Verbindung und versuche die Anmeldung erneut.', 'Check your connection and try signing in again.');
+                ? t(
+                    'Bitte prüfe deine Eingaben. Verwende zur Registrierung mindestens 15 Zeichen für dein Passwort.',
+                    'Check your details. Use at least 15 characters for your password.',
+                  )
+                : t(
+                    'Die Anfrage konnte nicht abgeschlossen werden. Prüfe deine Verbindung und versuche die Anmeldung erneut.',
+                    'Check your connection and try signing in again.',
+                  );
     } finally {
       this.busy = false;
     }
@@ -73,9 +85,17 @@ export class AuthView extends LitElement {
     const suffix = this.demo ? '?demo=1' : '';
     return html`<div class="auth-layout">
       <header class="auth-header">
-        <a class="auth-brand" href=${'/login' + suffix} aria-label=${t('TrainingOS Anmeldung', 'TrainingOS sign-in')}
+        <a
+          class="auth-brand"
+          href=${'/login' + suffix}
+          aria-label=${t('TrainingOS Anmeldung', 'TrainingOS sign-in')}
           >${icon('dumbbell')}<span>Training<span>OS</span></span></a
-        ><div class="auth-languages">${languageControl()}<a class="text-button" href="/?demo=1">${t('Vorschau', 'Preview')} ${icon('arrow')}</a></div>
+        >
+        <div class="auth-languages">
+          ${languageControl()}<a class="text-button" href="/?demo=1"
+            >${t('Vorschau', 'Preview')} ${icon('arrow')}</a
+          >
+        </div>
       </header>
       <main class="auth-main">
         <section class="auth-form-panel">
@@ -88,7 +108,7 @@ export class AuthView extends LitElement {
                 ${register ? t('Dein Konto für Plan, Training und Fortschritt.', 'Your account for training plans, sessions and progress.') : t('Melde dich an und setze dein Training fort.', 'Sign in to continue your training.')}
               </p>
             </div>
-            ${this.demo ? html`<div class="notice auth-preview">${t('Du siehst die Vorschau.', 'You are viewing the preview.')} <a href=${register ? '/register' : '/login'}>${register?t('Echte Registrierung öffnen','Open registration'):t('Echte Anmeldung öffnen','Open sign-in')}</a></div>` : nothing}
+            ${this.demo ? html`<div class="notice auth-preview">${t('Du siehst die Vorschau.', 'You are viewing the preview.')} <a href=${register ? '/register' : '/login'}>${register ? t('Echte Registrierung öffnen', 'Open registration') : t('Echte Anmeldung öffnen', 'Open sign-in')}</a></div>` : nothing}
             ${this.error || this.connectionError ? html`<p class="notice error" role="alert">${this.error || this.connectionError}</p>` : nothing}
             <form
               class="auth-form"
@@ -102,7 +122,7 @@ export class AuthView extends LitElement {
                   autocomplete="email"
                   autocapitalize="none"
                   spellcheck="false"
-                  placeholder=${t('du@beispiel.de','you@example.com')}
+                  placeholder=${t('du@beispiel.de', 'you@example.com')}
                   maxlength="254"
                   required
                   ?disabled=${this.busy}

@@ -1,4 +1,4 @@
-import {exerciseLabel} from '../../shared/exercise-label';
+import { exerciseLabel } from '../../shared/exercise-label';
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { plans } from '../../api/generated';
 import type { Plan, ProgressionPreview, TrainingSession, Transport } from '../../shared/types';
@@ -187,7 +187,7 @@ export class PlanDetail extends LitElement {
         <small
           >${this.preview ? t('Manuelle Änderungen in Folgewochen', 'Manual changes in later weeks') + ' · ' + this.preview.manual_targets_replaced : ''}</small
         ><button class="primary wide" ?disabled=${!this.preview || this.busy} @click=${this.apply}>
-          ${t('Wochen', 'Weeks')} 2–${this.plan.weeks} ${t('ersetzen', '· replace')}
+          ${t(`Wochen 2–${this.plan.weeks} ersetzen`, `Replace weeks 2–${this.plan.weeks}`)}
         </button>
       </footer>
     </dialog>`;

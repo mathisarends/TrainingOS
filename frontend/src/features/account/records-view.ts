@@ -1,5 +1,5 @@
-import {exerciseLabel} from '../../shared/exercise-label';
-import {t} from '../../shared/language';
+import { exerciseLabel } from '../../shared/exercise-label';
+import { t } from '../../shared/language';
 import { LitElement, html, nothing } from 'lit';
 import { trainingSessions } from '../../api/generated';
 import type { TrainingSession, Transport, User } from '../../shared/types';

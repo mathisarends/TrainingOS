@@ -125,10 +125,18 @@ export class HistoryView extends LitElement {
           >
             ${t('Heute', 'Today')}
           </button>
-          <button class="bare-icon" aria-label=${t('Vorheriger Monat', 'Previous month')} @click=${() => this.move(-1)}>
+          <button
+            class="bare-icon"
+            aria-label=${t('Vorheriger Monat', 'Previous month')}
+            @click=${() => this.move(-1)}
+          >
             ${icon('chevron-left')}
           </button>
-          <button class="bare-icon" aria-label=${t('Nächster Monat', 'Next month')} @click=${() => this.move(1)}>
+          <button
+            class="bare-icon"
+            aria-label=${t('Nächster Monat', 'Next month')}
+            @click=${() => this.move(1)}
+          >
             ${icon('chevron-right')}
           </button>
           <button
@@ -147,7 +155,10 @@ export class HistoryView extends LitElement {
       ${
         this.list
           ? this.monthList(monthSessions)
-          : html`<div class="log-calendar" aria-label=${t('Trainingskalender', 'Training calendar')}>
+          : html`<div
+                class="log-calendar"
+                aria-label=${t('Trainingskalender', 'Training calendar')}
+              >
                 ${Array.from({ length: 7 }, (_, i) => weekday(i, 'narrow')).map((label) => html`<div class="calendar-day-name">${label}</div>`)}
                 ${Array.from({ length: cells }, (_, i) => {
                   const date = new Date(this.year, this.month, i - offset + 1);
@@ -179,8 +190,11 @@ export class HistoryView extends LitElement {
               ${
                 listed.length
                   ? html`<div class="mobile-month-history">
-                      <p class="month-session-count">
+                      <p class="month-session-count between">
                         ${current ? t('Diese Woche', 'This week') : first.toLocaleDateString(language(), { month: 'long' })}
+                        <button class="plain" @click=${() => (this.list = true)}>
+                          ${t('Alle Einheiten', 'All sessions')}
+                        </button>
                       </p>
                       ${this.monthList(listed)}
                     </div>`

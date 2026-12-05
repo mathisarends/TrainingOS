@@ -1,5 +1,5 @@
-import {exerciseLabel} from '../../shared/exercise-label';
-﻿import { t } from '../../shared/language';
+import { exerciseLabel } from '../../shared/exercise-label';
+import { t } from '../../shared/language';
 import { trainingSessions } from '../../api/generated';
 import { LitElement, html, nothing } from 'lit';
 import type { TrainingSession, Transport } from '../../shared/types';
@@ -110,7 +110,8 @@ export class RestTimer extends LitElement {
           ? html`<div class="rest-dock-controls">
               <div class="rest-dock-title">
                 <strong
-                  >${recent ? exerciseLabel(recent) : this.session.day_name} · ${t('Pause', 'Rest')}</strong
+                  >${recent ? exerciseLabel(recent) : this.session.day_name} ·
+                  ${t('Pause', 'Rest')}</strong
                 ><button
                   class="icon-button"
                   aria-label=${t('Timer zuklappen', 'Collapse timer')}
@@ -144,7 +145,9 @@ export class RestTimer extends LitElement {
               <button class="text-button" @click=${this.enable}>
                 ${this.wake ? t('Bildschirm bleibt an', 'Keep screen on') : t('Bildschirm & Tonsignal aktivieren', 'Enable screen and audio cues')}
               </button>
-              <p>${t('Signale bei gesperrtem Bildschirm sind browserabhängig.', 'Alerts while the screen is locked depend on your browser.')}</p>
+              <p>
+                ${t('Signale bei gesperrtem Bildschirm sind browserabhängig.', 'Alerts while the screen is locked depend on your browser.')}
+              </p>
               ${this.error ? html`<p class="notice error" role="alert">${this.error}</p>` : nothing}
             </div>`
           : nothing

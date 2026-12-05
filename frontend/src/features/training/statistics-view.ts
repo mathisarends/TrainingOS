@@ -1,4 +1,4 @@
-import {exerciseLabel} from '../../shared/exercise-label';
+import { exerciseLabel } from '../../shared/exercise-label';
 import { LitElement, html, nothing } from 'lit';
 import { getTrainingStatistics } from '../../api/generated/statistics/api';
 import type { StatisticsResponse } from '../../api/generated/statistics/models';
@@ -94,7 +94,10 @@ export class StatisticsView extends LitElement {
             : this.tab === 1
               ? html`<section class="block">
                   <small>${t('Abgeschlossene Einheiten', 'Session completion')}</small>
-                  <div class="metric">${data.adherence.session_completion_percent ?? '–'} %</div>
+                  <div class="metric">
+                    ${data.adherence.session_completion_percent === null ? '–' : formatNumber(data.adherence.session_completion_percent)}
+                    %
+                  </div>
                   ${[
                     [t('Abgeschlossen', 'Completed'), data.adherence.completed_sessions],
                     [t('Verpasst', 'Missed'), data.adherence.missed_sessions],
@@ -114,7 +117,8 @@ export class StatisticsView extends LitElement {
                                 <div>
                                   <strong>${exerciseLabel(r)}</strong>
                                   <p>
-                                    ${dateLabel(r.performed_at)} · ${r.weight_kg} kg × ${r.reps}
+                                    ${dateLabel(r.performed_at)} · ${formatNumber(r.weight_kg)} kg ×
+                                    ${r.reps}
                                   </p>
                                 </div>
                                 <b>${formatNumber(r.e1rm_kg)} kg</b>

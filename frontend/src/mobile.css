@@ -571,4 +571,52 @@ html {
   font-weight: 500;
 }
 
-.auth-languages{display:flex;align-items:center;gap:12px}.auth-languages select{font-size:13px;width:auto;min-height:34px;border-radius:20px;padding:4px 8px}.language-choice{flex-direction:row}
+.auth-languages {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.auth-languages select {
+  font-size: 13px;
+  width: auto;
+  min-height: 34px;
+  border-radius: 20px;
+  padding: 4px 8px;
+}
+.language-choice {
+  flex-direction: row;
+}
+
+.extra-set {
+  display: block;
+  margin: 16px 0 0 34px;
+}
+.set-line.muted > i {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #2a2a2a;
+  border-radius: 50%;
+}
+.block-progress {
+  overflow-x: auto;
+}
+.history-controls button:last-child[aria-pressed='true'] {
+  display: inline-flex;
+}
+.month-session-count.between {
+  align-items: baseline;
+}
+.month-session-count button {
+  font-size: 13px;
+  color: #aaa;
+}
+.page-planEdit .topbar h1 {
+  font-size: 24px;
+}
+@media (min-width: 900px) {
+  .page-planEdit,
+  .page-training:has(.preview-sheet),
+  .page-training:has(.session-times) {
+    --page-gutter: max(32px, calc((100% - 68rem) / 2));
+  }
+}

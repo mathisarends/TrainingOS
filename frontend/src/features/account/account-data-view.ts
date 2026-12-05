@@ -1,4 +1,4 @@
-import {t} from '../../shared/language';
+import { t } from '../../shared/language';
 import { LitElement, html, nothing } from 'lit';
 import { users } from '../../api/generated';
 import type { Transport } from '../../shared/types';
@@ -53,11 +53,15 @@ export class AccountDataView extends LitElement {
     return html`<div class="account-data-sections">
         ${this.error ? html`<div class="notice error" role="alert">${this.error}</div>` : nothing}
         <section class="settings-section" aria-labelledby="account-export-title">
-          <div class="settings-section-heading"><h2 id="account-export-title">${t('Daten', 'Data')}</h2></div>
+          <div class="settings-section-heading">
+            <h2 id="account-export-title">${t('Daten', 'Data')}</h2>
+          </div>
           <div class="settings-row">
             <div class="settings-row-copy">
               <strong>${t('Daten exportieren', 'Export data')}</strong>
-              <small>${t('Deine Pläne, erfassten Trainings und Einstellungen als JSON-Datei.', 'Download your plans, recorded sessions and settings as JSON.')}</small>
+              <small
+                >${t('Deine Pläne, erfassten Trainings und Einstellungen als JSON-Datei.', 'Download your plans, recorded sessions and settings as JSON.')}</small
+              >
             </div>
             <button class="secondary" ?disabled=${this.busy} @click=${this.download}>
               ${icon('download')} ${t('Herunterladen', 'Download')}
@@ -65,11 +69,15 @@ export class AccountDataView extends LitElement {
           </div>
         </section>
         <section class="settings-section danger-section" aria-labelledby="account-manage-title">
-          <div class="settings-section-heading"><h2 id="account-manage-title">${t('Konto', 'Account')}</h2></div>
+          <div class="settings-section-heading">
+            <h2 id="account-manage-title">${t('Konto', 'Account')}</h2>
+          </div>
           <div class="settings-row">
             <div class="settings-row-copy">
               <strong>${t('Konto löschen', 'Delete account')}</strong>
-              <small>${t('Dein Konto und alle zugehörigen Daten werden dauerhaft gelöscht.', 'Your account and all its data will be permanently deleted.')}</small>
+              <small
+                >${t('Dein Konto und alle zugehörigen Daten werden dauerhaft gelöscht.', 'Your account and all its data will be permanently deleted.')}</small
+              >
             </div>
             <button
               class="text-button danger-text"
@@ -92,7 +100,9 @@ export class AccountDataView extends LitElement {
                 this.deleting = false;
               }}
             >
-              <h2 id="delete-account-title">${t('Konto endgültig löschen?', 'Permanently delete account?')}</h2>
+              <h2 id="delete-account-title">
+                ${t('Konto endgültig löschen?', 'Permanently delete account?')}
+              </h2>
               <p>
                 ${t('Alle Pläne, Trainings und Einstellungen werden entfernt. Das lässt sich nicht rückgängig machen.', 'All plans, sessions and settings will be permanently deleted.')}
               </p>

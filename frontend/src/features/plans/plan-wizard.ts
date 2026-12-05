@@ -1,4 +1,4 @@
-import {exerciseLabel} from '../../shared/exercise-label';
+import { exerciseLabel } from '../../shared/exercise-label';
 import { LitElement, html, nothing } from 'lit';
 import { plans, exercises as catalog } from '../../api/generated';
 import type { Exercise, Plan, Transport, CategoryDefaults } from '../../shared/types';
