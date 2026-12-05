@@ -152,3 +152,34 @@ async def test_rir_and_lb_settings_preserve_stored_history(client: AsyncClient) 
     reloaded = (await client.get(f"/api/v1/training-sessions/{session['id']}")).json()
     assert D(reloaded["slots"][0]["sets"][0]["weight"]) == D("99.79032140")
     assert D(reloaded["slots"][0]["sets"][0]["effort"]) == 8
+
+
+async def test_history_window_filters_actual_instants_and_informs_next_estimate(
+    client: AsyncClient,
+) -> None:
+    plan = await configured_plan(client, weeks=2)
+    first = await start_training_session(client, plan)
+    path = "/api/v1/training-sessions"
+    corrected = await client.put(
+        f"{path}/{first['id']}/times",
+        json={"started_at": "2020-03-01T00:30:00+01:00", "ended_at": "2020-03-01T01:30:00+01:00"},
+    )
+    assert corrected.status_code == 200
+    second = await start_training_session(client, plan, week=2)
+    window = {
+        "started_from": "2020-02-29T23:30:00Z",
+        "started_before": "2020-03-01T00:00:00Z",
+        "limit": 1,
+    }
+    rows = (await client.get(path, params=window)).json()["items"]
+    assert [row["id"] for row in rows] == [first["id"]]
+    assert (await client.get(path, params=window | {"offset": 1})).json()["items"] == []
+    assert (await client.get(path, params={"started_before": window["started_from"]})).json()[
+        "items"
+    ] == []
+    assert (
+        await client.get(path, params=window | {"started_from": window["started_before"]})
+    ).status_code == 422
+    assert (await client.get(path, params={"limit": 1})).json()["items"][0]["id"] == second["id"]
+    calendar = (await client.get(f"/api/v1/plans/{plan['id']}/calendar")).json()
+    assert [item["estimated_duration_seconds"] for item in calendar["occurrences"]] == [None, 3600]

@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import cast
 from uuid import UUID
 
 from pydantic import TypeAdapter
 from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
+from sqlmodel.sql.expression import Select
 
 from backend.features.training_sessions.domain import (
     SessionReference,
@@ -42,21 +43,50 @@ class SqlTrainingSessionRepository(TrainingSessionRepository):
         self._session = session
 
     async def for_plan(self, *, user_id: UUID, plan_id: UUID) -> list[SessionReference]:
+        references: Select[UUID, UUID, int, datetime, datetime | None] = Select(
+            col(TrainingSessionRow.id),
+            col(TrainingSessionRow.day_id),
+            col(TrainingSessionRow.week),
+            col(TrainingSessionRow.started_at),
+            col(TrainingSessionRow.ended_at),
+        )
         rows = await self._session.exec(
-            select(
-                TrainingSessionRow.id,
-                TrainingSessionRow.day_id,
-                TrainingSessionRow.week,
-                TrainingSessionRow.ended_at,
-            ).where(
+            references.where(
                 col(TrainingSessionRow.user_id) == user_id,
                 col(TrainingSessionRow.plan_id) == plan_id,
             )
         )
         return [
-            SessionReference(id=id, day_id=day_id, week=week, completed=end is not None)
-            for id, day_id, week, end in rows
+            SessionReference(
+                id=id,
+                day_id=day_id,
+                week=week,
+                duration_seconds=int((end - start).total_seconds()) if end else None,
+            )
+            for id, day_id, week, start, end in rows
         ]
+
+    async def page(
+        self,
+        *,
+        user_id: UUID,
+        offset: int,
+        limit: int,
+        started_from: datetime | None,
+        started_before: datetime | None,
+    ) -> list[TrainingSession]:
+        query = select(TrainingSessionRow).where(col(TrainingSessionRow.user_id) == user_id)
+        started_at = col(TrainingSessionRow.started_at)
+        if started_from is not None:
+            query = query.where(started_at >= started_from.astimezone(UTC))
+        if started_before is not None:
+            query = query.where(started_at < started_before.astimezone(UTC))
+        rows = await self._session.exec(
+            query.order_by(started_at.desc(), col(TrainingSessionRow.id).desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return [to_domain(row) for row in rows]
 
     async def list(self, *, user_id: UUID) -> list[TrainingSession]:
         rows = await self._session.exec(
@@ -96,8 +126,10 @@ class SqlTrainingSessionRepository(TrainingSessionRepository):
             plan_id=training_session.plan_id,
             day_id=training_session.day_id,
             week=training_session.week,
-            started_at=training_session.started_at,
-            ended_at=training_session.ended_at,
+            started_at=training_session.started_at.astimezone(UTC),
+            ended_at=training_session.ended_at.astimezone(UTC)
+            if training_session.ended_at
+            else None,
             payload=cast(dict[str, object], payload),
         )
         await self._session.merge(row)

@@ -262,6 +262,7 @@ export interface ScheduledTrainingResponse {
   scheduled_date: string;
   training_session_id: string | null;
   completed: boolean;
+  estimated_duration_seconds: number | null;
 }
 
 export interface PlanCalendarResponse {

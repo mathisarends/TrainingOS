@@ -8,6 +8,7 @@ from sqlmodel import Field, SQLModel
 class TrainingSessionRow(SQLModel, table=True):
     __tablename__ = "training_sessions"
     __table_args__ = (
+        Index("ix_training_session_history", "user_id", "started_at", "id"),
         UniqueConstraint("user_id", "plan_id", "day_id", "week"),
         Index(
             "uq_running_training_session",

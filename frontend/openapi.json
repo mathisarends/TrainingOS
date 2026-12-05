@@ -4196,6 +4196,44 @@
               "default": 50,
               "title": "Limit"
             }
+          },
+          {
+            "name": "started_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive start instant",
+              "title": "Started From"
+            },
+            "description": "Inclusive start instant"
+          },
+          {
+            "name": "started_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive end instant",
+              "title": "Started Before"
+            },
+            "description": "Exclusive end instant"
           }
         ],
         "responses": {
@@ -6911,11 +6949,29 @@
           "completed": {
             "type": "boolean",
             "title": "Completed"
+          },
+          "estimated_duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Duration Seconds"
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["day_id", "week", "scheduled_date", "training_session_id", "completed"],
+        "required": [
+          "day_id",
+          "week",
+          "scheduled_date",
+          "training_session_id",
+          "completed",
+          "estimated_duration_seconds"
+        ],
         "title": "ScheduledTrainingResponse"
       },
       "SetFeedbackResponse": {
