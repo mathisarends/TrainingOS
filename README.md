@@ -2,7 +2,7 @@
 
 Strength training plans, set-by-set logging and RPE-based progression, with a
 responsive Lit/TypeScript frontend and a feature-oriented Python backend.
-Built with **fastapi-canon 0.7.0**, FastAPI, Dishka, SQLModel, PostgreSQL and Alembic.
+Built with **fastapi-canon 0.31.0**, FastAPI, Dishka, SQLModel, PostgreSQL and Alembic.
 The repository follows the feature/layer structure of Maximus Trading.
 
 ## Start locally
@@ -179,6 +179,7 @@ Regenerate after backend contract changes:
 ```console
 uv run --locked --package backend python scripts/export_openapi.py
 cd frontend
+npx prettier --write openapi.json
 npm run api:generate
 ```
 
@@ -354,10 +355,14 @@ backend/
   tests/platform/
 ```
 
-Dependencies point inward: presentation calls application, application uses domain
-ports, and infrastructure implements those ports. Package facades do not assemble
-the application. Canon owns Problem Details and OpenAPI; route operation IDs and
-success statuses are explicit.
+Presentation calls application, application uses domain ports, and infrastructure
+implements those ports. Each `feature.py` declares its routes and providers.
+`Composition.build()` installs the features in one Dishka container, and
+`Inject[T]` resolves dependencies for Canon's `APIRouter` and FastAPI dependencies.
+Routes and router policies declare Problem Details with `raises=`. Canon uses
+those declarations for runtime handling and OpenAPI. Operation IDs and success
+statuses are explicit.
+[Canon composition guide](https://github.com/mathisarends/fastapi-canon/blob/fastapi-canon-v0.31.0/docs/05-composition.md)
 
 PostgreSQL stores relational ownership and indexes. Nested plan and training-session contents
 are JSON aggregate snapshots with explicit codecs and Decimal weights. Every owned
@@ -365,9 +370,16 @@ query includes the user ID. Request-scoped owner row locks serialize aggregate
 mutations; database constraints additionally enforce one active plan, one running
 training session and one training session per training day/week.
 
-Repositories flush without committing. The function-scoped Dishka transaction commits
-before a successful response is sent and rolls back on failure. Alembic owns schema
-changes and ships inside the installed package; runtime never calls `create_all`.
+Canon's `Database` integration owns the engine and provides one SQLModel session per
+HTTP request. Repositories flush their writes. The function-scoped Dishka transaction
+commits before sending a successful response and rolls back when the handler or
+response validation fails. The application checks that the database is at the
+packaged Alembic revision before starting. The dedicated migration command applies
+revisions before the API starts.
+[Canon database guide](https://github.com/mathisarends/fastapi-canon/blob/fastapi-canon-v0.31.0/docs/09-database.md)
+
+To check revisions and schema drift against the configured database, run
+`uv run --locked --package backend fastapi-canon db check`.
 Deleting a user cascades their data. Deleting a plan preserves recorded training sessions.
 Exercises referenced by captured training sessions are archived rather than removed.
 
@@ -436,6 +448,7 @@ establish PostgreSQL locking guarantees.
 
 ```console
 uv run --locked --package backend python scripts/check.py all
+uv run --locked --package backend python scripts/check.py canon
 uv run --locked --package backend pytest -m unit
 uv run --locked --package backend pytest -m "integration and not postgres"
 uv run --locked --package backend pytest -m contract

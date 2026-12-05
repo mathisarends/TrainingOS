@@ -22,9 +22,9 @@ class GoogleAuthService:
         identity_provider: IdentityProvider,
         auth_service: AuthService,
     ) -> None:
-        self._auth = auth_repository
-        self._google = identity_provider
-        self._sessions = auth_service
+        self._auth: AuthRepository = auth_repository
+        self._google: IdentityProvider = identity_provider
+        self._sessions: AuthService = auth_service
 
     async def google_authorization(self) -> Authorization:
         state, verifier, nonce = (secrets.token_urlsafe(32) for _ in range(3))

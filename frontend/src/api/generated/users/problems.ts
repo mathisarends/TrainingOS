@@ -8,8 +8,10 @@ import { ApiError } from '../../request';
 import type {
   AuthenticationRequiredProblem,
   ForbiddenProblem,
+  InternalServerProblem,
   InvalidInputProblem,
   NotFoundProblem,
+  RequestValidationProblem,
   StateConflictProblem,
 } from './models';
 
@@ -18,21 +20,27 @@ export type ConfigureUserProblem =
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ExportUserDataProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type DeleteUserAccountProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type UsersProblem = ConfigureUserProblem | ExportUserDataProblem | DeleteUserAccountProblem;
 

@@ -1,9 +1,8 @@
 from typing import Annotated
 
-from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import Query, Request, Response
 from fastapi.responses import RedirectResponse
-from fastapi_canon import CanonRouter
+from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.application import AuthService, GoogleAuthService
 from backend.features.users.presentation.mapper import to_response
@@ -11,7 +10,6 @@ from backend.features.users.presentation.schemas import UserResponse
 from backend.platform.api.errors import (
     authentication_required,
     conflict,
-    errors,
     forbidden,
     invalid_input,
     provider_unavailable,
@@ -23,7 +21,7 @@ from .cookies import AuthCookies
 from .dependencies import CurrentUser
 from .schemas import CredentialsRequest
 
-router = CanonRouter(prefix="/auth", tags=["auth"], route_class=DishkaRoute, error_registry=errors)
+router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post(
@@ -37,8 +35,8 @@ async def register(
     body: CredentialsRequest,
     request: Request,
     response: Response,
-    auth_service: FromDishka[AuthService],
-    auth_cookies: FromDishka[AuthCookies],
+    auth_service: Inject[AuthService],
+    auth_cookies: Inject[AuthCookies],
 ) -> UserResponse:
     auth_cookies.verify_origin(request, allow_bearer=False)
     signed_in = await auth_service.password_register(
@@ -56,14 +54,14 @@ async def register(
     operation_id="login_user",
     status_code=200,
     response_model=UserResponse,
-    raises=[authentication_required, forbidden, rate_limited],
+    raises=[authentication_required, forbidden, invalid_input, rate_limited],
 )
 async def login(
     body: CredentialsRequest,
     request: Request,
     response: Response,
-    auth_service: FromDishka[AuthService],
-    auth_cookies: FromDishka[AuthCookies],
+    auth_service: Inject[AuthService],
+    auth_cookies: Inject[AuthCookies],
 ) -> UserResponse:
     auth_cookies.verify_origin(request, allow_bearer=False)
     signed_in = await auth_service.password_login(
@@ -84,7 +82,7 @@ async def login(
     raises=[provider_unavailable],
 )
 async def google_login(
-    auth_service: FromDishka[GoogleAuthService], auth_cookies: FromDishka[AuthCookies]
+    auth_service: Inject[GoogleAuthService], auth_cookies: Inject[AuthCookies]
 ) -> RedirectResponse:
     authorization = await auth_service.google_authorization()
     response = RedirectResponse(authorization.url, status_code=307)
@@ -97,16 +95,16 @@ async def google_login(
     operation_id="complete_google_login",
     status_code=200,
     response_model=UserResponse,
-    raises=[authentication_required, provider_unavailable],
+    raises=[authentication_required, invalid_input, provider_unavailable],
     responses={303: {"description": "Browser sign-in redirects to the configured frontend"}},
 )
 async def google_callback(
     request: Request,
     response: Response,
-    auth_service: FromDishka[AuthService],
-    google_auth: FromDishka[GoogleAuthService],
-    auth_cookies: FromDishka[AuthCookies],
-    settings: FromDishka[AppSettings],
+    auth_service: Inject[AuthService],
+    google_auth: Inject[GoogleAuthService],
+    auth_cookies: Inject[AuthCookies],
+    settings: Inject[AppSettings],
     code: Annotated[str, Query(min_length=1, max_length=4096)],
     state: Annotated[str, Query(min_length=1, max_length=512)],
 ) -> UserResponse | RedirectResponse:
@@ -131,7 +129,7 @@ async def google_callback(
     operation_id="get_authenticated_user",
     status_code=200,
     response_model=UserResponse,
-    raises=[authentication_required, forbidden],
+    raises=[authentication_required, forbidden, invalid_input],
 )
 async def me(user: CurrentUser, response: Response) -> UserResponse:
     response.headers["Cache-Control"] = "no-store"
@@ -143,13 +141,13 @@ async def me(user: CurrentUser, response: Response) -> UserResponse:
     operation_id="logout_user",
     status_code=204,
     response_model=None,
-    raises=[authentication_required, forbidden],
+    raises=[authentication_required, forbidden, invalid_input],
 )
 async def logout(
     request: Request,
     user: CurrentUser,
-    auth_service: FromDishka[AuthService],
-    auth_cookies: FromDishka[AuthCookies],
+    auth_service: Inject[AuthService],
+    auth_cookies: Inject[AuthCookies],
 ) -> Response:
     await auth_service.logout(token=auth_cookies.token(request))
     response = Response(status_code=204)

@@ -7,6 +7,9 @@ dependencies = []
 [tool.uv.workspace]
 members = ["backend"]
 
+[tool.fastapi-canon.database]
+target = "backend.app:app"
+
 [dependency-groups]
 dev = ["ruff>=0.14", "mypy>=1.18", "pytest>=9", "pytest-asyncio>=1", "httpx>=0.28", "aiosqlite>=0.22"]
 

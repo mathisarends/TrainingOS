@@ -9,6 +9,7 @@ import type {
   AuthenticationRequiredProblem,
   ForbiddenProblem,
   IdentityProviderUnavailableProblem,
+  InternalServerProblem,
   InvalidInputProblem,
   RateLimitedProblem,
   RequestValidationProblem,
@@ -20,19 +21,40 @@ export type RegisterUserProblem =
   | ForbiddenProblem
   | StateConflictProblem
   | InvalidInputProblem
-  | RateLimitedProblem;
+  | RequestValidationProblem
+  | RateLimitedProblem
+  | InternalServerProblem;
 
 export type LoginUserProblem =
-  AuthenticationRequiredProblem | ForbiddenProblem | RequestValidationProblem | RateLimitedProblem;
+  | AuthenticationRequiredProblem
+  | ForbiddenProblem
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | RateLimitedProblem
+  | InternalServerProblem;
 
-export type StartGoogleLoginProblem = IdentityProviderUnavailableProblem;
+export type StartGoogleLoginProblem = InternalServerProblem | IdentityProviderUnavailableProblem;
 
 export type CompleteGoogleLoginProblem =
-  AuthenticationRequiredProblem | RequestValidationProblem | IdentityProviderUnavailableProblem;
+  | AuthenticationRequiredProblem
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem
+  | IdentityProviderUnavailableProblem;
 
-export type GetAuthenticatedUserProblem = AuthenticationRequiredProblem | ForbiddenProblem;
+export type GetAuthenticatedUserProblem =
+  | AuthenticationRequiredProblem
+  | ForbiddenProblem
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
-export type LogoutUserProblem = AuthenticationRequiredProblem | ForbiddenProblem;
+export type LogoutUserProblem =
+  | AuthenticationRequiredProblem
+  | ForbiddenProblem
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type AuthProblem =
   | RegisterUserProblem

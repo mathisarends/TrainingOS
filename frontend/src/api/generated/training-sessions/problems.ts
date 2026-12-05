@@ -8,8 +8,10 @@ import { ApiError } from '../../request';
 import type {
   AuthenticationRequiredProblem,
   ForbiddenProblem,
+  InternalServerProblem,
   InvalidInputProblem,
   NotFoundProblem,
+  RequestValidationProblem,
   StateConflictProblem,
 } from './models';
 
@@ -18,77 +20,99 @@ export type StartTrainingSessionProblem =
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type ListTrainingSessionsProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type GetTrainingSessionProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type CorrectTrainingSessionTimesProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type FinishTrainingSessionProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type RecordWorkSetProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type CorrectWorkSetProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type DeleteWorkSetProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type SkipTrainingSessionSlotProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type GetSlotGuidanceProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type AdjustRestTimerProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
   | NotFoundProblem
   | StateConflictProblem
-  | InvalidInputProblem;
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
 
 export type TrainingSessionsProblem =
   | StartTrainingSessionProblem

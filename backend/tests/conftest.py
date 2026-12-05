@@ -9,7 +9,6 @@ import httpx
 import pytest
 from alembic import command
 from fastapi import FastAPI
-from fastapi_canon import Feature
 from sqlalchemy.engine import make_url
 
 from backend.app import create_app
@@ -65,7 +64,7 @@ def database_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[st
 
 @pytest.fixture
 async def app(database_url: str) -> AsyncIterator[FastAPI]:
-    application = create_app(Feature(name="fake-google", providers=[GoogleTestProvider]))
+    application = create_app(provider_overrides=(GoogleTestProvider,))
     async with application.router.lifespan_context(application):
         yield application
 

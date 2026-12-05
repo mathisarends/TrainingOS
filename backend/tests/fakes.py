@@ -19,6 +19,6 @@ class FakeGoogle(IdentityProvider):
 
 
 class GoogleTestProvider(Provider):
-    @provide(scope=Scope.APP, override=True)
+    @provide(scope=Scope.APP)
     def google(self) -> IdentityProvider:
         return FakeGoogle()
