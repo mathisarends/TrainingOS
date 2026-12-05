@@ -83,11 +83,15 @@ it('updates query-only selections and keeps day/week navigation in the URL', asy
   expect(app.querySelector('.training-context-title h1')?.textContent).toContain(
     other.days[2].name,
   );
-  expect(app.querySelector('.training-context-title h1')?.textContent).toContain(`Woche 4 von ${other.weeks}`);
+  expect(app.querySelector('.training-context-title h1')?.textContent).toContain(
+    `Woche 4 von ${other.weeks}`,
+  );
   app.querySelector<HTMLButtonElement>('[aria-label="Nächste Woche"]')!.click();
   await app.updateComplete;
   expect(new URLSearchParams(location.search).get('week')).toBe('5');
-  expect(app.querySelector('.training-context-title h1')?.textContent).toContain(`Woche 5 von ${other.weeks}`);
+  expect(app.querySelector('.training-context-title h1')?.textContent).toContain(
+    `Woche 5 von ${other.weeks}`,
+  );
   expect(navigate).toHaveBeenCalledOnce();
   app.querySelector<HTMLButtonElement>('.day-pagination button')!.click();
   await app.updateComplete;
