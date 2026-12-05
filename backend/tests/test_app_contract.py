@@ -24,7 +24,7 @@ async def test_openapi_has_unique_operations_and_named_problem_contracts(
     assert "/api/v1/users/me/preferences" in schema["paths"]
     assert "/api/v1/users/me/export" in schema["paths"]
     assert "/api/v1/users/me" in schema["paths"]
-    assert not any(path.startswith("/api/v1/statistics") for path in schema["paths"])
+    assert "/api/v1/statistics" in schema["paths"]
     assert "/api/v1/sessions" not in schema["paths"]
     assert not any("Athlete" in name for name in schema["components"]["schemas"])
     assert schema["components"]["schemas"]["SetFeedbackResponse"]["properties"].keys() >= {

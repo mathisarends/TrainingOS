@@ -8,6 +8,7 @@ from starlette.middleware import Middleware
 from .features.auth.feature import feature as auth
 from .features.exercises.feature import feature as exercises
 from .features.plans.feature import feature as plans
+from .features.statistics.feature import feature as statistics
 from .features.training_sessions.feature import feature as training_sessions
 from .features.users.feature import feature as users
 from .platform.database.migrations import MIGRATIONS
@@ -33,6 +34,7 @@ def create_composition(settings: AppSettings, *extra_features: Feature) -> Compo
             exercises,
             plans,
             training_sessions,
+            statistics,
             *extra_features,
         ),
         router_factory=lambda: APIRouter(prefix="/api/v1"),

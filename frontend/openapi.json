@@ -5428,6 +5428,138 @@
           }
         }
       }
+    },
+    "/api/v1/statistics": {
+      "get": {
+        "tags": ["statistics"],
+        "summary": "Get Statistics",
+        "operationId": "get_training_statistics",
+        "parameters": [
+          {
+            "name": "weeks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 104,
+              "minimum": 1,
+              "default": 9,
+              "title": "Weeks"
+            }
+          },
+          {
+            "name": "through",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Through"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatisticsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationRequiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateConflictProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidInputProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "invalid_input": "#/components/schemas/InvalidInputProblem",
+                      "request_validation_error": "#/components/schemas/RequestValidationProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5537,6 +5669,96 @@
         "required": ["exercise_id"],
         "title": "AddSlotRequest"
       },
+      "Adherence": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "completed_sessions": {
+            "type": "integer",
+            "title": "Completed Sessions"
+          },
+          "missed_sessions": {
+            "type": "integer",
+            "title": "Missed Sessions"
+          },
+          "session_completion_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Completion Percent"
+          },
+          "planned_sets": {
+            "type": "integer",
+            "title": "Planned Sets"
+          },
+          "completed_planned_sets": {
+            "type": "integer",
+            "title": "Completed Planned Sets"
+          },
+          "set_completion_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Completion Percent"
+          },
+          "average_rpe_delta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rpe Delta"
+          },
+          "average_duration_seconds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Duration Seconds"
+          },
+          "consecutive_weeks": {
+            "type": "integer",
+            "title": "Consecutive Weeks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "days",
+          "completed_sessions",
+          "missed_sessions",
+          "session_completion_percent",
+          "planned_sets",
+          "completed_planned_sets",
+          "set_completion_percent",
+          "average_rpe_delta",
+          "average_duration_seconds",
+          "consecutive_weeks"
+        ],
+        "title": "Adherence"
+      },
       "ApplyProgressionRequest": {
         "properties": {
           "increment": {
@@ -5566,6 +5788,60 @@
         "type": "object",
         "required": ["expected_revision"],
         "title": "ApplyProgressionRequest"
+      },
+      "Attendance": {
+        "type": "string",
+        "enum": ["completed", "missed", "pending"],
+        "title": "Attendance"
+      },
+      "AttendanceDay": {
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plan Id"
+          },
+          "week": {
+            "type": "integer",
+            "title": "Week"
+          },
+          "day_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Day Id"
+          },
+          "scheduled_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Scheduled Date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Attendance"
+          },
+          "training_session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Training Session Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan_id",
+          "week",
+          "day_id",
+          "scheduled_date",
+          "status",
+          "training_session_id"
+        ],
+        "title": "AttendanceDay"
       },
       "Category": {
         "type": "string",
@@ -5665,6 +5941,28 @@
         "type": "object",
         "required": ["category", "rest_seconds", "sets", "reps", "target_rpe", "target_effort"],
         "title": "CategoryDefaultsResponse"
+      },
+      "CategoryVolume": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "muscle_group": {
+            "$ref": "#/components/schemas/MuscleGroup"
+          },
+          "tonnage_kg": {
+            "type": "string",
+            "title": "Tonnage Kg"
+          },
+          "sets": {
+            "type": "integer",
+            "title": "Sets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["category", "muscle_group", "tonnage_kg", "sets"],
+        "title": "CategoryVolume"
       },
       "ConfigurePlanRequest": {
         "properties": {
@@ -6053,6 +6351,26 @@
         "required": ["issuer", "subject"],
         "title": "IdentityExportResponse"
       },
+      "MuscleGroup": {
+        "type": "string",
+        "enum": ["legs", "back", "chest", "shoulders", "arms"],
+        "title": "MuscleGroup"
+      },
+      "MuscleGroupVolume": {
+        "properties": {
+          "muscle_group": {
+            "$ref": "#/components/schemas/MuscleGroup"
+          },
+          "tonnage_kg": {
+            "type": "string",
+            "title": "Tonnage Kg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["muscle_group", "tonnage_kg"],
+        "title": "MuscleGroupVolume"
+      },
       "NextTrainingResponse": {
         "properties": {
           "plan_id": {
@@ -6119,6 +6437,76 @@
         "type": "object",
         "title": "NextTrainingResponse"
       },
+      "PersonalRecord": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "exercise_name": {
+            "type": "string",
+            "title": "Exercise Name"
+          },
+          "training_session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Training Session Id"
+          },
+          "set_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Set Id"
+          },
+          "performed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Performed At"
+          },
+          "weight_kg": {
+            "type": "string",
+            "title": "Weight Kg"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          },
+          "rpe": {
+            "type": "string",
+            "title": "Rpe"
+          },
+          "e1rm_kg": {
+            "type": "string",
+            "title": "E1Rm Kg"
+          },
+          "gain_kg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gain Kg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "exercise_name",
+          "training_session_id",
+          "set_id",
+          "performed_at",
+          "weight_kg",
+          "reps",
+          "rpe",
+          "e1rm_kg",
+          "gain_kg"
+        ],
+        "title": "PersonalRecord"
+      },
       "PlanCalendarResponse": {
         "properties": {
           "plan": {
@@ -6182,6 +6570,18 @@
           "revision": {
             "type": "integer",
             "title": "Revision"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
           },
           "progression_increment": {
             "anyOf": [
@@ -6590,6 +6990,55 @@
         "required": ["plan_id", "day_id", "week"],
         "title": "StartTrainingSessionRequest"
       },
+      "StatisticsResponse": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "through": {
+            "type": "string",
+            "format": "date",
+            "title": "Through"
+          },
+          "weekly_volume": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyVolume"
+            },
+            "type": "array",
+            "title": "Weekly Volume"
+          },
+          "adherence": {
+            "$ref": "#/components/schemas/Adherence"
+          },
+          "baseline_records": {
+            "items": {
+              "$ref": "#/components/schemas/PersonalRecord"
+            },
+            "type": "array",
+            "title": "Baseline Records"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/PersonalRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start_date",
+          "through",
+          "weekly_volume",
+          "adherence",
+          "baseline_records",
+          "records"
+        ],
+        "title": "StatisticsResponse"
+      },
       "StatusRequest": {
         "properties": {
           "status": {
@@ -6833,6 +7282,48 @@
         "type": "object",
         "required": ["id", "unit", "rounding_step", "effort_scale", "timezone"],
         "title": "UserResponse"
+      },
+      "WeeklyVolume": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "tonnage_kg": {
+            "type": "string",
+            "title": "Tonnage Kg"
+          },
+          "change_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Percent"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryVolume"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "muscle_groups": {
+            "items": {
+              "$ref": "#/components/schemas/MuscleGroupVolume"
+            },
+            "type": "array",
+            "title": "Muscle Groups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["week_start", "tonnage_kg", "change_percent", "categories", "muscle_groups"],
+        "title": "WeeklyVolume"
       },
       "WeightUnit": {
         "type": "string",

@@ -4,7 +4,7 @@ Use the current Canon guides and the architecture in `README.md`.
 Keep documentation in English. Product terminology follows `SPECIFICATION.txt`.
 Keep project documentation in the root README instead of a separate docs directory.
 Use `User`/`user_id` for accounts and `TrainingSession`/`training_session` for workouts.
-The separate statistics and plan-comparison feature is outside the current scope.
+Statistics cover volume, adherence and personal records. Plan comparison is outside the current scope.
 
 - Own business code by `backend/src/backend/features/<feature>/<layer>`.
 - Domain is framework-free; application depends on nominal domain ports, never adapters.

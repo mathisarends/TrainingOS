@@ -105,6 +105,7 @@ class PlanResponse(Schema):
     status: PlanStatus
     recommendations: bool
     revision: int
+    ended_on: date | None = None
     progression_increment: Decimal | None = None
     deload: bool = False
     days: list[DayResponse]

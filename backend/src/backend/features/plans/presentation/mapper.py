@@ -39,6 +39,7 @@ def to_response(plan: Plan, preferences: Preferences) -> PlanResponse:
         status=plan.status,
         recommendations=plan.recommendations,
         revision=plan.revision,
+        ended_on=plan.ended_on,
         progression_increment=plan.progression_increment,
         deload=plan.deload,
         days=[

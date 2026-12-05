@@ -120,7 +120,7 @@ Pages and flows:
   remain available. Failed inline changes retain their drafts for explicit retry.
   Category defaults are labeled compact controls, with two columns on mobile.
 - `/profile/best-performance`: main-exercise best values and history using the
-  backend-returned e1RM values; no separate statistics or plan-comparison feature.
+  backend-returned e1RM values.
 - `/profile/settings`: kg/lb, RPE/RIR, rounding step and timezone.
 - `/profile/data`: compatibility alias for the integrated account page.
 
@@ -451,8 +451,30 @@ session corrections update the history used for subsequent recommendations and
 personal-record detection.
 
 The original requirements are preserved in [SPECIFICATION.txt](SPECIFICATION.txt).
-The current scope uses users and explicit training sessions; the separate statistics
-and plan-comparison feature has been removed.
+### Training statistics
+
+`GET /api/v1/statistics?weeks=9&through=2026-12-05` returns the three reports in
+one authenticated response. The inclusive end defaults to today in the user's
+timezone. The window starts on Monday and includes the selected week. Durations
+are seconds, weights and tonnage are kilograms, and RPE deltas use the RPE scale.
+
+- Weekly volume sums weight ? reps from completed sessions by local start date
+  and includes empty weeks. Each category has a primary muscle group. The change
+  uses the preceding calendar week, including when it falls outside the window.
+- Attendance matches a session to its prescribed plan, day and week. Unfinished
+  training and today's open day are pending. Elapsed untrained days are missed.
+  Set completion credits at most the prescribed sets per slot. Captured targets
+  supply historical session denominators. Averages use completed sessions by
+  actual training date. The streak counts consecutive complete calendar weeks
+  inside the window. A miss in the current week breaks the streak.
+- Records use the best set per main exercise per completed session and the same
+  e1RM rounding as live feedback. Baseline records precede the window. New
+  records include the winning set and improvement over the previous best.
+  Correcting a session recalculates both the volume and the record history.
+
+Ending an active plan records its inclusive local end date. Older ended plans
+without that date use their configured schedule. Deleted plans retain their
+recorded sessions. Unperformed days from a deleted plan cannot be reconstructed.
 
 The database migration from `0001` to `0002` renames account ownership to `user_id`
 and updates stored plan/template payloads without replacing IDs or training values.

@@ -75,6 +75,7 @@ def to_payload(plan: Plan) -> dict[str, object]:
         if plan.progression_increment is not None
         else None,
         "deload": plan.deload,
+        "ended_on": plan.ended_on.isoformat() if plan.ended_on else None,
         "revision": plan.revision,
     }
 
@@ -94,5 +95,6 @@ def from_payload(data: dict[str, object]) -> Plan:
         if data.get("progression_increment") is not None
         else None,
         deload=bool(data.get("deload", False)),
+        ended_on=date.fromisoformat(str(data["ended_on"])) if data.get("ended_on") else None,
         revision=cast(int, data["revision"]),
     )

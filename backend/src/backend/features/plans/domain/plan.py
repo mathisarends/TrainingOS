@@ -60,6 +60,7 @@ class Plan(Aggregate):
         revision: int = 1,
         progression_increment: Decimal | None = None,
         deload: bool = False,
+        ended_on: date | None = None,
         id: UUID,
     ) -> None:
         super().__init__(id=id)
@@ -75,6 +76,7 @@ class Plan(Aggregate):
         self._revision = revision
         self._progression_increment = progression_increment
         self._deload = deload
+        self._ended_on = ended_on
 
     @property
     def user_id(self) -> UUID:
@@ -133,7 +135,15 @@ class Plan(Aggregate):
                 return day
         raise NotFound
 
-    def set_status(self, status: PlanStatus) -> None:
+    @property
+    def ended_on(self) -> date | None:
+        return self._ended_on
+
+    def set_status(self, status: PlanStatus, on: date) -> None:
+        if status in (PlanStatus.DRAFT, PlanStatus.ACTIVE):
+            self._ended_on = None
+        elif self._status == PlanStatus.ACTIVE:
+            self._ended_on = on
         self._status = status
         self._revision += 1
 
