@@ -99,10 +99,51 @@ export class DemoTransport implements Transport {
   private shares = new Map<string, Plan>();
   constructor(options: { seedHistory?: boolean } = {}) {
     if (!options.seedHistory) return;
+    this.plan.title = 'Hypertrophie Block 2';
+    this.plan.days = [0, 1, 3, 5].map((weekday, i) => ({
+      ...structuredClone(this.plan.days[i % 3]),
+      id: 'day-' + i,
+      weekday,
+      name: ['Oberkörper A', 'Unterkörper A', 'Oberkörper B', 'Unterkörper B'][i],
+    }));
+    const lowerNames = [
+      'Kniebeuge',
+      'Rumänisches Kreuzheben',
+      'Bulgarische Kniebeuge',
+      'Beinbeuger sitzend',
+      'Wadenheben',
+    ];
+    for (const day of this.plan.days.filter((d) => d.weekday === 1 || d.weekday === 5)) {
+      day.slots.forEach((s, j) => {
+        let exercise = this.exercises.find((e) => e.name === lowerNames[j]);
+        if (!exercise) {
+          exercise = {
+            id: 'lower-' + j,
+            name: lowerNames[j],
+            category: j === 1 ? 'deadlift' : 'legs',
+            main: false,
+            archived: false,
+          };
+          this.exercises.push(exercise);
+        }
+        Object.assign(s, {
+          id: day.id + '-slot-' + j,
+          exercise_id: exercise.id,
+          exercise_name: exercise.name,
+          main: exercise.main,
+          category: exercise.category,
+          rest_seconds: j === 0 ? 240 : 120,
+        });
+        s.prescriptions.forEach((rx) => {
+          rx.reps = [7, 8, 12, 12, 12][j];
+          rx.target_effort = rx.target_rpe = j === 0 ? '8.5' : '8';
+        });
+      });
+    }
     const start = new Date();
-    start.setDate(start.getDate() - 21);
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - 14);
     this.plan.start_date = start.toLocaleDateString('sv-SE');
-    for (const [i, title] of ['Block 02', 'Grundlagen · 4 Wochen'].entries()) {
+    for (const [i, title] of ['Kraft Block 3', 'Hypertrophie Block 1'].entries()) {
       const plan = this.duplicate(this.plan, title, today());
       plan.status = i === 0 ? 'draft' : 'archived';
       if (i === 1) {
@@ -115,18 +156,19 @@ export class DemoTransport implements Transport {
       }
       this.plans.push(plan);
     }
-    for (let i = 6; i >= 1; i--) {
-      const date = new Date();
-      date.setDate(date.getDate() - i * 3);
+    for (let i = 11; i >= 1; i--) {
+      const day = this.plan.days[(11 - i) % 4];
+      const date = new Date(start);
+      date.setDate(start.getDate() + Math.floor((11 - i) / 4) * 7 + day.weekday);
       date.setHours(17, 30, 0, 0);
-      const day = this.plan.days[(6 - i) % 3];
+
       const session: TrainingSession = {
         id: `preview-history-${i}`,
         plan_id: this.plan.id,
         plan_title: this.plan.title,
         day_id: day.id,
         day_name: day.name,
-        week: Math.floor((6 - i) / 3) + 1,
+        week: Math.floor((11 - i) / 4) + 1,
         unit: 'kg',
         effort_scale: 'rpe',
         started_at: date.toISOString(),
@@ -137,15 +179,15 @@ export class DemoTransport implements Transport {
         rest_remaining_seconds: 0,
         slots: day.slots.map((slot, j) => ({
           ...structuredClone(slot),
-          prescription: structuredClone(slot.prescriptions[Math.floor((6 - i) / 3)]),
+          prescription: structuredClone(slot.prescriptions[Math.floor((11 - i) / 4)]),
           skipped: false,
           sets: Array.from({ length: 3 }, (_, n) => ({
             id: crypto.randomUUID(),
-            weight: String([110, 75, 65, 160, 12.5][j] + (6 - i) * 2.5),
+            weight: String([110, 75, 65, 160, 12.5][j] + (11 - i) * 2.5),
             reps: slot.prescriptions[0].reps,
             rpe: '8',
             effort: '8',
-            e1rm: String([137.5, 95, 92.5, 225, 20][j] + (6 - i) * 2.5),
+            e1rm: String([137.5, 95, 92.5, 225, 20][j] + (11 - i) * 2.5),
             recorded_at: new Date(date.getTime() + (j * 3 + n) * 180000).toISOString(),
           })),
         })),
@@ -216,6 +258,75 @@ export class DemoTransport implements Transport {
     method: string,
     body?: Record<string, unknown>,
   ): Promise<unknown> {
+    if (path.startsWith('/statistics')) {
+      const weeks = Number(new URL(path, 'http://preview.local').searchParams.get('weeks') || 9);
+      const through = new Date();
+      const weekly_volume = Array.from({ length: weeks }, (_, i) => {
+        const start = new Date(through);
+        start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - 7 * (weeks - i - 1));
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 7);
+        const totals = { legs: 0, back: 0, chest: 0, shoulders: 0, arms: 0 };
+        for (const session of this.sessions.filter(
+          (s) => s.ended_at && new Date(s.started_at) >= start && new Date(s.started_at) < end,
+        ))
+          for (const slot of session.slots) {
+            const group =
+              (
+                {
+                  squat: 'legs',
+                  deadlift: 'back',
+                  bench_press: 'chest',
+                  overhead_press: 'shoulders',
+                  biceps: 'arms',
+                  triceps: 'arms',
+                } as const
+              )[slot.category as 'squat'] ?? slot.category;
+            totals[group as keyof typeof totals] += slot.sets.reduce(
+              (sum, set) =>
+                sum + Number(set.weight) * set.reps * (session.unit === 'lb' ? 0.45359237 : 1),
+              0,
+            );
+          }
+        return {
+          week_start: start.toLocaleDateString('sv-SE'),
+          tonnage_kg: String(Object.values(totals).reduce((a, b) => a + b, 0)),
+          change_percent: null as string | null,
+          categories: [],
+          muscle_groups: Object.entries(totals)
+            .sort((a, b) => b[1] - a[1])
+            .map(([muscle_group, n]) => ({ muscle_group, tonnage_kg: String(n) })),
+        };
+      });
+      weekly_volume.forEach((v, i) => {
+        const prev = Number(weekly_volume[i - 1]?.tonnage_kg);
+        if (prev) v.change_percent = ((Number(v.tonnage_kg) / prev - 1) * 100).toFixed(1);
+      });
+      const completed = this.sessions.filter(
+        (s) => s.ended_at && s.started_at.slice(0, 10) >= weekly_volume[0].week_start,
+      );
+      return {
+        through: today(),
+        start_date: weekly_volume[0].week_start,
+        weekly_volume,
+        adherence: {
+          completed_sessions: completed.length,
+          missed_sessions: 0,
+          planned_sets: completed.reduce(
+            (n, s) => n + s.slots.reduce((a, x) => a + x.prescription.sets, 0),
+            0,
+          ),
+          completed_planned_sets: completed.reduce(
+            (n, s) => n + s.slots.reduce((a, x) => a + x.sets.length, 0),
+            0,
+          ),
+          session_completion_percent: null,
+        },
+        records: [],
+        baseline_records: [],
+      };
+    }
     if (
       !path.startsWith('/training-sessions') &&
       path !== '/auth/me' &&

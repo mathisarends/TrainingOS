@@ -1,5 +1,8 @@
 import 'urlpattern-polyfill';
 import './style.css';
+import './mobile.css';
+import { language } from './shared/language';
+document.documentElement.lang = language();
 import './app/training-app';
 import { html } from 'lit';
 import { createApp, provide } from 'lit-canon-composition';

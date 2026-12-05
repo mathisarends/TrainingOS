@@ -44,43 +44,7 @@ Vite fails on a port conflict instead of silently changing the origin.
 
 ## Frontend
 
-The frontend follows the eight supplied desktop/mobile design references, preserved
-unchanged in [`frontend/references`](frontend/references/index.html). The reference
-gallery identifies Home, Training, Logs and Account at both viewport sizes. System
-notifications and the decorative phone frame in those images are capture artifacts;
-they are not application UI.
-
-The visual contract lives in [`frontend/src/tokens.css`](frontend/src/tokens.css):
-charcoal backgrounds (`#202020`), subtly raised surfaces, fine neutral borders,
-light text, green completion indicators, a system sans-serif with monospaced progress
-labels, shared spacing, rounded panels and a floating four-item navigation. The
-header and main content share a centered content column across every application
-page, including Account, Settings and My data. `--page-content-max` and the responsive
-`--page-inline-inset` define its width through `--page-gutter`; individual pages do
-not override that width. A stable scrollbar gutter prevents page-to-page horizontal
-shifts when only some pages need scrolling. Mobile layouts use full-width stacked cards with
-safe-area-aware navigation.
-
-Home cards show the real completed training days in each plan week; an active
-plan highlights its current calendar week.
-The card grid uses `--plan-card-min-width` (22rem) and wraps before titles or metadata
-become cramped. Card titles omit the redundant Plan prefix; preview block names
-do not imply different strength/hypertrophy plan types.
-The training preview uses a desktop table and labeled exercise cards on mobile, with day/week controls above the
-content and a floating mobile start action. Logs uses desktop calendar entries and
-mobile completion dots plus a monthly session list. Account follows the Maximus
-settings structure: two prominent Account/Settings sections, profile identity and quiet rows with
-descriptions, separators and trailing controls. The activity grid and the account
-link to training plans have been removed; plans remain accessible from Home.
-Dashboard history is paginated completely so plan progress does not stop at the
-first API page. Recorded history remains the source of completion.
-
-The remaining screens infer the same design language: outlined category tables,
-rounded plan/set editors, neutral charts and record cards, grouped settings and
-data forms, and dark dialogs. This includes authentication, plan creation,
-progression, sharing, exercise editing and recorded training sessions.
-The creation dialog collects title and block length, then training days and start
-date; plan cover images are not part of the interface.
+The mobile interface uses a near-black canvas, orange progress markers and a floating four-tab navigation. The same content column stays centered on desktop. Rendered examples are available in [the mobile screenshots](frontend/screenshots/mobile). The Today screen shows the next prescribed training day, weekly completions and the set targets. Live training focuses on one exercise at a time and keeps rest controls within reach. History links recorded days to their training overview. Statistics loads weekly volume, adherence and records from the statistics API. The profile language control switches the new interface between German and English.
 
 Pages and flows:
 
@@ -91,8 +55,8 @@ Pages and flows:
   shared tokens. `/getting-started` remains a compatible login alias; anonymous
   application visits open `/login`. Google is retained in the backend.
 
-- `/`: plan cards; create, open, edit and delete plans while retaining training history.
-  A full-width first-plan panel provides a direct creation action for new users.
+- `/`: Today, training-day selection and start/resume.
+- `/statistics`: period selection, weekly tonnage, muscle groups, adherence and personal records.
 - `/plans`, `/plans/new` and `/plans/:id`: plan settings, named weekdays, exercise slots,
   reordering/removal, rest times and per-week prescriptions. Duplicate, activate,
   archive, copy forward, share/import/revoke templates, and preview/apply progression

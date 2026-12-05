@@ -1,3 +1,5 @@
+import { language, t, setLanguage, type Language } from '../shared/language';
+import { todayOverview, plansOverview } from '../features/plans/overview';
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { ContextConsumer } from '@lit/context';
 import { auth, plans as planApi, trainingSessions } from '../api/generated';
@@ -295,166 +297,32 @@ export class TrainingApp extends LitElement {
     const days = (Date.parse(today()) - Date.parse(plan.start_date)) / 86400000;
     return Math.max(1, Math.min(plan.weeks, Math.floor(days / 7) + 1));
   }
-  private planProgress(plan: Plan) {
-    const completed = this.sessions.filter((s) => s.plan_id === plan.id && s.ended_at);
-    const currentWeek = this.currentWeek(plan);
-    const summary =
-      plan.status === 'active'
-        ? `Woche ${currentWeek} / ${plan.weeks}`
-        : plan.status === 'draft'
-          ? `Startet ${dateLabel(plan.start_date)}`
-          : `${completed.length} / ${plan.weeks * plan.days.length} Einheiten`;
-    return html`<a
-      class="plan-progress-link"
-      href=${this.href('training')}
-      @click=${() => {
-        this.selectedPlan = plan.id;
-        this.homeDay = '';
-        this.homeWeek = plan.status === 'active' ? currentWeek : 1;
-      }}
-      aria-label=${`${plan.title} ansehen · ${statuses[plan.status]} · ${summary}`}
-    >
-      <div class="plan-progress-heading">
-        <span class="plan-status status-${plan.status}"
-          ><span class="status-dot"></span>${statuses[plan.status]}</span
-        >
-        <span class="plan-progress-summary">${summary}</span>
-      </div>
-      <div class="plan-progress-scroll">
-        <div
-          class="plan-progress-grid"
-          style=${`grid-template-columns: repeat(${plan.weeks}, minmax(1.5rem, 1fr))`}
-        >
-          ${Array.from(
-            { length: plan.weeks },
-            (_, i) =>
-              html`<div
-                class="plan-progress-week ${plan.status === 'active' && i + 1 === currentWeek ? 'current' : ''}"
-              >
-                <div class="plan-progress-days">
-                  ${plan.days.map((day) => html`<span class="progress-segment ${completed.some((s) => s.week === i + 1 && s.day_id === day.id) ? 'completed' : ''}"></span>`)}
-                </div>
-                <span>W${i + 1}</span>
-              </div>`,
-          )}
-        </div>
-      </div>
-    </a>`;
-  }
   private home() {
-    return html`<div class="training-plan-grid">
-        ${this.plans.map(
-          (plan) =>
-            html`<article class="training-plan-card plan-${plan.status}">
-              ${this.planProgress(plan)}
-              <div class="card-body">
-                <h2>
-                  <a
-                    href=${this.href('training')}
-                    @click=${() => {
-                      this.selectedPlan = plan.id;
-                      this.homeDay = '';
-                      this.homeWeek = plan.status === 'active' ? this.currentWeek(plan) : 1;
-                    }}
-                    >${plan.title}</a
-                  >
-                </h2>
-                <p>
-                  ${plan.days.length} Trainings / Woche · ${dateLabel(plan.start_date)} ·
-                  ${plan.weeks} Wochen
-                </p>
-                <details class="plan-card-menu">
-                  <summary class="bare-icon" aria-label=${`Aktionen für ${plan.title}`}>
-                    ${icon('more-horizontal')}
-                  </summary>
-                  <div class="plan-card-menu-items">
-                    <a href=${this.href('plans', plan.id)}>${icon('edit')} Bearbeiten</a>
-                    <button
-                      @click=${(e: Event) => {
-                        (e.currentTarget as HTMLElement).closest('details')!.open = false;
-                        this.deleting = plan;
-                      }}
-                    >
-                      ${icon('trash')} Löschen
-                    </button>
-                  </div>
-                </details>
-              </div>
-            </article>`,
-        )}
-        ${
-          !this.plans.length
-            ? html`<section class="empty-plan" aria-labelledby="first-plan-title">
-                <div class="empty-plan-copy">
-                  <span class="eyebrow">Dein erster Schritt</span>
-                  <h2 id="first-plan-title">Dein Training.<br />Mit einem Plan.</h2>
-                  <p>
-                    Lege deine Trainingstage und Übungen fest. Deine Vorgaben und Fortschritte
-                    bleiben an einem Ort.
-                  </p>
-                  <a class="primary" href=${this.href('plans', 'new')}
-                    >${icon('plus')} Ersten Plan erstellen</a
-                  >
-                </div>
-                <div class="empty-plan-preview" aria-hidden="true">
-                  <div class="empty-preview-heading">
-                    ${icon('dumbbell')}<span>Dein Trainingsplan</span><span>6 Wochen</span>
-                  </div>
-                  <div class="empty-preview-weeks">
-                    ${Array.from({ length: 6 }, (_, week) => html`<div><span>W${week + 1}</span>${Array.from({ length: 3 }, () => html`<i></i>`)}</div>`)}
-                  </div>
-                  <div class="empty-preview-day">
-                    <span>A</span>
-                    <div>
-                      <strong>Trainingstag</strong><small>Deine Übungen und Vorgaben</small>
-                    </div>
-                    ${icon('chevron-right')}
-                  </div>
-                </div>
-              </section>`
-            : nothing
-        }
-      </div>
-      ${
-        this.deleting
-          ? html`<dialog
-              class="modal"
-              id="delete-plan"
-              aria-labelledby="delete-title"
-              @cancel=${() => {
-                this.deleting = null;
-              }}
-            >
-              <h2 id="delete-title">Plan löschen?</h2>
-              <p>
-                „${this.deleting.title}“ wird gelöscht. Bereits erfasste Trainings bleiben im
-                Verlauf erhalten.
-              </p>
-              <div class="actions">
-                <button
-                  class="secondary"
-                  autofocus
-                  @click=${() => {
-                    this.deleting = null;
-                  }}
-                >
-                  Abbrechen</button
-                ><button
-                  class="primary"
-                  ?disabled=${this.busy}
-                  @click=${() =>
-                    this.act(async () => {
-                      await planApi.deletePlan(this.deleting!.id, { transport: this.api });
-                      this.deleting = null;
-                      await this.refresh();
-                    })}
-                >
-                  Plan löschen
-                </button>
-              </div>
-            </dialog>`
-          : nothing
-      }`;
+    const plan = this.plans.find((p) => p.status === 'active');
+    if (!plan || !this.next)
+      return html`<section class="block">
+        <p>${t('Kein aktiver Trainingsplan.', 'No active training plan.')}</p>
+        <a class="primary wide" href=${this.href('plans', this.plans.length ? '' : 'new')}
+          >${t('Trainingsplan wählen', 'Choose training plan')}</a
+        >
+      </section>`;
+    const week = this.next.week ?? this.currentWeek(plan);
+    const id = this.homeDay || this.next.day_id || '';
+    if (this.runningSession && !id)
+      return html`<a class="primary wide" href=${this.href('training', this.runningSession.id)}
+        >${t('Training fortsetzen', 'Resume training')}</a
+      >`;
+    return todayOverview(
+      plan,
+      this.next,
+      this.sessions,
+      week,
+      id,
+      (d) => (this.homeDay = d),
+      () => this.start({ plan_id: plan.id, day_id: id, week }),
+      !!this.runningSession,
+      this.busy,
+    );
   }
   private selectTrainingOverview(planId: string, dayId: string, week: number) {
     void this.navigation.value!.navigate(trainingOverviewHref({ planId, dayId, week }));
@@ -604,6 +472,13 @@ export class TrainingApp extends LitElement {
       case 'home':
         return this.home();
       case 'plans':
+        if (!this.routeId)
+          return plansOverview(
+            this.plans,
+            this.sessions,
+            (id) => this.href('plans', id),
+            (p) => this.currentWeek(p),
+          );
         if (
           this.routeId &&
           this.routeId !== 'new' &&
@@ -638,17 +513,25 @@ export class TrainingApp extends LitElement {
         ></catalog-view>`;
       case 'account':
       case 'data':
-        return html`<profile-view
-          .user=${this.user}
-          .api=${this.api}
-          .demo=${this.demo}
-          .signingOut=${this.signingOut}
-          @logout=${this.logout}
-          @account-deleted=${() => {
-            this.clearUserState();
-            location.replace('/login');
-          }}
-        ></profile-view>`;
+        return html`<label class="language-choice"
+            >Deutsch / English<select
+              .value=${language()}
+              @change=${(e: Event) => setLanguage((e.target as HTMLSelectElement).value as Language)}
+            >
+              <option value="de" ?selected=${language() === 'de'}>Deutsch</option>
+              <option value="en" ?selected=${language() === 'en'}>English</option>
+            </select></label
+          ><profile-view
+            .user=${this.user}
+            .api=${this.api}
+            .demo=${this.demo}
+            .signingOut=${this.signingOut}
+            @logout=${this.logout}
+            @account-deleted=${() => {
+              this.clearUserState();
+              location.replace('/login');
+            }}
+          ></profile-view>`;
       case 'settings':
         return html`<account-view
           .api=${this.api}
@@ -660,10 +543,13 @@ export class TrainingApp extends LitElement {
             void this.act(() => this.refresh());
           }}
         ></account-view>`;
+      case 'statistics':
+        return html`<statistics-view .api=${this.api}></statistics-view>`;
       case 'records':
         return html`<records-view .api=${this.api} .user=${this.user}></records-view>`;
       case 'history':
         return html`<history-view
+          .plan=${this.plans.find((p) => p.status === 'active')}
           .api=${this.api}
           .sessions=${this.sessions}
           .more=${this.historyMore}
@@ -694,45 +580,35 @@ export class TrainingApp extends LitElement {
       </div>`;
     if (!this.loading && (!this.user || this.page === 'login' || this.page === 'register'))
       return this.login();
-    const training = this.page === 'training';
-    const context = this.page === 'plans' ? 'Plan' : '';
-    const accountSection = ['account', 'settings', 'data'].includes(this.page);
-    const heading = accountSection ? 'Konto' : training ? 'Training' : titles[this.page];
     const nav = [
-      { page: 'home' as Page, label: 'Home', icon: 'home' },
-      { page: 'training' as Page, label: 'Training', icon: 'activity' },
-      { page: 'history' as Page, label: 'Logs', icon: 'plans' },
-      { page: 'account' as Page, label: 'Konto', icon: 'user' },
-    ];
-    return html`<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
-      <div
-        class="app-shell page-${this.page} ${this.user && this.runningSession ? 'has-rest-dock' : ''}"
+      { page: 'home', label: t('Heute', 'Today'), icon: 'home' },
+      { page: 'plans', label: t('Plan', 'Plan'), icon: 'dumbbell' },
+      { page: 'history', label: t('Verlauf', 'History'), icon: 'plans' },
+      { page: 'statistics', label: t('Statistik', 'Statistics'), icon: 'bars' },
+    ] as const;
+    const heading =
+      this.page === 'plans'
+        ? t('Pläne', 'Plans')
+        : (nav.find((n) => n.page === this.page)?.label ?? titles[this.page]);
+    return html`<a class="skip-link" href="#main-content"
+        >${t('Zum Inhalt springen', 'Skip to content')}</a
       >
+      <div class="app-shell page-${this.page} ${this.runningSession ? 'has-rest-dock' : ''}">
         <header class="topbar">
-          <div class="header-title">
-            ${['catalog', 'records', 'plans'].includes(this.page) ? html`<a class="bare-icon back-link" href=${this.href(['catalog', 'records'].includes(this.page) ? 'account' : 'home')} aria-label="Zurück">${icon('arrow-left')}</a>` : nothing}${context ? html`<span class="context">${context}</span>` : nothing}<span
-              class="current"
-              role=${this.page === 'history' ? 'heading' : nothing}
-              aria-level=${this.page === 'history' ? '1' : nothing}
-              >${heading}</span
-            >
+          <div>
+            ${this.page === 'home' ? html`<small>${new Date().toLocaleDateString(language(), { weekday: 'long', day: 'numeric', month: 'long' })}</small>` : nothing}
+            <h1>${heading}</h1>
           </div>
-          <div class="header-actions">
-            ${this.page === 'home' && this.user ? html`<a class="bare-icon header-add" href=${this.href('plans', 'new')} aria-label="Neuen Plan erstellen">${icon('plus')}</a>` : accountSection ? nothing : html`<a class="bare-icon header-account" href=${this.href('account')} aria-label="Konto öffnen">${icon('user')}</a>`}
-          </div>
+          ${this.page === 'plans' ? html`<a class="round-control" href=${this.href('plans', 'new')} aria-label=${t('Neuer Plan', 'New plan')}>${icon('plus')}</a>` : this.page === 'home' ? html`<a class="round-control" href=${this.href('account')} aria-label=${t('Konto', 'Account')}>${icon('user')}</a>` : nothing}
         </header>
         <main id="main-content" tabindex="-1">
           ${!this.online ? html`<div class="notice error" role="alert">Du bist offline. Zum Speichern brauchst du eine Verbindung.</div>` : nothing}${this.error ? html`<div class="notice error" role="alert">${this.error}<button class="text-button" @click=${this.load}>Erneut laden</button></div>` : nothing}${this.content()}
         </main>
         <nav class="mobile-nav" aria-label="Hauptnavigation">
           ${nav.map((n) => {
-            const active =
-              n.page === this.page ||
-              (n.page === 'account' &&
-                ['catalog', 'records', 'settings', 'data'].includes(this.page)) ||
-              (n.page === 'home' && this.page === 'plans');
+            const active = n.page === this.page || (n.page === 'home' && this.page === 'training');
             return html`<a
-              href=${this.href(n.page, n.page === 'training' ? this.runningSession?.id : '')}
+              href=${this.href(n.page)}
               class=${active ? 'active' : ''}
               aria-current=${active ? 'page' : nothing}
               >${icon(n.icon)}<span>${n.label}</span></a

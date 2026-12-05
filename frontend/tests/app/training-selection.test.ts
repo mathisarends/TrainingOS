@@ -28,7 +28,7 @@ async function overview(deletedPlan = false) {
   const sessions = (await api.request<{ items: TrainingSession[] }>('/training-sessions?limit=100'))
     .items;
   const recorded = sessions.find(
-    (session) => session.day_name === 'Ganzkörper B' && session.week === 1,
+    (session) => session.day_name === 'Unterkörper A' && session.week === 1,
   )!;
   const selection = { planId: recorded.plan_id, dayId: recorded.day_id, week: recorded.week };
   if (deletedPlan) await api.request(`/plans/${recorded.plan_id}`, 'DELETE');
@@ -66,7 +66,7 @@ async function overview(deletedPlan = false) {
 
 it('opens the normal overview at the calendar entry’s exact plan, day and week', async () => {
   const { app, recorded } = await overview();
-  expect(app.querySelector('.training-context-title h1')?.textContent).toContain('Ganzkörper B');
+  expect(app.querySelector('.training-context-title h1')?.textContent).toContain('Unterkörper A');
   expect(app.querySelector('.training-context-title h1')?.textContent).toContain('Woche 1 von 6');
   expect(app.querySelector('[aria-pressed=true]')?.textContent?.trim()).toBe('B');
   expect(app.querySelector('.overview-start')?.textContent).toContain('Training ansehen');
