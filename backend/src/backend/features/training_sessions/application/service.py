@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from backend.features.exercises.domain import ExerciseRepository
 from backend.features.plans.domain import PlanRepository, PlanStatus
@@ -10,8 +10,9 @@ from backend.features.training_sessions.domain import (
     TrainingSessionRepository,
     TrainingSessionSlot,
     WorkSet,
+    backoff,
+    e1rm,
 )
-from backend.features.training_sessions.domain.weights import backoff, e1rm
 from backend.features.users.domain import Preferences
 from backend.shared import Conflict, InvalidInput, NotFound
 
@@ -90,6 +91,7 @@ class TrainingSessionService:
             for slot in day.exercises
         )
         training_session = TrainingSession(
+            id=uuid4(),
             user_id=user_id,
             plan_id=plan.id,
             plan_title=plan.title,
@@ -130,7 +132,8 @@ class TrainingSessionService:
             reps=reps,
             rpe=rpe,
             now=datetime.now(UTC),
-            set_id=set_id,
+            set_id=uuid4() if set_id is None else set_id,
+            correction=set_id is not None,
         )
         maximum = e1rm(weight_kg=weight_kg, reps=reps, rpe=rpe, preferences=preferences)
         top = max(

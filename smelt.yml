@@ -1,0 +1,66 @@
+version: 2
+project:
+  workspace: uv
+  exclude:
+    - {path: scripts/check.py, reason: Repository verification entry point.}
+    - {path: scripts/export_openapi.py, reason: Repository OpenAPI generation entry point.}
+    - path: backend/src/backend/platform/database/alembic/versions/0*.py
+      reason: Alembic loads numbered revisions by filename. The migration suite exercises them.
+architecture:
+  import_graph:
+    cycles: [modules]
+tests:
+  layout: mirror
+  mirror_suffixes: true
+  # Alembic loads numbered revisions by path, outside Smelt's importable modules.
+  mirror_exclude: ['**/platform/database/alembic/versions/test_0*.py']
+  forbidden_mock_paths: ["**/tests/features/*/domain/**"]
+  assertion_helpers: [alembic.command.check]
+style:
+  imports: {style: relative, max_relative_level: 1}
+  reexports: all
+  forbidden_names: [utils, helpers, misc]
+  str_enum_values: explicit
+rules:
+  architecture/layer-boundary: error
+  architecture/cross-feature-import: error
+  architecture/forbidden-third-party-import: error
+  architecture/undeclared-member-dependency: error
+  architecture/import-cycle: error
+  architecture/shared-imports-feature: error
+  architecture/composition-root-leak: error
+  architecture/uncovered-source: error
+  architecture/non-public-module-import: error
+  architecture/missing-required-module: error
+  layout/forbidden-module-name: error
+  visibility/misplaced-dunder-all: error
+  visibility/foreign-private-access: error
+  modeling/str-enum-value-convention: error
+  modeling/mutable-field-in-frozen-dataclass: error
+  complexity/duplicate-function: error
+  complexity/forbidden-nested-conditional: error
+  idioms/bundled-instance-assignment: error
+  frameworks/fastapi-canon-wire-model-in-router: error
+  frameworks/fastapi-canon-error-in-router: error
+  architecture/missing-facade-export: error
+  imports/forbidden-import-style: error
+  imports/prefer-package-import: error
+  visibility/reexport-convention: error
+  tests/misplaced-test: error
+  tests/private-access: error
+  tests/forbidden-mock: error
+  tests/string-patch-target: error
+  tests/excess-patches: {severity: error, max: 2}
+  tests/missing-outcome-check: error
+  tests/vacuous-assertion: error
+  tests/unbounded-wait: error
+  tests/independent-case-loop: error
+  tests/missing-await-assertion: error
+  tests/nondeterministic-data: error
+  tests/missing-mirror-test: hint
+  tests/missing-skip-reason: error
+  tests/duplicate-test-double: error
+  tests/missing-mock-spec: error
+  tests/duplicate-fixture-name: error
+  tests/parameter-dependent-branch: error
+  tests/inline-cleanup: hint

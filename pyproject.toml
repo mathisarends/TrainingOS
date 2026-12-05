@@ -11,7 +11,15 @@ members = ["backend"]
 target = "backend.app:app"
 
 [dependency-groups]
-dev = ["ruff>=0.14", "mypy>=1.18", "pytest>=9", "pytest-asyncio>=1", "httpx>=0.28", "aiosqlite>=0.22"]
+dev = [
+    "ruff>=0.14",
+    "mypy>=1.18",
+    "pytest>=9",
+    "pytest-asyncio>=1",
+    "httpx>=0.28",
+    "aiosqlite>=0.22",
+    "smelt-cli==0.22.1",
+]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -28,8 +36,24 @@ markers = [
 target-version = "py313"
 line-length = 100
 
+[tool.ruff.format]
+# The upstream skill ships Markdown examples verbatim with the pinned CLI.
+exclude = [".agents/skills/smelt/references/**/*.md"]
+
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "UP", "B", "ASYNC"]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "ASYNC", "TID251"]
+
+[tool.ruff.lint.per-file-ignores]
+"!backend/src/backend/{features/*/domain,shared}/**/*.py" = ["TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"uuid.uuid1" = { msg = "Supply identities to the domain from its caller." }
+"uuid.uuid3" = { msg = "Supply identities to the domain from its caller." }
+"uuid.uuid4" = { msg = "Supply identities to the domain from its caller." }
+"uuid.uuid5" = { msg = "Supply identities to the domain from its caller." }
+"uuid.uuid6" = { msg = "Supply identities to the domain from its caller." }
+"uuid.uuid7" = { msg = "Supply identities to the domain from its caller." }
+"uuid.uuid8" = { msg = "Supply identities to the domain from its caller." }
 
 [tool.ruff.lint.isort]
 known-first-party = ["backend", "tests"]

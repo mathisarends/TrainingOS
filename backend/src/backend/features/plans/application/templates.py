@@ -2,11 +2,13 @@ import hashlib
 import secrets
 from dataclasses import replace
 from datetime import date
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from backend.features.exercises.domain import Exercise, ExerciseRepository
 from backend.features.plans.domain import Plan, PlannedExercise, PlanRepository
 from backend.shared import NotFound
+
+from .duplication import duplicate_plan
 
 
 class PlanTemplates:
@@ -37,7 +39,7 @@ class PlanTemplates:
         template = await self._plans.template(token_hash=hashlib.sha256(token.encode()).hexdigest())
         if template is None:
             raise NotFound
-        plan = template.duplicate(user_id=user_id, title=title, start_date=start_date)
+        plan = duplicate_plan(template, user_id=user_id, title=title, start_date=start_date)
         catalog = await self._exercises.list(user_id=user_id)
         mapped: dict[UUID, Exercise] = {}
         for day in plan.days:
@@ -57,6 +59,7 @@ class PlanTemplates:
                     )
                     if exercise is None:
                         exercise = Exercise(
+                            id=uuid4(),
                             user_id=user_id,
                             name=planned.exercise_name,
                             category=planned.category,

@@ -6,8 +6,9 @@ from alembic.config import Config
 from fastapi_canon.integrations.database import AlembicMigrations
 from sqlmodel import SQLModel
 
-from backend.platform.database import orm
 from backend.settings import AppSettings
+
+from . import orm
 
 _ = orm  # Register the application tables for Alembic and the startup schema check.
 MIGRATIONS = AlembicMigrations(

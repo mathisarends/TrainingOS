@@ -21,7 +21,9 @@ from tests.support import sign_in
 def database_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     url = f"sqlite+aiosqlite:///{tmp_path / 'trainingos.db'}"
     postgres_url = os.environ.get("TRAININGOS_TEST_POSTGRES_URL")
-    database_name = "trainingos_test_" + uuid4().hex
+    database_name = (
+        "trainingos_test_" + uuid4().hex
+    )  # smelt: ignore[TST011] -- Parallel tests need isolated database names.
     if postgres_url:
         parsed = make_url(postgres_url)
         if parsed.database is None or "test" not in parsed.database:

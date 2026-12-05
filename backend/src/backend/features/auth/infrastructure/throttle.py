@@ -2,7 +2,7 @@ import asyncio
 import time
 from collections import deque
 
-from backend.features.auth.domain.credentials import CredentialThrottle
+from backend.features.auth.domain import CredentialThrottle
 from backend.shared import RateLimited
 
 

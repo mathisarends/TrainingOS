@@ -1,5 +1,6 @@
-from .plan import ExerciseTargets, Plan, PlannedExercise, PlanStatus, TrainingDay
+from .plan import Plan, PlannedExercise, PlanStatus, TrainingDay
 from .repository import PlanRepository
+from .targets import ExerciseTargets
 
 __all__ = [
     "ExerciseTargets",

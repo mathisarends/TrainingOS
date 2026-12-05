@@ -41,7 +41,7 @@ class Preferences:
 
 
 class User(Aggregate):
-    def __init__(self, *, preferences: Preferences | None = None, id: UUID | None = None) -> None:
+    def __init__(self, *, preferences: Preferences | None = None, id: UUID) -> None:
         super().__init__(id=id)
         self._preferences = preferences or Preferences()
 

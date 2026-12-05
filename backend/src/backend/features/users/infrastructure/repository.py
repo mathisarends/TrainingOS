@@ -1,15 +1,14 @@
 from typing import cast
 from uuid import UUID
 
-from pydantic import TypeAdapter
 from sqlalchemy import delete
 from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from backend.features.users.domain import Preferences, User, UserRepository
+from backend.features.users.domain import User, UserRepository
 from backend.platform.database.orm import UserRow
 
-preferences_adapter = TypeAdapter(Preferences)
+from .codec import preferences_adapter
 
 
 class SqlUserRepository(UserRepository):

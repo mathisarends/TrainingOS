@@ -2,14 +2,9 @@ from dishka import Provider
 from fastapi import FastAPI
 from fastapi_canon import APIRouter, Feature
 
-from backend.composition import create_composition
-from backend.platform.api.schema import Schema
-from backend.settings import AppSettings
-
-
-class HealthResponse(Schema):
-    status: str = "ok"
-
+from .composition import create_composition
+from .platform.api.schema import HealthResponse
+from .settings import AppSettings
 
 system_router = APIRouter(tags=["system"])
 

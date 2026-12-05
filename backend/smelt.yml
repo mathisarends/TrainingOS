@@ -1,0 +1,85 @@
+architecture:
+  features: {root: backend.features}
+  composition_root: [backend.main, backend.app, backend.composition]
+  wiring: [backend.features.*.feature, backend.features.*.infrastructure.di]
+  layers:
+    domain:
+      path: domain
+      modules: [backend.shared]
+      third_party: {default: deny}
+    application:
+      path: application
+      may_depend_on: [domain]
+      third_party: {default: deny}
+    configuration:
+      modules: [backend.settings]
+    infrastructure:
+      path: infrastructure
+      modules: [backend.platform.database]
+      may_depend_on: [domain, application, configuration]
+    presentation:
+      path: presentation
+      modules: [backend.platform.api]
+      may_depend_on: [domain, application, configuration]
+  packages:
+    features:
+      match: backend.features.*
+      required: [domain]
+    domain:
+      match: backend.features.*.domain
+      public: ['.']
+      test_access: mirrored
+      min_importers_to_export: 2
+    application:
+      match: backend.features.*.application
+      min_importers_to_export: 2
+    presentation:
+      match: backend.features.*.presentation
+      min_importers_to_export: 2
+    user_storage:
+      match: backend.features.users.infrastructure
+      public: [codec, di]
+  cross_feature:
+    default: deny
+    allow:
+      - {from: auth.application, to: exercises.domain}
+      - {from: auth.application, to: users.domain}
+      - {from: auth.infrastructure, to: users.domain}
+      - {from: auth.infrastructure, to: users.infrastructure}
+      - {from: auth.presentation, to: users.domain}
+      - {from: auth.presentation, to: users.presentation}
+      - {from: exercises.application, to: plans.domain}
+      - {from: exercises.application, to: training_sessions.domain}
+      - {from: exercises.domain, to: effort.domain}
+      - {from: exercises.presentation, to: auth.presentation}
+      - {from: exercises.presentation, to: effort.domain}
+      - {from: exercises.presentation, to: users.domain}
+      - {from: plans.application, to: exercises.domain}
+      - {from: plans.application, to: training_sessions.domain}
+      - {from: plans.domain, to: effort.domain}
+      - {from: plans.domain, to: exercises.domain}
+      - {from: plans.infrastructure, to: exercises.domain}
+      - {from: plans.presentation, to: auth.presentation}
+      - {from: plans.presentation, to: effort.domain}
+      - {from: plans.presentation, to: exercises.domain}
+      - {from: plans.presentation, to: users.domain}
+      - {from: training_sessions.application, to: exercises.domain}
+      - {from: training_sessions.application, to: plans.domain}
+      - {from: training_sessions.application, to: users.domain}
+      - {from: training_sessions.domain, to: effort.domain}
+      - {from: training_sessions.domain, to: exercises.domain}
+      - {from: training_sessions.domain, to: plans.domain}
+      - {from: training_sessions.domain, to: users.domain}
+      - {from: training_sessions.presentation, to: auth.presentation}
+      - {from: training_sessions.presentation, to: effort.domain}
+      - {from: training_sessions.presentation, to: exercises.domain}
+      - {from: training_sessions.presentation, to: plans.presentation}
+      - {from: training_sessions.presentation, to: users.domain}
+      - {from: users.application, to: auth.domain}
+      - {from: users.application, to: exercises.domain}
+      - {from: users.application, to: plans.domain}
+      - {from: users.application, to: training_sessions.domain}
+      - {from: users.presentation, to: auth.presentation}
+      - {from: users.presentation, to: exercises.presentation}
+      - {from: users.presentation, to: plans.presentation}
+      - {from: users.presentation, to: training_sessions.presentation}

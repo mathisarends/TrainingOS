@@ -5,7 +5,7 @@ from argon2 import PasswordHasher as Argon2
 from argon2.exceptions import InvalidHashError, VerificationError
 from argon2.low_level import Type
 
-from backend.features.auth.domain.credentials import PasswordHasher
+from backend.features.auth.domain import PasswordHasher
 
 
 class ArgonPasswords(PasswordHasher):

@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from backend.features.exercises.domain import (
     Category,
@@ -37,7 +37,7 @@ class ExerciseService:
         return defaults
 
     async def create(self, *, user_id: UUID, name: str, category: Category, main: bool) -> Exercise:
-        exercise = Exercise(user_id=user_id, name=name, category=category, main=main)
+        exercise = Exercise(id=uuid4(), user_id=user_id, name=name, category=category, main=main)
         await self._exercises.save(exercise=exercise)
         return exercise
 
