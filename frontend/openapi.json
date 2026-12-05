@@ -5843,6 +5843,31 @@
         ],
         "title": "AttendanceDay"
       },
+      "CatalogKey": {
+        "type": "string",
+        "enum": [
+          "squat",
+          "bench_press",
+          "deadlift",
+          "overhead_press",
+          "barbell_row",
+          "pull_up",
+          "lat_pulldown",
+          "incline_bench_press",
+          "chest_fly",
+          "lateral_raise",
+          "reverse_fly",
+          "leg_press",
+          "leg_curl",
+          "leg_extension",
+          "calf_raise",
+          "biceps_curl",
+          "hammer_curl",
+          "triceps_pushdown",
+          "french_press"
+        ],
+        "title": "CatalogKey"
+      },
       "Category": {
         "type": "string",
         "enum": [
@@ -6239,6 +6264,16 @@
       },
       "ExerciseResponse": {
         "properties": {
+          "catalog_key": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogKey"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -6448,6 +6483,16 @@
             "type": "string",
             "title": "Exercise Name"
           },
+          "catalog_key": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogKey"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "training_session_id": {
             "type": "string",
             "format": "uuid",
@@ -6496,6 +6541,7 @@
         "required": [
           "exercise_id",
           "exercise_name",
+          "catalog_key",
           "training_session_id",
           "set_id",
           "performed_at",
@@ -6934,6 +6980,16 @@
             "type": "string",
             "title": "Exercise Name"
           },
+          "catalog_key": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogKey"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "category": {
             "$ref": "#/components/schemas/Category"
           },
@@ -7214,6 +7270,16 @@
           "exercise_name": {
             "type": "string",
             "title": "Exercise Name"
+          },
+          "catalog_key": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogKey"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "category": {
             "$ref": "#/components/schemas/Category"

@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field
 
-from backend.features.exercises.domain import Category
+from backend.features.exercises.domain import CatalogKey, Category
 from backend.features.plans.presentation.schemas import PrescriptionResponse
 from backend.features.users.domain import EffortScale, WeightUnit
 from backend.platform.api.schema import Schema
@@ -54,6 +54,7 @@ class TrainingSessionSlotResponse(Schema):
     id: UUID
     exercise_id: UUID
     exercise_name: str
+    catalog_key: CatalogKey | None = None
     category: Category
     main: bool
     rest_seconds: int

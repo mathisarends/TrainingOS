@@ -59,6 +59,7 @@ def to_response(
                 id=slot.id,
                 exercise_id=slot.exercise_id,
                 exercise_name=slot.exercise_name,
+                catalog_key=slot.catalog_key,
                 category=slot.category,
                 main=slot.main,
                 rest_seconds=slot.rest_seconds,

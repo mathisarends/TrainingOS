@@ -4,6 +4,7 @@ from decimal import Decimal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from backend.features.exercises.domain import CatalogKey
 from backend.features.training_sessions.domain import TrainingSession, e1rm
 from backend.features.users.domain import Preferences
 
@@ -12,6 +13,7 @@ from backend.features.users.domain import Preferences
 class PersonalRecord:
     exercise_id: UUID
     exercise_name: str
+    catalog_key: CatalogKey | None
     training_session_id: UUID
     set_id: UUID
     performed_at: datetime
@@ -52,6 +54,7 @@ def personal_records(
                 winners[slot.exercise_id] = PersonalRecord(
                     slot.exercise_id,
                     slot.exercise_name,
+                    slot.catalog_key,
                     session.id,
                     work_set.id,
                     session.started_at,

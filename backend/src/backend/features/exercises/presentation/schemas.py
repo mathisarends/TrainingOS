@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from backend.features.exercises.domain import Category
+from backend.features.exercises.domain import CatalogKey, Category
 from backend.platform.api.schema import Schema
 
 
@@ -14,6 +14,7 @@ class ExerciseRequest(Schema):
 
 
 class ExerciseResponse(Schema):
+    catalog_key: CatalogKey | None = None
     id: UUID
     name: str
     category: Category

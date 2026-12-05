@@ -52,6 +52,7 @@ def to_response(plan: Plan, preferences: Preferences) -> PlanResponse:
                         id=exercise.id,
                         exercise_id=exercise.exercise_id,
                         exercise_name=exercise.exercise_name,
+                        catalog_key=exercise.catalog_key,
                         category=exercise.category,
                         main=exercise.main,
                         rest_seconds=exercise.rest_seconds,

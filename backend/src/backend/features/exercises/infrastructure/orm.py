@@ -9,6 +9,7 @@ class ExerciseRow(SQLModel, table=True):
     __tablename__ = "exercises"
     id: UUID = Field(primary_key=True)
     user_id: UUID = Field(foreign_key="users.id", ondelete="CASCADE", index=True)
+    catalog_key: str | None = None
     name: str
     category: str
     main: bool

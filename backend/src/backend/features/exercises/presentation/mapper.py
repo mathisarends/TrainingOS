@@ -24,6 +24,7 @@ def to_response(exercise: Exercise) -> ExerciseResponse:
     return ExerciseResponse(
         id=exercise.id,
         name=exercise.name,
+        catalog_key=exercise.catalog_key,
         category=exercise.category,
         main=exercise.main,
         archived=exercise.archived,

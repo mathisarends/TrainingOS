@@ -5,6 +5,7 @@ from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from backend.features.exercises.domain import (
+    CatalogKey,
     Category,
     CategoryDefaults,
     Exercise,
@@ -19,6 +20,7 @@ def to_domain(row: ExerciseRow) -> Exercise:
         id=row.id,
         user_id=row.user_id,
         name=row.name,
+        catalog_key=CatalogKey(row.catalog_key) if row.catalog_key else None,
         category=Category(row.category),
         main=row.main,
         archived=row.archived,
@@ -76,6 +78,7 @@ class SqlExerciseRepository(ExerciseRepository):
             id=exercise.id,
             user_id=exercise.user_id,
             name=exercise.name,
+            catalog_key=exercise.catalog_key,
             category=exercise.category,
             main=exercise.main,
             archived=exercise.archived,

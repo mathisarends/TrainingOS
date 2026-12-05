@@ -4,7 +4,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from backend.features.effort.domain import validate_rpe
-from backend.features.exercises.domain import Category
+from backend.features.exercises.domain import CatalogKey, Category
 from backend.features.plans.domain import ExerciseTargets
 from backend.shared import Aggregate, Conflict, InvalidInput, NotFound
 
@@ -32,6 +32,7 @@ class TrainingSessionSlot:
     main: bool
     rest_seconds: int
     prescription: ExerciseTargets
+    catalog_key: CatalogKey | None = None
     skipped: bool = False
     sets: tuple[WorkSet, ...] = ()
 
