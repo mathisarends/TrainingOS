@@ -61,9 +61,7 @@ Pages and flows:
   reordering/removal, rest times and per-week prescriptions. Duplicate, activate,
   archive, copy forward, share/import/revoke templates, and preview/apply progression
   with the backend's revision check.
-  Creation uses a two-step dialog: title/block length in
-  General, then weekday selection and start date in Calendar. Day names can be
-  customized without leaving the calendar step; moving back preserves the form.
+  The five-step assistant covers schedule, day names, exercises, progression and review. Saving as a draft or activating the plan sends one creation request. The plan detail shows selectable weeks and expandable days. Its actions open the full editor at `/plans/:id/edit`. Progression previews identify the revision to replace.
 - `/training` and `/training/:id`: day/week navigation, start/resume, explicit set
   recording, previous performance, backend e1RM/backoff feedback, skipping exercises,
   completion, set correction/deletion and training-time correction.
