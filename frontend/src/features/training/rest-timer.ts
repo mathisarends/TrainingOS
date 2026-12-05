@@ -1,4 +1,4 @@
-import { t } from '../../shared/language';
+﻿import { t } from '../../shared/language';
 import { trainingSessions } from '../../api/generated';
 import { LitElement, html, nothing } from 'lit';
 import type { TrainingSession, Transport } from '../../shared/types';
@@ -108,7 +108,7 @@ export class RestTimer extends LitElement {
         this.expanded
           ? html`<div class="rest-dock-controls">
               <div class="rest-dock-title">
-                <strong>Pausentimer</strong
+                <strong>${recent?.exercise_name ?? this.session.day_name} · ${t('Pause', 'Rest')}</strong
                 ><button
                   class="icon-button"
                   aria-label="Timer zuklappen"
