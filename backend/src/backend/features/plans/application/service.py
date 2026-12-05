@@ -1,7 +1,8 @@
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 from backend.features.exercises.domain import ExerciseRepository, resolve_defaults
 from backend.features.plans.domain import (
@@ -49,6 +50,7 @@ class PlanService:
         start_date: date,
         weeks: int,
         days: tuple[DayDefinition, ...],
+        timezone: str,
         activate: bool = False,
         increment: Decimal | None = None,
         deload: bool = False,
@@ -67,7 +69,7 @@ class PlanService:
         if increment is not None:
             plan = plan.with_progression(increment=increment, deload=deload)
         if activate:
-            await self._change_status(plan, PlanStatus.ACTIVE)
+            await self._change_status(plan, PlanStatus.ACTIVE, timezone)
         await self._plans.save(plan=plan)
         return plan
 
@@ -85,9 +87,11 @@ class PlanService:
         await self._plans.save(plan=plan)
         return plan
 
-    async def set_status(self, *, user_id: UUID, plan_id: UUID, status: PlanStatus) -> Plan:
+    async def set_status(
+        self, *, user_id: UUID, plan_id: UUID, status: PlanStatus, timezone: str
+    ) -> Plan:
         plan = await self.get(user_id=user_id, plan_id=plan_id)
-        await self._change_status(plan, status)
+        await self._change_status(plan, status, timezone)
         await self._plans.save(plan=plan)
         return plan
 
@@ -204,10 +208,11 @@ class PlanService:
         await self.get(user_id=user_id, plan_id=plan_id)
         await self._plans.delete(user_id=user_id, plan_id=plan_id)
 
-    async def _change_status(self, plan: Plan, status: PlanStatus) -> None:
+    async def _change_status(self, plan: Plan, status: PlanStatus, timezone: str) -> None:
+        on = datetime.now(ZoneInfo(timezone)).date()
         if status == PlanStatus.ACTIVE:
             for current in await self._plans.list(user_id=plan.user_id):
                 if current.status == PlanStatus.ACTIVE and current.id != plan.id:
-                    current.set_status(PlanStatus.ENDED)
+                    current.set_status(PlanStatus.ENDED, on)
                     await self._plans.save(plan=current)
-        plan.set_status(status)
+        plan.set_status(status, on)

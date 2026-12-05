@@ -74,6 +74,7 @@ async def create_plan(
         weeks=body.weeks,
         days=days,
         activate=body.activate,
+        timezone=user.preferences.timezone,
         increment=body.progression.increment if body.progression else None,
         deload=body.progression.deload if body.progression else False,
     )
@@ -132,7 +133,9 @@ async def set_plan_status(
     user: CurrentUser,
     plan_service: Inject[PlanService],
 ) -> PlanResponse:
-    plan = await plan_service.set_status(user_id=user.id, plan_id=plan_id, status=body.status)
+    plan = await plan_service.set_status(
+        user_id=user.id, plan_id=plan_id, status=body.status, timezone=user.preferences.timezone
+    )
     return to_response(plan, user.preferences)
 
 

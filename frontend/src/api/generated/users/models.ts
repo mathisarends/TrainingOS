@@ -209,6 +209,7 @@ export interface PlanResponse {
   status: PlanStatus;
   recommendations: boolean;
   revision: number;
+  ended_on?: string | null;
   progression_increment?: string | null;
   deload?: boolean;
   days: DayResponse[];

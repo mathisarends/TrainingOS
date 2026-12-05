@@ -7,5 +7,6 @@
 export * as auth from './auth';
 export * as exercises from './exercises';
 export * as plans from './plans';
+export * as statistics from './statistics';
 export * as trainingSessions from './training-sessions';
 export * as users from './users';

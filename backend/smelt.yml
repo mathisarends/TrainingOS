@@ -63,6 +63,15 @@ architecture:
       - {from: plans.presentation, to: effort.domain}
       - {from: plans.presentation, to: exercises.domain}
       - {from: plans.presentation, to: users.domain}
+      - {from: statistics.application, to: exercises.domain}
+      - {from: statistics.application, to: plans.domain}
+      - {from: statistics.application, to: training_sessions.domain}
+      - {from: statistics.application, to: users.domain}
+      - {from: statistics.domain, to: exercises.domain}
+      - {from: statistics.domain, to: plans.domain}
+      - {from: statistics.domain, to: training_sessions.domain}
+      - {from: statistics.domain, to: users.domain}
+      - {from: statistics.presentation, to: auth.presentation}
       - {from: training_sessions.application, to: exercises.domain}
       - {from: training_sessions.application, to: plans.domain}
       - {from: training_sessions.application, to: users.domain}
