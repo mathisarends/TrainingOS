@@ -1,6 +1,7 @@
+from .builder import DayDefinition
 from .calendar import PlanCalendar, PlanCalendarQuery
 from .next_training import NextTraining, NextTrainingQuery
-from .service import DayDefinition, PlanService
+from .service import PlanService
 from .templates import PlanTemplates
 
 __all__ = [

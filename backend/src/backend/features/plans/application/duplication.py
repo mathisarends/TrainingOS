@@ -22,4 +22,6 @@ def duplicate_plan(source: Plan, *, user_id: UUID, title: str, start_date: date)
         weeks=source.weeks,
         days=days,
         recommendations=source.recommendations,
+        progression_increment=source.progression_increment,
+        deload=source.deload,
     )

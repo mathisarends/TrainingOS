@@ -63,13 +63,19 @@ async def next_training(
 async def create_plan(
     body: CreatePlanRequest, user: CurrentUser, plan_service: Inject[PlanService]
 ) -> PlanResponse:
-    days = tuple(DayDefinition(name=day.name, weekday=day.weekday) for day in body.days)
+    days = tuple(
+        DayDefinition(name=day.name, weekday=day.weekday, exercise_ids=tuple(day.exercise_ids))
+        for day in body.days
+    )
     plan = await plan_service.create(
         user_id=user.id,
         title=body.title,
         start_date=body.start_date,
         weeks=body.weeks,
         days=days,
+        activate=body.activate,
+        increment=body.progression.increment if body.progression else None,
+        deload=body.progression.deload if body.progression else False,
     )
     return to_response(plan, user.preferences)
 
@@ -302,7 +308,9 @@ async def preview_progression(
         user_id=user.id, plan_id=plan_id, increment=body.increment, deload=body.deload
     )
     return ProgressionPreviewResponse(
-        base_revision=preview.base_revision, plan=to_response(preview.plan, user.preferences)
+        base_revision=preview.base_revision,
+        manual_targets_replaced=preview.manual_targets_replaced,
+        plan=to_response(preview.plan, user.preferences),
     )
 
 

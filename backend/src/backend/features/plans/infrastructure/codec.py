@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from typing import cast
 from uuid import UUID
 
@@ -23,6 +24,7 @@ class _PlannedExercisePayload(BaseModel):
     category: Category
     main: bool
     rest_seconds: int
+    manual_weeks: tuple[int, ...] = Field(default=(), exclude_if=lambda weeks: not weeks)
     weekly_targets: tuple[ExerciseTargets, ...] = Field(default=(), alias="prescriptions")
 
     def to_domain(self) -> PlannedExercise:
@@ -34,6 +36,7 @@ class _PlannedExercisePayload(BaseModel):
             main=self.main,
             rest_seconds=self.rest_seconds,
             weekly_targets=self.weekly_targets,
+            manual_weeks=self.manual_weeks,
         )
 
 
@@ -68,6 +71,10 @@ def to_payload(plan: Plan) -> dict[str, object]:
         "days": _days_adapter.dump_python(days, mode="json", by_alias=True),
         "status": plan.status.value,
         "recommendations": plan.recommendations,
+        "progression_increment": str(plan.progression_increment)
+        if plan.progression_increment is not None
+        else None,
+        "deload": plan.deload,
         "revision": plan.revision,
     }
 
@@ -83,5 +90,9 @@ def from_payload(data: dict[str, object]) -> Plan:
         days=tuple(day.to_domain() for day in days),
         status=PlanStatus(str(data["status"])),
         recommendations=cast(bool, data["recommendations"]),
+        progression_increment=Decimal(str(data["progression_increment"]))
+        if data.get("progression_increment") is not None
+        else None,
+        deload=bool(data.get("deload", False)),
         revision=cast(int, data["revision"]),
     )

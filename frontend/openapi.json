@@ -5714,6 +5714,36 @@
         "required": ["started_at", "ended_at"],
         "title": "CorrectTrainingSessionRequest"
       },
+      "CreateDayRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "weekday": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "description": "Monday=0, Sunday=6"
+          },
+          "exercise_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Exercise Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["name", "weekday"],
+        "title": "CreateDayRequest"
+      },
       "CreatePlanRequest": {
         "properties": {
           "title": {
@@ -5735,12 +5765,27 @@
           },
           "days": {
             "items": {
-              "$ref": "#/components/schemas/DayRequest"
+              "$ref": "#/components/schemas/CreateDayRequest"
             },
             "type": "array",
             "maxItems": 14,
             "minItems": 1,
             "title": "Days"
+          },
+          "activate": {
+            "type": "boolean",
+            "title": "Activate",
+            "default": false
+          },
+          "progression": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProgressionRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -6138,6 +6183,22 @@
             "type": "integer",
             "title": "Revision"
           },
+          "progression_increment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progression Increment"
+          },
+          "deload": {
+            "type": "boolean",
+            "title": "Deload",
+            "default": false
+          },
           "days": {
             "items": {
               "$ref": "#/components/schemas/DayResponse"
@@ -6274,6 +6335,10 @@
       },
       "ProgressionPreviewResponse": {
         "properties": {
+          "manual_targets_replaced": {
+            "type": "integer",
+            "title": "Manual Targets Replaced"
+          },
           "base_revision": {
             "type": "integer",
             "title": "Base Revision"
@@ -6284,7 +6349,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["base_revision", "plan"],
+        "required": ["manual_targets_replaced", "base_revision", "plan"],
         "title": "ProgressionPreviewResponse"
       },
       "ProgressionRequest": {

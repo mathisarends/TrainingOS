@@ -207,3 +207,39 @@ async def test_calendar_matches_off_schedule_session_to_prescribed_day(
     await client.post(f"/api/v1/training-sessions/{session['id']}/finish")
     assert (await client.get(f"{path}/calendar")).json()["occurrences"][1]["completed"]
     assert (await other_client.get(f"{path}/calendar")).status_code == 404
+
+
+async def test_create_configured_plan_atomically(
+    client: AsyncClient, other_client: AsyncClient
+) -> None:
+    old = await configured_plan(client)
+    await client.put(f"/api/v1/plans/{old['id']}/status", json={"status": "active"})
+    exercise = old["days"][0]["slots"][0]["exercise_id"]
+    foreign = (await other_client.get("/api/v1/exercises")).json()["items"][0]["id"]
+    body = {
+        "title": "New",
+        "weeks": 4,
+        "start_date": "2026-10-28",
+        "activate": True,
+        "progression": {"increment": 1, "deload": True},
+        "days": [{"name": "A", "weekday": 3, "exercise_ids": [exercise, foreign]}],
+    }
+    assert (await client.post("/api/v1/plans", json=body)).status_code == 404
+    assert (await client.get("/api/v1/plans")).json()["items"] == [
+        old | {"status": "active", "revision": old["revision"] + 1}
+    ]
+    body["days"][0]["exercise_ids"] = [exercise]
+    created = await client.post("/api/v1/plans", json=body)
+    assert created.status_code == 201, created.text
+    plan = created.json()
+    path = f"/api/v1/plans/{plan['id']}"
+    assert (await client.get(path)).json() == plan
+    assert plan["status"] == "active"
+    assert (await client.get(f"/api/v1/plans/{old['id']}")).json()["status"] == "ended"
+    slot = plan["days"][0]["slots"][0]
+    assert slot["prescriptions"][-1]["target_rpe"] == "6"
+    await client.put(
+        f"{path}/slots/{slot['id']}/weeks/2", json={"sets": 4, "reps": 5, "target_effort": 9}
+    )
+    preview = await client.post(f"{path}/progression/preview", json={"increment": 1})
+    assert preview.json()["manual_targets_replaced"] == 1

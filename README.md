@@ -435,6 +435,14 @@ per prescribed day and week, in schedule order. Each occurrence links to the
 recorded session by day identity and week, even when performed on another date.
 The Today and plan views can reuse this calendar for progress and navigation.
 
+The plan wizard can submit ordered `exercise_ids` per day, optional `progression`
+and `activate` in the existing plan creation request. The transaction resolves the
+user's category defaults, generates the prescriptions and optionally ends the old
+active plan. Omitting these fields creates a draft as before. Progression preview
+counts explicitly edited later-week prescriptions that applying it will replace.
+Edits made before manual edit tracking was introduced have unknown provenance and
+are excluded from that count.
+
 Week 1 spans seven days beginning at the plan's start date; weekday offsets wrap
 within it. Recommendations use the latest preceding performance of the same slot
 with matching prescribed reps. e1RM rounds upward; backoff rounds half up to the
