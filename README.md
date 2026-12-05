@@ -430,6 +430,11 @@ To check revisions and schema drift against the configured database, run
 Deleting a user cascades their data. Deleting a plan preserves recorded training sessions.
 Exercises referenced by captured training sessions are archived rather than removed.
 
+`GET /api/v1/plans/{plan_id}/calendar` returns the complete plan and one occurrence
+per prescribed day and week, in schedule order. Each occurrence links to the
+recorded session by day identity and week, even when performed on another date.
+The Today and plan views can reuse this calendar for progress and navigation.
+
 Week 1 spans seven days beginning at the plan's start date; weekday offsets wrap
 within it. Recommendations use the latest preceding performance of the same slot
 with matching prescribed reps. e1RM rounds upward; backoff rounds half up to the

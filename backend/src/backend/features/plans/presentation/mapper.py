@@ -1,14 +1,16 @@
 from backend.features.effort.domain import rpe_to_effort
-from backend.features.plans.application import NextTraining
+from backend.features.plans.application import NextTraining, PlanCalendar
 from backend.features.plans.domain import ExerciseTargets, Plan
 from backend.features.users.domain import EffortScale, Preferences
 
 from .schemas import (
     DayResponse,
     NextTrainingResponse,
+    PlanCalendarResponse,
     PlanListResponse,
     PlanResponse,
     PrescriptionResponse,
+    ScheduledTrainingResponse,
     SlotResponse,
 )
 
@@ -59,6 +61,16 @@ def to_response(plan: Plan, preferences: Preferences) -> PlanResponse:
                 ],
             )
             for day in plan.days
+        ],
+    )
+
+
+def to_calendar_response(calendar: PlanCalendar, preferences: Preferences) -> PlanCalendarResponse:
+    return PlanCalendarResponse(
+        plan=to_response(calendar.plan, preferences),
+        occurrences=[
+            ScheduledTrainingResponse.model_validate(item, from_attributes=True)
+            for item in calendar.occurrences
         ],
     )
 

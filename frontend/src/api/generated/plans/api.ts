@@ -13,6 +13,7 @@ import type {
   DuplicatePlanRequest,
   EditSlotRequest,
   NextTrainingResponse,
+  PlanCalendarResponse,
   PlanListResponse,
   PlanResponse,
   PrescriptionRequest,
@@ -36,6 +37,15 @@ export const createPlan = (
 
 export const getNextTraining = (options?: ApiRequestOptions): Promise<NextTrainingResponse> =>
   apiFetch<NextTrainingResponse>('/api/v1/plans/next-training', { ...options, method: 'GET' });
+
+export const getPlanCalendar = (
+  planId: string,
+  options?: ApiRequestOptions,
+): Promise<PlanCalendarResponse> =>
+  apiFetch<PlanCalendarResponse>(`/api/v1/plans/${encodeURIComponent(planId)}/calendar`, {
+    ...options,
+    method: 'GET',
+  });
 
 export const getPlan = (planId: string, options?: ApiRequestOptions): Promise<PlanResponse> =>
   apiFetch<PlanResponse>(`/api/v1/plans/${encodeURIComponent(planId)}`, {

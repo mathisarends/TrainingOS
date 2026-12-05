@@ -102,6 +102,19 @@ class PlanResponse(Schema):
     days: list[DayResponse]
 
 
+class ScheduledTrainingResponse(Schema):
+    day_id: UUID
+    week: int
+    scheduled_date: date
+    training_session_id: UUID | None
+    completed: bool
+
+
+class PlanCalendarResponse(Schema):
+    plan: PlanResponse
+    occurrences: list[ScheduledTrainingResponse]
+
+
 class PlanListResponse(Schema):
     items: list[PlanResponse]
 

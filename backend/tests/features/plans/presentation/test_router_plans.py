@@ -180,3 +180,30 @@ async def test_duplicate_has_new_slot_identity_and_no_performance_history(
         persisted["days"][0]["slots"][0]["prescriptions"]
         == original["days"][0]["slots"][0]["prescriptions"]
     )
+
+
+async def test_calendar_matches_off_schedule_session_to_prescribed_day(
+    client: AsyncClient, other_client: AsyncClient
+) -> None:
+    plan = await configured_plan(client, weeks=2)
+    path = f"/api/v1/plans/{plan['id']}"
+    await client.put(
+        path,
+        json={
+            "start_date": "2026-10-28",
+            "title": plan["title"],
+            "recommendations": True,
+        },
+    )
+    session = await start_training_session(client, plan, week=2)
+    calendar = (await client.get(f"{path}/calendar")).json()
+    assert calendar["plan"] == (await client.get(path)).json()
+    first, second = calendar["occurrences"]
+    assert first["scheduled_date"] == "2026-11-02"
+    assert first["training_session_id"] is None
+    assert second["scheduled_date"] == "2026-11-09"
+    assert second["training_session_id"] == session["id"]
+    assert not second["completed"]
+    await client.post(f"/api/v1/training-sessions/{session['id']}/finish")
+    assert (await client.get(f"{path}/calendar")).json()["occurrences"][1]["completed"]
+    assert (await other_client.get(f"{path}/calendar")).status_code == 404

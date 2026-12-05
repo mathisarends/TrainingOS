@@ -42,6 +42,15 @@ export type GetNextTrainingProblem =
   | RequestValidationProblem
   | InternalServerProblem;
 
+export type GetPlanCalendarProblem =
+  | AuthenticationRequiredProblem
+  | ForbiddenProblem
+  | NotFoundProblem
+  | StateConflictProblem
+  | InvalidInputProblem
+  | RequestValidationProblem
+  | InternalServerProblem;
+
 export type GetPlanProblem =
   | AuthenticationRequiredProblem
   | ForbiddenProblem
@@ -199,6 +208,7 @@ export type PlansProblem =
   | ListPlansProblem
   | CreatePlanProblem
   | GetNextTrainingProblem
+  | GetPlanCalendarProblem
   | GetPlanProblem
   | ConfigurePlanProblem
   | DeletePlanProblem

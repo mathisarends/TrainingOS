@@ -8,6 +8,7 @@ from backend.features.effort.domain import effort_to_rpe
 from backend.features.plans.application import (
     DayDefinition,
     NextTrainingQuery,
+    PlanCalendarQuery,
     PlanService,
     PlanTemplates,
 )
@@ -15,7 +16,7 @@ from backend.features.plans.domain import ExerciseTargets
 from backend.features.users.domain import EffortScale
 from backend.platform.api.router import protected_errors
 
-from .mapper import to_list_response, to_next_response, to_response
+from .mapper import to_calendar_response, to_list_response, to_next_response, to_response
 from .schemas import (
     AddSlotRequest,
     ApplyProgressionRequest,
@@ -25,6 +26,7 @@ from .schemas import (
     DuplicatePlanRequest,
     EditSlotRequest,
     NextTrainingResponse,
+    PlanCalendarResponse,
     PlanListResponse,
     PlanResponse,
     PrescriptionRequest,
@@ -53,7 +55,7 @@ async def list_plans(user: CurrentUser, plan_service: Inject[PlanService]) -> Pl
 async def next_training(
     user: CurrentUser, query: Inject[NextTrainingQuery]
 ) -> NextTrainingResponse:
-    training = await query.get(user_id=user.id)
+    training = await query(user_id=user.id)
     return to_next_response(training)
 
 
@@ -70,6 +72,19 @@ async def create_plan(
         days=days,
     )
     return to_response(plan, user.preferences)
+
+
+@router.get(
+    "/{plan_id}/calendar",
+    operation_id="get_plan_calendar",
+    status_code=200,
+    response_model=PlanCalendarResponse,
+)
+async def plan_calendar(
+    plan_id: UUID, user: CurrentUser, calendar_query: Inject[PlanCalendarQuery]
+) -> PlanCalendarResponse:
+    calendar = await calendar_query(user_id=user.id, plan_id=plan_id)
+    return to_calendar_response(calendar, user.preferences)
 
 
 @router.get("/{plan_id}", operation_id="get_plan", status_code=200, response_model=PlanResponse)

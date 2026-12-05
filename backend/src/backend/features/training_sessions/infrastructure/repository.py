@@ -7,6 +7,7 @@ from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from backend.features.training_sessions.domain import (
+    SessionReference,
     TrainingSession,
     TrainingSessionRepository,
     TrainingSessionSlot,
@@ -39,6 +40,23 @@ def to_domain(row: TrainingSessionRow) -> TrainingSession:
 class SqlTrainingSessionRepository(TrainingSessionRepository):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
+
+    async def for_plan(self, *, user_id: UUID, plan_id: UUID) -> list[SessionReference]:
+        rows = await self._session.exec(
+            select(
+                TrainingSessionRow.id,
+                TrainingSessionRow.day_id,
+                TrainingSessionRow.week,
+                TrainingSessionRow.ended_at,
+            ).where(
+                col(TrainingSessionRow.user_id) == user_id,
+                col(TrainingSessionRow.plan_id) == plan_id,
+            )
+        )
+        return [
+            SessionReference(id=id, day_id=day_id, week=week, completed=end is not None)
+            for id, day_id, week, end in rows
+        ]
 
     async def list(self, *, user_id: UUID) -> list[TrainingSession]:
         rows = await self._session.exec(

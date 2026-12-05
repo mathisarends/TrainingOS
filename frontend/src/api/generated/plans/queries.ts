@@ -6,12 +6,14 @@
 
 import { queryOptions } from '@tanstack/lit-query';
 
-import { listPlans, getNextTraining, getPlan } from './api';
+import { listPlans, getNextTraining, getPlanCalendar, getPlan } from './api';
 
 export const plansKeys = {
   all: ['plans'] as const,
   listPlans: () => ['plans', 'listPlans'] as const,
   getNextTraining: () => ['plans', 'getNextTraining'] as const,
+  getPlanCalendar: (planId: Parameters<typeof getPlanCalendar>[0]) =>
+    ['plans', 'getPlanCalendar', planId] as const,
   getPlan: (planId: Parameters<typeof getPlan>[0]) => ['plans', 'getPlan', planId] as const,
 };
 
@@ -25,6 +27,12 @@ export const getNextTrainingQuery = () =>
   queryOptions({
     queryKey: plansKeys.getNextTraining(),
     queryFn: ({ signal }) => getNextTraining({ signal }),
+  });
+
+export const getPlanCalendarQuery = (planId: Parameters<typeof getPlanCalendar>[0]) =>
+  queryOptions({
+    queryKey: plansKeys.getPlanCalendar(planId),
+    queryFn: ({ signal }) => getPlanCalendar(planId, { signal }),
   });
 
 export const getPlanQuery = (planId: Parameters<typeof getPlan>[0]) =>
