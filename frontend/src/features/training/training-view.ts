@@ -1,3 +1,4 @@
+import { t } from '../../shared/language';
 import { trainingSessions } from '../../api/generated';
 import { LitElement, html, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
@@ -23,6 +24,7 @@ export class TrainingView extends LitElement {
   static properties = {
     api: { attribute: false },
     session: { attribute: false },
+    focusIndex: { state: true },
     busy: { state: true },
     error: { state: true },
     confirmFinish: { state: true },
@@ -33,6 +35,7 @@ export class TrainingView extends LitElement {
   };
   api!: Transport;
   session!: TrainingSession;
+  private focusIndex = 0;
   private busy = false;
   private error = '';
   private confirmFinish = false;
@@ -54,6 +57,12 @@ export class TrainingView extends LitElement {
       this.session &&
       (changes.get('session') as TrainingSession | undefined)?.id !== this.session.id
     ) {
+      this.focusIndex = Math.max(
+        0,
+        this.session.slots.findIndex(
+          (slot) => !slot.skipped && slot.sets.length < slot.prescription.sets,
+        ),
+      );
       this.drafts = {};
       this.feedback = {};
       this.guidance = {};
@@ -296,159 +305,248 @@ export class TrainingView extends LitElement {
       ${this.feedback[slot.id] ? html`<p class="notice success sheet-feedback" role="status">${this.feedback[slot.id]}</p>` : nothing}
     </section>`;
   }
+  private liveSession() {
+    const session = this.session,
+      slot = session.slots[this.focusIndex];
+    if (!slot) return nothing;
+    const draft = this.drafts[slot.id],
+      rx = slot.prescription,
+      scale = session.effort_scale.toUpperCase(),
+      last = this.guidance[slot.id]?.last_sets?.at(-1);
+    const input = (
+      key: 'weight' | 'reps' | 'effort',
+      label: string,
+      min: number,
+      max: number,
+      step: number,
+    ) =>
+      html`<input
+        type="number"
+        aria-label=${label}
+        name=${key}
+        min=${min}
+        max=${max}
+        step=${step}
+        required
+        inputmode=${key === 'reps' ? 'numeric' : 'decimal'}
+        .value=${live(draft[key] ?? '')}
+        @input=${(e: Event) => this.draftInput(slot, key, e)}
+      />`;
+    return html`<section class="live">
+      <div class="live-heading">
+        <a
+          href=${location.search.includes('demo=1') ? '/?demo=1' : '/'}
+          aria-label=${t('Heute', 'Today')}
+          >${icon('chevron-down')}</a
+        >
+        <div>
+          <strong>${session.day_name}</strong
+          ><small
+            >${t('Übung', 'Exercise')} ${this.focusIndex + 1} ${t('von', 'of')}
+            ${session.slots.length}</small
+          >
+        </div>
+        <button class="pill" @click=${() => (this.confirmFinish = true)}>
+          ${t('Beenden', 'Finish')}
+        </button>
+      </div>
+      <div class="step-track">
+        ${session.slots.map((_, i) => html`<i class=${i === this.focusIndex ? 'current' : ''}></i>`)}
+      </div>
+      <h2>${slot.exercise_name}</h2>
+      <p>
+        ${t('Ziel', 'Target')} ${rx.sets} × ${rx.reps} · ${scale} ${formatNumber(rx.target_effort)}
+        · ${t('Pause', 'Rest')}
+        ${Math.floor(slot.rest_seconds / 60)}:${String(slot.rest_seconds % 60).padStart(2, '0')}
+      </p>
+      ${last ? html`<p>${t('Letztes Mal', 'Last time')} ${formatNumber(last.weight)} ${session.unit} × ${last.reps} @ ${formatNumber(last.effort)}</p>` : nothing}
+      <div class="set-table">
+        <div class="set-line headings">
+          <span>${t('Satz', 'Set')}</span><span>${session.unit}</span
+          ><span>${t('Wdh', 'Reps')}</span><span>${scale}</span>
+        </div>
+        ${slot.sets.map((set, i) => html`<div class="set-line"><span>${i + 1}</span><b>${formatNumber(set.weight)}</b><b>${set.reps}</b><b>${formatNumber(set.effort)}</b><button class="set-check done" aria-label=${t('Satz korrigieren', 'Edit set')} @click=${() => this.edit(slot, set)}>${icon('check')}</button></div>`)}
+        ${!slot.skipped ? html`<form class="set-line" @submit=${(e: Event) => this.save(e, slot)}><span>${draft.editing ? slot.sets.findIndex((s) => s.id === draft.editing?.id) + 1 : slot.sets.length + 1}</span>${input('weight', session.unit, 0, 10000, 0.0001)}${input('reps', t('Wiederholungen', 'Repetitions'), 1, 100, 1)}${input('effort', scale, scale === 'RPE' ? 1 : 0, scale === 'RPE' ? 10 : 9, 0.5)}<button class="set-check" ?disabled=${this.busy} aria-label=${t('Satz speichern', 'Save set')}>${icon('check')}</button></form>` : nothing}
+        ${Array.from({ length: Math.max(0, rx.sets - slot.sets.length - 1) }, (_, i) => html`<div class="set-line muted"><span>${slot.sets.length + 2 + i}</span><span>${draft.weight || '–'}</span><span>${rx.reps}</span><span>${formatNumber(rx.target_effort)}</span><i></i></div>`)}
+      </div>
+      ${this.feedback[slot.id] ? html`<p class="orange" role="status">${this.feedback[slot.id]}</p>` : nothing}
+      ${draft.editing ? html`<button class="pill" @click=${() => this.cancelEdit(slot)}>${t('Abbrechen', 'Cancel')}</button><button class="pill" @click=${() => (this.deleteSet = { slot, set: draft.editing! })}>${t('Löschen', 'Delete')}</button>` : !slot.sets.length ? html`<button class="pill" ?disabled=${this.busy} @click=${() => this.act(async () => this.accept(await trainingSessions.skipTrainingSessionSlot(session.id, slot.id, { skipped: !slot.skipped }, { transport: this.api })))}>${slot.skipped ? t('Wieder aufnehmen', 'Resume') : t('Überspringen', 'Skip')}</button>` : nothing}
+      <section class="block">
+        <small>${t('Weitere Übungen', 'Other exercises')}</small>${session.slots.map((s, i) =>
+          i === this.focusIndex
+            ? nothing
+            : html`<button
+                class="line"
+                @click=${() => {
+                  this.focusIndex = i;
+                  window.scrollTo(0, 0);
+                }}
+              >
+                <strong>${s.exercise_name}</strong
+                ><span>${s.prescription.sets} × ${s.prescription.reps}　›</span>
+              </button>`,
+        )}
+      </section>
+    </section>`;
+  }
   render() {
     if (!this.session) return nothing;
     const session = this.session;
     const done = session.slots.reduce((n, s) => n + s.sets.length, 0);
     const target = session.slots.reduce((n, s) => n + s.prescription.sets, 0);
-    return html`<div class="page-heading training-page-heading">
-        <div>
-          <div class="eyebrow">${session.plan_title} · WOCHE ${session.week}</div>
-          <h1>${session.day_name}</h1>
-          <p>
-            ${dateLabel(session.started_at)} · ${done} / ${target} Sätze
-            erfasst${session.ended_at ? ` · ${Math.round((session.duration_seconds || 0) / 60)} Minuten` : ''}
-          </p>
-        </div>
-        ${!session.ended_at ? html`<button class="secondary" ?disabled=${this.busy} @click=${() => (this.confirmFinish = true)}>${icon('check')} Training beenden</button>` : html`<span class="badge accent">Abgeschlossen</span>`}
-      </div>
-      ${this.error ? html`<div class="notice error" role="alert">${this.error}<button class="text-button" @click=${this.refresh} ?disabled=${this.busy}>Stand neu laden</button></div>` : nothing}
-      <div class="training-sheet">
-        <div class="sheet-column-headings" aria-hidden="true">
-          <span>Kategorie</span><span>Übung</span><span>Sätze</span><span>Wdh.</span
-          ><span>Gewicht (${session.unit})</span><span>${session.effort_scale.toUpperCase()}</span
-          ><span>@${session.effort_scale.toUpperCase()}</span><span>e1RM</span><span>Notiz</span>
-        </div>
-        ${repeat(
-          session.slots,
-          (s) => s.id,
-          (slot, i) => this.exercise(slot, i),
-        )}
-      </div>
-      <p class="training-save-note">
-        ${icon('check')} Ein Satz wird erst mit „Satz speichern“ als Leistung erfasst.
-      </p>
-      ${
-        session.ended_at
-          ? html`<details class="session-times">
-              <summary>Trainingszeiten korrigieren</summary>
-              <form
-                class="stack"
-                @submit=${(e: Event) => {
-                  const values = formValues(e);
-                  void this.act(async () => {
-                    const started_at = new Date(String(values.started_at)).toISOString();
-                    const ended_at = new Date(String(values.ended_at)).toISOString();
+    return html`${this.error ? html`<div class="notice error" role="alert">${this.error}<button @click=${this.refresh}>${t('Erneut laden', 'Reload')}</button></div>` : nothing}${
+      session.ended_at
+        ? html`<div class="page-heading training-page-heading">
+              <div>
+                <div class="eyebrow">${session.plan_title} · WOCHE ${session.week}</div>
+                <h1>${session.day_name}</h1>
+                <p>
+                  ${dateLabel(session.started_at)} · ${done} / ${target} Sätze
+                  erfasst${session.ended_at ? ` · ${Math.round((session.duration_seconds || 0) / 60)} Minuten` : ''}
+                </p>
+              </div>
+              ${!session.ended_at ? html`<button class="secondary" ?disabled=${this.busy} @click=${() => (this.confirmFinish = true)}>${icon('check')} Training beenden</button>` : html`<span class="badge accent">Abgeschlossen</span>`}
+            </div>
+            <div class="training-sheet">
+              <div class="sheet-column-headings" aria-hidden="true">
+                <span>Kategorie</span><span>Übung</span><span>Sätze</span><span>Wdh.</span
+                ><span>Gewicht (${session.unit})</span
+                ><span>${session.effort_scale.toUpperCase()}</span
+                ><span>@${session.effort_scale.toUpperCase()}</span><span>e1RM</span
+                ><span>Notiz</span>
+              </div>
+              ${repeat(
+                session.slots,
+                (s) => s.id,
+                (slot, i) => this.exercise(slot, i),
+              )}
+            </div>
+            <p class="training-save-note">
+              ${icon('check')} Ein Satz wird erst mit „Satz speichern“ als Leistung erfasst.
+            </p>`
+        : this.liveSession()
+    }
+    ${
+      session.ended_at
+        ? html`<details class="session-times">
+            <summary>Trainingszeiten korrigieren</summary>
+            <form
+              class="stack"
+              @submit=${(e: Event) => {
+                const values = formValues(e);
+                void this.act(async () => {
+                  const started_at = new Date(String(values.started_at)).toISOString();
+                  const ended_at = new Date(String(values.ended_at)).toISOString();
+                  this.accept(
+                    await trainingSessions.correctTrainingSessionTimes(
+                      session.id,
+                      { started_at, ended_at },
+                      { transport: this.api },
+                    ),
+                  );
+                });
+              }}
+            >
+              <div class="input-grid">
+                <label
+                  >Beginn<input
+                    type="datetime-local"
+                    name="started_at"
+                    required
+                    .value=${this.localTime(session.started_at)} /></label
+                ><label
+                  >Ende<input
+                    type="datetime-local"
+                    name="ended_at"
+                    required
+                    .value=${this.localTime(session.ended_at)}
+                /></label>
+              </div>
+              <button class="secondary" ?disabled=${this.busy}>Zeiten speichern</button>
+            </form>
+          </details>`
+        : nothing
+    }
+    ${
+      this.deleteSet
+        ? html`<dialog
+            class="modal"
+            aria-labelledby="delete-set-title"
+            @cancel=${() => {
+              this.deleteSet = null;
+            }}
+          >
+            <h2 id="delete-set-title">Satz löschen?</h2>
+            <p>
+              ${this.deleteSet.slot.exercise_name}: ${formatNumber(this.deleteSet.set.weight)}
+              ${session.unit} × ${this.deleteSet.set.reps}. Die Bestleistungen werden neu
+              ausgewertet.
+            </p>
+            <div class="actions">
+              <button
+                class="secondary"
+                autofocus
+                @click=${() => {
+                  this.deleteSet = null;
+                }}
+              >
+                Abbrechen</button
+              ><button
+                class="primary"
+                ?disabled=${this.busy}
+                @click=${() =>
+                  this.act(async () => {
+                    const entry = this.deleteSet!;
                     this.accept(
-                      await trainingSessions.correctTrainingSessionTimes(
+                      await trainingSessions.deleteWorkSet(
                         session.id,
-                        { started_at, ended_at },
+                        entry.slot.id,
+                        entry.set.id,
                         { transport: this.api },
                       ),
                     );
-                  });
-                }}
-              >
-                <div class="input-grid">
-                  <label
-                    >Beginn<input
-                      type="datetime-local"
-                      name="started_at"
-                      required
-                      .value=${this.localTime(session.started_at)} /></label
-                  ><label
-                    >Ende<input
-                      type="datetime-local"
-                      name="ended_at"
-                      required
-                      .value=${this.localTime(session.ended_at)}
-                  /></label>
-                </div>
-                <button class="secondary" ?disabled=${this.busy}>Zeiten speichern</button>
-              </form>
-            </details>`
-          : nothing
-      }
-      ${
-        this.deleteSet
-          ? html`<dialog
-              class="modal"
-              aria-labelledby="delete-set-title"
-              @cancel=${() => {
-                this.deleteSet = null;
-              }}
-            >
-              <h2 id="delete-set-title">Satz löschen?</h2>
-              <p>
-                ${this.deleteSet.slot.exercise_name}: ${formatNumber(this.deleteSet.set.weight)}
-                ${session.unit} × ${this.deleteSet.set.reps}. Die Bestleistungen werden neu
-                ausgewertet.
-              </p>
-              <div class="actions">
-                <button
-                  class="secondary"
-                  autofocus
-                  @click=${() => {
+                    if (this.drafts[entry.slot.id]?.editing?.id === entry.set.id)
+                      this.cancelEdit(entry.slot);
                     this.deleteSet = null;
-                  }}
-                >
-                  Abbrechen</button
-                ><button
-                  class="primary"
-                  ?disabled=${this.busy}
-                  @click=${() =>
-                    this.act(async () => {
-                      const entry = this.deleteSet!;
-                      this.accept(
-                        await trainingSessions.deleteWorkSet(
-                          session.id,
-                          entry.slot.id,
-                          entry.set.id,
-                          { transport: this.api },
-                        ),
-                      );
-                      if (this.drafts[entry.slot.id]?.editing?.id === entry.set.id)
-                        this.cancelEdit(entry.slot);
-                      this.deleteSet = null;
-                    })}
-                >
-                  Satz löschen
-                </button>
-              </div>
-            </dialog>`
-          : nothing
-      }
-      ${
-        this.confirmFinish
-          ? html`<dialog
-              class="modal"
-              aria-labelledby="finish-title"
-              @cancel=${() => (this.confirmFinish = false)}
-            >
-              <h2 id="finish-title">Training abschließen?</h2>
-              <p>${done} Sätze erfasst. Du kannst die Werte später im Verlauf korrigieren.</p>
-              <div class="actions">
-                <button class="secondary" autofocus @click=${() => (this.confirmFinish = false)}>
-                  Weitertrainieren</button
-                ><button
-                  class="primary"
-                  ?disabled=${this.busy}
-                  @click=${() =>
-                    this.act(async () => {
-                      this.accept(
-                        await trainingSessions.finishTrainingSession(session.id, {
-                          transport: this.api,
-                        }),
-                      );
-                      this.confirmFinish = false;
-                    })}
-                >
-                  Training abschließen
-                </button>
-              </div>
-            </dialog>`
-          : nothing
-      }`;
+                  })}
+              >
+                Satz löschen
+              </button>
+            </div>
+          </dialog>`
+        : nothing
+    }
+    ${
+      this.confirmFinish
+        ? html`<dialog
+            class="modal"
+            aria-labelledby="finish-title"
+            @cancel=${() => (this.confirmFinish = false)}
+          >
+            <h2 id="finish-title">Training abschließen?</h2>
+            <p>${done} Sätze erfasst. Du kannst die Werte später im Verlauf korrigieren.</p>
+            <div class="actions">
+              <button class="secondary" autofocus @click=${() => (this.confirmFinish = false)}>
+                Weitertrainieren</button
+              ><button
+                class="primary"
+                ?disabled=${this.busy}
+                @click=${() =>
+                  this.act(async () => {
+                    this.accept(
+                      await trainingSessions.finishTrainingSession(session.id, {
+                        transport: this.api,
+                      }),
+                    );
+                    this.confirmFinish = false;
+                  })}
+              >
+                Training abschließen
+              </button>
+            </div>
+          </dialog>`
+        : nothing
+    }`;
   }
   private localTime(value: string) {
     const date = new Date(value);

@@ -1,4 +1,5 @@
 import { html, type TemplateResult } from 'lit';
+import { language } from './language';
 import { icons } from './icons';
 import './select-control';
 export const categories: Record<string, string> = {
@@ -29,9 +30,9 @@ export const statuses = {
   archived: 'Archiviert',
 };
 export const formatNumber = (n: string | number) =>
-  Number(n).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+  Number(n).toLocaleString(language(), { maximumFractionDigits: 2 });
 export const dateLabel = (date: string) =>
-  new Date(date.length === 10 ? `${date}T12:00:00` : date).toLocaleDateString('de-DE', {
+  new Date(date.length === 10 ? `${date}T12:00:00` : date).toLocaleDateString(language(), {
     day: 'numeric',
     month: 'short',
   });

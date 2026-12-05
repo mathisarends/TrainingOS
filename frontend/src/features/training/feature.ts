@@ -5,6 +5,12 @@ export const trainingFeature = defineFeature({
   name: 'training',
   pages: [
     definePage({
+      path: '/statistics',
+      title: 'Statistik',
+      load: () => import('./statistics-view'),
+      render: () => shell('statistics'),
+    }),
+    definePage({
       path: '/training',
       title: 'Training',
       load: () => import('./training-view'),

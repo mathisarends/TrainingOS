@@ -1,3 +1,4 @@
+﻿import { t } from '../../shared/language';
 import { trainingSessions } from '../../api/generated';
 import { LitElement, html, nothing } from 'lit';
 import type { TrainingSession, Transport } from '../../shared/types';
@@ -107,7 +108,8 @@ export class RestTimer extends LitElement {
         this.expanded
           ? html`<div class="rest-dock-controls">
               <div class="rest-dock-title">
-                <strong>Pausentimer</strong
+                <strong
+                  >${recent?.exercise_name ?? this.session.day_name} · ${t('Pause', 'Rest')}</strong
                 ><button
                   class="icon-button"
                   aria-label="Timer zuklappen"
@@ -146,23 +148,32 @@ export class RestTimer extends LitElement {
             </div>`
           : nothing
       }
-      <button
-        class="rest-dock-bar"
-        aria-expanded=${this.expanded}
-        aria-label="Pausentimer öffnen oder schließen"
-        @click=${() => {
-          this.expanded = !this.expanded;
-          void this.enable();
-        }}
-      >
-        <span class="rest-dock-icon">${icon('clock')}</span
-        ><span class="rest-dock-exercise"
-          ><strong>${recent?.exercise_name || this.session.day_name}</strong
-          ><small>${this.remaining > 0 ? 'Satzpause' : 'Bereit für den nächsten Satz'}</small></span
-        ><span class="rest-dock-time" role="timer" aria-label="Verbleibende Pause"
-          >${clockLabel(this.remaining)}</span
-        ><span class="rest-chevron">${icon(this.expanded ? 'chevron-down' : 'chevron-up')}</span>
-      </button>
+      <div class="timer-inline">
+        <button
+          class="timer-toggle"
+          aria-expanded=${this.expanded}
+          aria-label=${t('Pausentimer öffnen oder schließen', 'Toggle rest timer')}
+          @click=${() => {
+            this.expanded = !this.expanded;
+            void this.enable();
+          }}
+        >
+          <strong role="timer">${clockLabel(this.remaining)}</strong>
+          <small>${t('Pause', 'Rest')}</small>
+        </button>
+        <button ?disabled=${this.busy || !this.remaining} @click=${() => this.adjust(-30)}>
+          −30</button
+        ><button ?disabled=${this.busy || !this.remaining} @click=${() => this.adjust(30)}>
+          +30</button
+        ><button
+          class="primary"
+          ?disabled=${this.busy || !this.remaining}
+          @click=${() => this.adjust(null)}
+        >
+          ${t('Weiter', 'Continue')}
+        </button>
+      </div>
+      ${!this.expanded && this.error ? html`<p role="alert">${this.error}</p>` : nothing}
       <div class="rest-dock-track"><span style=${`width:${progress}%`}></span></div>
     </aside>`;
   }

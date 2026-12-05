@@ -29,7 +29,7 @@ it('shows the server deadline and persists a timer adjustment before emitting th
   expect(timer.querySelector('[role=timer]')!.textContent).toContain('03:00');
   const received = vi.fn();
   timer.addEventListener('timer-session-changed', received);
-  timer.querySelector<HTMLButtonElement>('.rest-dock-bar')!.click();
+  timer.querySelector<HTMLButtonElement>('.timer-toggle')!.click();
   await timer.updateComplete;
   Array.from(timer.querySelectorAll('button'))
     .find((b) => b.textContent?.trim() === '+30 s')!
