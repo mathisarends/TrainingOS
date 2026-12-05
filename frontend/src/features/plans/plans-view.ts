@@ -19,12 +19,8 @@ export class PlansView extends LitElement {
     exercises: { attribute: false },
     user: { attribute: false },
     selected: { attribute: false },
-    createNew: { attribute: false },
-    createDays: { state: true },
-    createStep: { state: true },
     week: { state: true },
     dayIndex: { state: true },
-    creating: { state: true },
     editing: { state: true },
     adding: { state: true },
     progressing: { state: true },
@@ -40,12 +36,8 @@ export class PlansView extends LitElement {
   exercises: Exercise[] = [];
   user!: User;
   selected = '';
-  createNew = false;
-  private createDays = new Set([0, 2, 4]);
-  private createStep = 0;
   private week = 1;
   private dayIndex = 0;
-  private creating = false;
   private editing = false;
   private adding = false;
   private progressing = false;
@@ -67,7 +59,6 @@ export class PlansView extends LitElement {
     );
   }
   protected willUpdate(changes: PropertyValues) {
-    if (changes.has('createNew') && this.createNew) this.creating = true;
     if (!this.selected && this.plans.length) this.selected = this.plan.id;
   }
   protected updated(changes: PropertyValues) {
@@ -81,9 +72,6 @@ export class PlansView extends LitElement {
   }
   private close() {
     if (this.busy) return;
-    this.createStep = 0;
-    this.createDays = new Set([0, 2, 4]);
-    this.creating = false;
     this.editing = false;
     this.progressing = false;
     this.sharing = false;
@@ -116,40 +104,6 @@ export class PlansView extends LitElement {
     return this.act(async () => {
       this.accept(await action());
       this.message = 'Gespeichert.';
-    });
-  }
-  private create(e: Event) {
-    e.preventDefault();
-    if (this.createStep === 0) {
-      this.createStep = 1;
-      return;
-    }
-    const data = new FormData(e.currentTarget as HTMLFormElement);
-    const days = data.getAll('weekday').map((day) => ({
-      name: String(data.get(`day-${day}`) || weekdays[Number(day)]),
-      weekday: Number(day),
-    }));
-    if (!days.length) {
-      this.error = 'Wähle mindestens einen Trainingstag.';
-      return;
-    }
-    void this.act(async () => {
-      this.accept(
-        await api.createPlan(
-          {
-            title: String(data.get('title')),
-            start_date: String(data.get('start_date')),
-            weeks: Number(data.get('weeks')),
-            days,
-          },
-          { transport: this.api },
-        ),
-      );
-      this.creating = false;
-      this.createStep = 0;
-      this.createDays = new Set([0, 2, 4]);
-      this.week = 1;
-      this.dayIndex = 0;
     });
   }
   private move(day: TrainingDay, index: number, delta: number) {
@@ -194,124 +148,7 @@ export class PlansView extends LitElement {
   private errorNotice() {
     return this.error ? html`<div class="notice error" role="alert">${this.error}</div>` : nothing;
   }
-  private creationDialog() {
-    return html`<dialog
-      class="modal create-plan-modal"
-      aria-labelledby="plan-title"
-      @cancel=${(e: Event) => {
-        e.preventDefault();
-        this.close();
-      }}
-    >
-      <div class="plan-dialog-heading">
-        <h2 id="plan-title">${this.createStep === 0 ? 'Allgemein' : 'Kalender'}</h2>
-        <button
-          type="button"
-          class="bare-icon"
-          aria-label="Schließen"
-          ?disabled=${this.busy}
-          @click=${this.close}
-        >
-          ${icon('close')}
-        </button>
-      </div>
-      <form class="plan-create-form" @submit=${this.create}>
-        <div class="plan-wizard-body">
-          ${this.errorNotice()}
-          <section aria-label="Allgemein" ?hidden=${this.createStep !== 0}>
-            <label
-              >Titel<input
-                name="title"
-                required
-                maxlength="200"
-                placeholder="Name des Trainingsplans"
-                autofocus
-            /></label>
-            <label
-              >Blocklänge (Wochen)<input
-                name="weeks"
-                type="number"
-                min="1"
-                max="104"
-                value="6"
-                required
-            /></label>
-          </section>
-          <section aria-label="Kalender" ?hidden=${this.createStep !== 1}>
-            <div class="plan-wizard-info">
-              ${icon('info')}
-              <p>
-                Die ausgewählten Trainingstage bestimmen deine Trainingsfrequenz und werden
-                automatisch in deinen Trainingskalender eingetragen.
-              </p>
-            </div>
-            <fieldset class="plan-weekdays">
-              <legend>Trainingstage auswählen</legend>
-              <div class="weekday-options">
-                ${weekdays.map(
-                  (day, i) =>
-                    html` <label class="weekday-option"
-                      ><input
-                        type="checkbox"
-                        name="weekday"
-                        value=${i}
-                        aria-label=${day}
-                        .checked=${this.createDays.has(i)}
-                        @change=${(e: Event) => {
-                          const days = new Set(this.createDays);
-                          if ((e.target as HTMLInputElement).checked) days.add(i);
-                          else days.delete(i);
-                          this.createDays = days;
-                        }}
-                      /><span class="weekday-name">${day.slice(0, 2)}</span
-                      ><span class="weekday-cell"
-                        ><span class="weekday-number">${i + 1}</span></span
-                      ></label
-                    >`,
-                )}
-              </div>
-            </fieldset>
-            <label
-              >Startdatum<input type="date" name="start_date" required .value=${today()}
-            /></label>
-            <details>
-              <summary>Trainingstage benennen</summary>
-              <div class="selected-day-names">
-                ${weekdays.map((day, i) => html`<label class="training-day-name" ?hidden=${!this.createDays.has(i)}><span>${day}</span><input name=${`day-${i}`} aria-label=${`Name für ${day}`} .value=${day} maxlength="200" ?disabled=${!this.createDays.has(i)} /></label>`)}
-              </div>
-            </details>
-          </section>
-        </div>
-        <div class="plan-dialog-footer">
-          <nav class="plan-wizard-pagination" aria-label="Schritte">
-            <button
-              type="button"
-              aria-current=${this.createStep === 0 ? 'step' : 'false'}
-              ?disabled=${this.busy}
-              @click=${() => (this.createStep = 0)}
-            >
-              Allgemein</button
-            >${icon('arrow')}<button
-              type="button"
-              aria-current=${this.createStep === 1 ? 'step' : 'false'}
-              ?disabled=${this.busy}
-              @click=${() => {
-                if (this.querySelector<HTMLFormElement>('.plan-create-form')!.reportValidity())
-                  this.createStep = 1;
-              }}
-            >
-              Kalender
-            </button>
-          </nav>
-          <button class="primary" ?disabled=${this.busy}>
-            ${this.busy ? 'Wird erstellt …' : this.createStep === 0 ? 'Weiter' : 'Erstellen'}
-          </button>
-        </div>
-      </form>
-    </dialog>`;
-  }
   private metadata() {
-    if (this.creating) return this.creationDialog();
     const plan = this.plan;
     return html`<dialog class="modal wide-modal" aria-labelledby="plan-title" @cancel=${this.close}>
       <div class="panel-heading">
@@ -531,16 +368,9 @@ export class PlansView extends LitElement {
               : nothing
           }
         </div>
-        <button
-          class="secondary"
-          @click=${() => {
-            this.creating = true;
-          }}
-        >
-          ${icon('plus')} Neuer Plan
-        </button>
+        <a class="secondary" href=${'/plans/new' + location.search}>${icon('plus')} Neuer Plan</a>
       </div>
-      ${!(this.creating || this.editing || this.progressing || this.sharing) ? this.errorNotice() : nothing}${this.message ? html`<div class="notice success" role="status">${this.message}</div>` : nothing}
+      ${!(this.editing || this.progressing || this.sharing) ? this.errorNotice() : nothing}${this.message ? html`<div class="notice success" role="status">${this.message}</div>` : nothing}
       ${
         plan && day
           ? html`<div class="plan-editor-actions">
@@ -810,7 +640,7 @@ export class PlansView extends LitElement {
               'Lege einen Plan mit Trainingstagen und Wochenvorgaben an.',
             )
       }
-      ${this.creating || this.editing ? this.metadata() : this.progressing ? this.progressionDialog() : nothing}
+      ${this.editing ? this.metadata() : this.progressing ? this.progressionDialog() : nothing}
       ${
         this.sharing
           ? html`<dialog class="modal" aria-labelledby="share-title" @cancel=${this.close}>
@@ -842,6 +672,21 @@ export class PlansView extends LitElement {
             </dialog>`
           : nothing
       }
+      <details class="template-import">
+        <summary>Plan löschen</summary>
+        <p>Aufgezeichnete Trainingseinheiten bleiben im Verlauf erhalten.</p>
+        <button
+          class="secondary"
+          ?disabled=${this.busy}
+          @click=${() =>
+            this.act(async () => {
+              await api.deletePlan(plan.id, { transport: this.api });
+              this.dispatchEvent(new CustomEvent('plan-deleted', { bubbles: true }));
+            })}
+        >
+          Plan endgültig löschen
+        </button>
+      </details>
       <details class="template-import">
         <summary>Vorlage importieren</summary>
         <form

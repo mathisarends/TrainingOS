@@ -131,8 +131,7 @@ export function plansOverview(
                 ><div>
                   <strong>${p.title}</strong>
                   <p>
-                    ${dateLabel(p.start_date)} · ${p.weeks} ${t('Wochen', 'weeks')} ·
-                    ${p.days.length} ${t('Tage', 'days')}
+                    ${status === 'active' ? t('Seit', 'Since') + ' ' + dateLabel(p.start_date) + ' · ' + p.days.length + ' ' + t('Tage pro Woche', 'days per week') : status === 'draft' ? p.weeks + ' ' + t('Wochen', 'weeks') + ' · ' + p.days.length + ' ' + t('Tage · noch nicht gestartet', 'days · not started') : dateLabel(p.start_date) + ' – ' + dateLabel(p.ended_on ?? new Date(Date.parse(p.start_date) + (p.weeks * 7 - 1) * 86400000).toISOString().slice(0, 10)) + ' · ' + p.weeks + ' ' + t('Wochen', 'weeks')}
                   </p>
                 </div>
                 ${
@@ -145,7 +144,11 @@ export function plansOverview(
                             ${p.weeks * p.days.length}</small
                           >
                         </div>`
-                    : icon('chevron-right')
+                    : status === 'draft'
+                      ? html`<small>${t('Bearbeiten', 'Edit')}</small>`
+                      : html`<strong
+                          >${sessions.filter((s) => s.plan_id === p.id && s.ended_at).length}/${p.weeks * p.days.length}</strong
+                        >`
                 }</a
               >`,
           )}

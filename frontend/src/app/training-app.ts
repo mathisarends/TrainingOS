@@ -461,6 +461,12 @@ export class TrainingApp extends LitElement {
       }}
     ></auth-view>`;
   }
+  private planSaved(event: CustomEvent<Plan>) {
+    const p = event.detail;
+    this.plans = [...this.plans.filter((item) => item.id !== p.id), p];
+    this.navigate('plans', p.id);
+    void this.act(() => this.refresh());
+  }
   private content() {
     if (this.loading)
       return html`<div class="empty loading" role="status">
@@ -471,27 +477,74 @@ export class TrainingApp extends LitElement {
     switch (this.page) {
       case 'home':
         return this.home();
+      case 'planEdit':
       case 'plans':
         if (!this.routeId)
-          return plansOverview(
-            this.plans,
-            this.sessions,
-            (id) => this.href('plans', id),
-            (p) => this.currentWeek(p),
+          return html`${plansOverview(
+              this.plans,
+              this.sessions,
+              (id) => this.href('plans', id),
+              (p) => this.currentWeek(p),
+            )}
+            <details class="template-import">
+              <summary>${t('Vorlage per Code importieren', 'Import template by code')}</summary>
+              <form
+                class="stack"
+                @submit=${(event: Event) => {
+                  event.preventDefault();
+                  const v = new FormData(event.currentTarget as HTMLFormElement);
+                  void this.act(async () => {
+                    const p = await planApi.importPlanTemplate(
+                      String(v.get('code')).trim(),
+                      { title: String(v.get('title')), start_date: String(v.get('start')) },
+                      { transport: this.api },
+                    );
+                    this.plans = [...this.plans, p];
+                    this.navigate('plans', p.id);
+                    await this.refresh();
+                  });
+                }}
+              >
+                <label>Code<input name="code" required /></label
+                ><label>Name<input name="title" maxlength="200" required /></label
+                ><label>Start<input name="start" type="date" .value=${today()} required /></label
+                ><button class="primary" ?disabled=${this.busy}>
+                  ${t('Importieren', 'Import')}
+                </button>
+              </form>
+            </details>`;
+        if (this.routeId === 'new')
+          return html`<plan-wizard
+            .api=${this.api}
+            .active=${this.plans.find((p) => p.status === 'active')}
+            .exercises=${this.exercises}
+            @cancel-plan=${() => this.navigate('plans')}
+            @plan-saved=${this.planSaved}
+          ></plan-wizard>`;
+        const selected = this.plans.find((p) => p.id === this.routeId);
+        if (!selected)
+          return empty(
+            t('Plan nicht gefunden', 'Plan not found'),
+            t('Öffne einen vorhandenen Trainingsplan.', 'Open an existing plan.'),
           );
-        if (
-          this.routeId &&
-          this.routeId !== 'new' &&
-          !this.plans.some((p) => p.id === this.routeId)
-        )
-          return empty('Plan nicht gefunden', 'Öffne einen vorhandenen Trainingsplan über Home.');
+        if (this.page !== 'planEdit')
+          return html`<plan-detail
+            .plan=${selected}
+            .api=${this.api}
+            .sessions=${this.sessions}
+            .nextDay=${this.next?.day_id ?? ''}
+            @plan-saved=${this.planSaved}
+          ></plan-detail>`;
         return html`<plans-view
           .api=${this.api}
           .plans=${this.plans}
           .exercises=${this.exercises}
           .user=${this.user}
           .selected=${this.routeId}
-          .createNew=${this.routeId === 'new'}
+          @plan-deleted=${() => {
+            this.navigate('plans');
+            void this.act(() => this.refresh());
+          }}
           @plan-selected=${(e: CustomEvent<string>) => this.navigate('plans', e.detail)}
           @plans-changed=${() => {
             void this.refresh().catch((e: Error) => {
@@ -606,7 +659,10 @@ export class TrainingApp extends LitElement {
         </main>
         <nav class="mobile-nav" aria-label="Hauptnavigation">
           ${nav.map((n) => {
-            const active = n.page === this.page || (n.page === 'home' && this.page === 'training');
+            const active =
+              n.page === this.page ||
+              (n.page === 'plans' && this.page === 'planEdit') ||
+              (n.page === 'home' && this.page === 'training');
             return html`<a
               href=${this.href(n.page)}
               class=${active ? 'active' : ''}

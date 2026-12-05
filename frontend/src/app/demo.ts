@@ -143,18 +143,77 @@ export class DemoTransport implements Transport {
     const start = new Date();
     start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - 14);
     this.plan.start_date = start.toLocaleDateString('sv-SE');
-    for (const [i, title] of ['Kraft Block 3', 'Hypertrophie Block 1'].entries()) {
-      const plan = this.duplicate(this.plan, title, today());
-      plan.status = i === 0 ? 'draft' : 'archived';
-      if (i === 1) {
-        plan.weeks = 4;
-        plan.days.forEach((d) =>
-          d.slots.forEach((s) => {
-            s.prescriptions = s.prescriptions.filter((p) => p.week <= 4);
-          }),
-        );
+    const draft = this.duplicate(this.plan, 'Kraft Block 3', today());
+    draft.weeks = 5;
+    draft.days.forEach((d) =>
+      d.slots.forEach((s) => (s.prescriptions = s.prescriptions.slice(0, 5))),
+    );
+    this.plans.push(draft);
+    const archiveEnd = new Date(start);
+    archiveEnd.setDate(start.getDate() - 1);
+    for (const [title, weeks, completed] of [
+      ['Hypertrophie Block 1', 6, 23],
+      ['Kraft Basis', 7, 26],
+      ['Ganzkörper Einstieg', 8, 17],
+    ] as const) {
+      const beginning = new Date(archiveEnd);
+      beginning.setDate(beginning.getDate() - weeks * 7 + 1);
+      const archived = this.duplicate(this.plan, title, beginning.toLocaleDateString('sv-SE'));
+      archived.status = 'ended';
+      archived.weeks = weeks;
+      archived.ended_on = archiveEnd.toLocaleDateString('sv-SE');
+      for (const d of archived.days)
+        for (const slot of d.slots) {
+          slot.prescriptions = Array.from({ length: weeks }, (_, i) => ({
+            ...slot.prescriptions[i % slot.prescriptions.length],
+            week: i + 1,
+          }));
+        }
+      this.plans.push(archived);
+      for (let i = 0; i < completed; i++) {
+        const day = archived.days[i % 4],
+          week = Math.floor(i / 4) + 1,
+          date = new Date(beginning);
+        date.setDate(beginning.getDate() + 7 * (week - 1) + day.weekday);
+        date.setHours(17, 30, 0, 0);
+        const minutes = 55 + (i % 4) * 4;
+        this.sessions.push({
+          id: crypto.randomUUID(),
+          plan_id: archived.id,
+          plan_title: title,
+          day_id: day.id,
+          day_name: day.name,
+          week,
+          unit: 'kg',
+          effort_scale: 'rpe',
+          started_at: date.toISOString(),
+          ended_at: new Date(date.getTime() + minutes * 60000).toISOString(),
+          duration_seconds: minutes * 60,
+          server_now: new Date().toISOString(),
+          rest_ends_at: null,
+          rest_remaining_seconds: 0,
+          slots: day.slots.map((slot, j) => ({
+            ...structuredClone(slot),
+            skipped: false,
+            prescription: slot.prescriptions[week - 1],
+            sets: Array.from({ length: 3 }, (_, n) => {
+              const weight = [70, 50, 45, 65, 10][j] + week * 2.5;
+              const reps = slot.prescriptions[0].reps;
+              return {
+                id: crypto.randomUUID(),
+                weight: String(weight),
+                reps,
+                rpe: '8',
+                effort: '8',
+                e1rm: String(weight * (1 + (reps + 2) / 30)),
+                recorded_at: new Date(date.getTime() + (j * 3 + n) * 120000).toISOString(),
+              };
+            }),
+          })),
+        });
       }
-      this.plans.push(plan);
+      archiveEnd.setTime(beginning.getTime());
+      archiveEnd.setDate(archiveEnd.getDate() - 1);
     }
     for (let i = 11; i >= 1; i--) {
       const day = this.plan.days[(11 - i) % 4];
@@ -645,6 +704,49 @@ export class DemoTransport implements Transport {
             slots: [],
           })),
         };
+        const definitions = body.days as { exercise_ids?: string[] }[];
+        for (const [i, day] of plan.days.entries()) {
+          for (const id of definitions[i].exercise_ids ?? []) {
+            const e = this.exercises.find((ex) => ex.id === id);
+            if (!e) throw new ApiError(404, 'Unknown exercise');
+            const defaults = this.defaultsFor(e.category);
+            const progression = body.progression as
+              { increment: number; deload: boolean } | undefined;
+            day.slots.push({
+              id: crypto.randomUUID(),
+              exercise_id: id,
+              exercise_name: e.name,
+              main: e.main,
+              category: e.category,
+              rest_seconds: defaults.rest_seconds,
+              prescriptions: Array.from({ length: plan.weeks }, (_, w) => {
+                const deload = progression?.deload && w === plan.weeks - 1;
+                const rpe = deload
+                  ? e.main
+                    ? 6
+                    : 7
+                  : Math.min(
+                      e.main ? 9 : 10,
+                      Number(defaults.target_rpe) + w * Number(progression?.increment ?? 0),
+                    );
+                return {
+                  week: w + 1,
+                  sets: Math.max(1, defaults.sets - (deload ? 1 : 0)),
+                  reps: defaults.reps,
+                  target_rpe: String(rpe),
+                  target_effort: String(this.user.effort_scale === 'rpe' ? rpe : 10 - rpe),
+                  note: '',
+                };
+              }),
+            });
+          }
+        }
+        if (body.activate) {
+          if (plan.days.some((d) => !d.slots.length))
+            throw new ApiError(409, 'Every day needs an exercise');
+          this.plans.filter((p) => p.status === 'active').forEach((p) => (p.status = 'ended'));
+          plan.status = 'active';
+        }
         this.plans.push(plan);
         return plan;
       }
@@ -775,7 +877,27 @@ export class DemoTransport implements Transport {
             });
           }),
         );
-        if (parts[3] === 'preview') return { base_revision: plan.revision, plan: result };
+        if (parts[3] === 'preview')
+          return {
+            base_revision: plan.revision,
+            manual_targets_replaced: plan.days.reduce(
+              (n, d, i) =>
+                n +
+                d.slots.reduce(
+                  (sum, s, j) =>
+                    sum +
+                    s.prescriptions.filter(
+                      (rx, k) =>
+                        rx.week > 1 &&
+                        JSON.stringify(rx) !==
+                          JSON.stringify(result.days[i].slots[j].prescriptions[k]),
+                    ).length,
+                  0,
+                ),
+              0,
+            ),
+            plan: result,
+          };
         plan.days = result.days;
       }
       plan.revision++;

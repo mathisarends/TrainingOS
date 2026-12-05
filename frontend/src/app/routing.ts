@@ -4,6 +4,7 @@ export type Page =
   | 'login'
   | 'register'
   | 'home'
+  | 'planEdit'
   | 'plans'
   | 'training'
   | 'statistics'
@@ -18,6 +19,7 @@ export const paths: Record<Page, string> = {
   login: '/login',
   register: '/register',
   home: '/',
+  planEdit: '/plans',
   plans: '/plans',
   training: '/training',
   statistics: '/statistics',
@@ -33,6 +35,7 @@ export const titles: Record<Page, string> = {
   login: 'Anmelden',
   register: 'Registrieren',
   home: 'Training',
+  planEdit: 'Plan bearbeiten',
   plans: 'Bearbeiten',
   training: 'Training',
   statistics: 'Statistik',
