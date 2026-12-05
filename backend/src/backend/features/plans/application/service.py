@@ -7,24 +7,18 @@ from backend.features.exercises.domain import ExerciseRepository, resolve_defaul
 from backend.features.plans.domain import (
     ExerciseTargets,
     Plan,
-    PlannedExercise,
     PlanRepository,
     PlanStatus,
-    TrainingDay,
 )
 from backend.shared import Conflict, NotFound
 
+from .builder import DayDefinition, build_days, plan_exercise
 from .duplication import duplicate_plan
 
 
 @dataclass(frozen=True)
-class DayDefinition:
-    name: str
-    weekday: int
-
-
-@dataclass(frozen=True)
 class ProgressionPreview:
+    manual_targets_replaced: int
     base_revision: int
     plan: Plan
 
@@ -55,10 +49,13 @@ class PlanService:
         start_date: date,
         weeks: int,
         days: tuple[DayDefinition, ...],
+        activate: bool = False,
+        increment: Decimal | None = None,
+        deload: bool = False,
     ) -> Plan:
-        training_days = tuple(
-            TrainingDay(id=uuid4(), name=day.name, weekday=day.weekday) for day in days
-        )
+        if activate and any(not day.exercise_ids for day in days):
+            raise Conflict("Every training day needs an exercise before starting this plan")
+        training_days = await build_days(days, weeks, user_id, self._exercises)
         plan = Plan(
             id=uuid4(),
             user_id=user_id,
@@ -67,6 +64,10 @@ class PlanService:
             weeks=weeks,
             days=training_days,
         )
+        if increment is not None:
+            plan = plan.with_progression(increment=increment, deload=deload)
+        if activate:
+            await self._change_status(plan, PlanStatus.ACTIVE)
         await self._plans.save(plan=plan)
         return plan
 
@@ -86,12 +87,7 @@ class PlanService:
 
     async def set_status(self, *, user_id: UUID, plan_id: UUID, status: PlanStatus) -> Plan:
         plan = await self.get(user_id=user_id, plan_id=plan_id)
-        if status == PlanStatus.ACTIVE:
-            for current in await self._plans.list(user_id=user_id):
-                if current.status == PlanStatus.ACTIVE and current.id != plan.id:
-                    current.set_status(PlanStatus.ENDED)
-                    await self._plans.save(plan=current)
-        plan.set_status(status)
+        await self._change_status(plan, status)
         await self._plans.save(plan=plan)
         return plan
 
@@ -109,30 +105,12 @@ class PlanService:
         exercise = await self._exercises.get(user_id=user_id, exercise_id=exercise_id)
         if exercise is None:
             raise NotFound
-        if exercise.archived:
-            raise Conflict("Archived exercises cannot be added to plans")
         defaults = next(
             item
             for item in resolve_defaults(await self._exercises.list_defaults(user_id=user_id))
             if item.category == exercise.category
         )
-        planned = PlannedExercise(
-            id=uuid4(),
-            exercise_id=exercise.id,
-            exercise_name=exercise.name,
-            category=exercise.category,
-            main=exercise.main,
-            rest_seconds=defaults.rest_seconds if rest_seconds is None else rest_seconds,
-            weekly_targets=tuple(
-                ExerciseTargets(
-                    week=week,
-                    sets=defaults.sets,
-                    reps=defaults.reps,
-                    target_rpe=defaults.target_rpe,
-                )
-                for week in range(1, plan.weeks + 1)
-            ),
-        )
+        planned = plan_exercise(exercise, defaults, plan.weeks, rest_seconds)
         plan.add_exercise(day_id=day_id, exercise=planned)
         await self._plans.save(plan=plan)
         return plan
@@ -188,6 +166,12 @@ class PlanService:
     ) -> ProgressionPreview:
         plan = await self.get(user_id=user_id, plan_id=plan_id)
         return ProgressionPreview(
+            manual_targets_replaced=sum(
+                week > 1
+                for day in plan.days
+                for slot in day.exercises
+                for week in slot.manual_weeks
+            ),
             base_revision=plan.revision,
             plan=plan.with_progression(increment=increment, deload=deload),
         )
@@ -219,3 +203,11 @@ class PlanService:
     async def remove(self, *, user_id: UUID, plan_id: UUID) -> None:
         await self.get(user_id=user_id, plan_id=plan_id)
         await self._plans.delete(user_id=user_id, plan_id=plan_id)
+
+    async def _change_status(self, plan: Plan, status: PlanStatus) -> None:
+        if status == PlanStatus.ACTIVE:
+            for current in await self._plans.list(user_id=plan.user_id):
+                if current.status == PlanStatus.ACTIVE and current.id != plan.id:
+                    current.set_status(PlanStatus.ENDED)
+                    await self._plans.save(plan=current)
+        plan.set_status(status)

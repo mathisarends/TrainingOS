@@ -29,6 +29,7 @@ class PlannedExercise:
     main: bool
     rest_seconds: int
     weekly_targets: tuple[ExerciseTargets, ...] = ()
+    manual_weeks: tuple[int, ...] = ()
 
     def targets_for_week(self, week: int) -> ExerciseTargets:
         for item in self.weekly_targets:
@@ -57,6 +58,8 @@ class Plan(Aggregate):
         status: PlanStatus = PlanStatus.DRAFT,
         recommendations: bool = True,
         revision: int = 1,
+        progression_increment: Decimal | None = None,
+        deload: bool = False,
         id: UUID,
     ) -> None:
         super().__init__(id=id)
@@ -70,6 +73,8 @@ class Plan(Aggregate):
         self._status = status
         self._recommendations = recommendations
         self._revision = revision
+        self._progression_increment = progression_increment
+        self._deload = deload
 
     @property
     def user_id(self) -> UUID:
@@ -102,6 +107,14 @@ class Plan(Aggregate):
     @property
     def revision(self) -> int:
         return self._revision
+
+    @property
+    def progression_increment(self) -> Decimal | None:
+        return self._progression_increment
+
+    @property
+    def deload(self) -> bool:
+        return self._deload
 
     def schedule(self) -> Iterator[tuple[int, TrainingDay, date]]:
         days = sorted(self.days, key=lambda day: (day.weekday - self.start_date.weekday()) % 7)
@@ -189,6 +202,7 @@ class Plan(Aggregate):
                 if exercise.id == planned_exercise_id:
                     updated = replace(
                         exercise,
+                        manual_weeks=tuple(sorted({*exercise.manual_weeks, targets.week})),
                         weekly_targets=tuple(
                             sorted(
                                 [
@@ -225,6 +239,10 @@ class Plan(Aggregate):
         # Days, exercises and targets are immutable, so the new revision can share them.
         plan: Plan = copy(self)
         plan._replace_following_targets(1, progression.targets)
+        if (increment, deload) != (plan.progression_increment, plan.deload):
+            plan._progression_increment = increment
+            plan._deload = deload
+            plan._revision = self.revision + 1
         return plan
 
     def _replace_following_targets(
@@ -239,7 +257,11 @@ class Plan(Aggregate):
                 generate(source, exercise.main, week)
                 for week in range(from_week + 1, self.weeks + 1)
             )
-            return replace(exercise, weekly_targets=existing + following)
+            return replace(
+                exercise,
+                weekly_targets=existing + following,
+                manual_weeks=tuple(w for w in exercise.manual_weeks if w <= from_week),
+            )
 
         self._update_days(
             tuple(

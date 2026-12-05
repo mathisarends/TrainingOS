@@ -14,11 +14,22 @@ class DayRequest(Schema):
     weekday: int = Field(ge=0, le=6, description="Monday=0, Sunday=6")
 
 
+class CreateDayRequest(DayRequest):
+    exercise_ids: list[UUID] = Field(default_factory=list, max_length=50)
+
+
+class ProgressionRequest(Schema):
+    increment: Decimal = Field(default=Decimal("0.5"))
+    deload: bool = False
+
+
 class CreatePlanRequest(Schema):
     title: str = Field(min_length=1, max_length=200)
     start_date: date
     weeks: int = Field(ge=1, le=104)
-    days: list[DayRequest] = Field(min_length=1, max_length=14)
+    days: list[CreateDayRequest] = Field(min_length=1, max_length=14)
+    activate: bool = False
+    progression: ProgressionRequest | None = None
 
 
 class ConfigurePlanRequest(Schema):
@@ -54,11 +65,6 @@ class PrescriptionRequest(Schema):
     reps: int = Field(ge=1, le=100)
     target_effort: Decimal = Field(ge=0, le=10, multiple_of=0.5)
     note: str = Field(default="", max_length=2000)
-
-
-class ProgressionRequest(Schema):
-    increment: Decimal = Field(default=Decimal("0.5"))
-    deload: bool = False
 
 
 class ApplyProgressionRequest(ProgressionRequest):
@@ -99,6 +105,8 @@ class PlanResponse(Schema):
     status: PlanStatus
     recommendations: bool
     revision: int
+    progression_increment: Decimal | None = None
+    deload: bool = False
     days: list[DayResponse]
 
 
@@ -132,5 +140,6 @@ class NextTrainingResponse(Schema):
 
 
 class ProgressionPreviewResponse(Schema):
+    manual_targets_replaced: int
     base_revision: int
     plan: PlanResponse

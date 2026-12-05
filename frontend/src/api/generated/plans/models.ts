@@ -61,6 +61,8 @@ export interface PlanResponse {
   status: PlanStatus;
   recommendations: boolean;
   revision: number;
+  progression_increment?: string | null;
+  deload?: boolean;
   days: DayResponse[];
 }
 
@@ -178,7 +180,7 @@ export interface InternalServerProblem {
   [key: string]: unknown;
 }
 
-export interface DayRequest {
+export interface CreateDayRequest {
   /**
    * @minLength 1
    * @maxLength 200
@@ -190,6 +192,13 @@ export interface DayRequest {
    * @maximum 6
    */
   weekday: number;
+  /** @maxItems 50 */
+  exercise_ids?: string[];
+}
+
+export interface ProgressionRequest {
+  increment?: number | string;
+  deload?: boolean;
 }
 
 export interface CreatePlanRequest {
@@ -208,7 +217,9 @@ export interface CreatePlanRequest {
    * @minItems 1
    * @maxItems 14
    */
-  days: DayRequest[];
+  days: CreateDayRequest[];
+  activate?: boolean;
+  progression?: ProgressionRequest | null;
 }
 
 export interface NextTrainingResponse {
@@ -246,6 +257,20 @@ export interface StatusRequest {
   status: PlanStatus;
 }
 
+export interface DayRequest {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  name: string;
+  /**
+   * Monday=0, Sunday=6
+   * @minimum 0
+   * @maximum 6
+   */
+  weekday: number;
+}
+
 export interface AddSlotRequest {
   exercise_id: string;
   rest_seconds?: number | null;
@@ -280,12 +305,8 @@ export interface PrescriptionRequest {
   note?: string;
 }
 
-export interface ProgressionRequest {
-  increment?: number | string;
-  deload?: boolean;
-}
-
 export interface ProgressionPreviewResponse {
+  manual_targets_replaced: number;
   base_revision: number;
   plan: PlanResponse;
 }
