@@ -55,7 +55,7 @@ async def list_plans(user: CurrentUser, plan_service: Inject[PlanService]) -> Pl
 async def next_training(
     user: CurrentUser, query: Inject[NextTrainingQuery]
 ) -> NextTrainingResponse:
-    training = await query.get(user_id=user.id)
+    training = await query(user_id=user.id)
     return to_next_response(training)
 
 
@@ -83,7 +83,7 @@ async def create_plan(
 async def plan_calendar(
     plan_id: UUID, user: CurrentUser, calendar_query: Inject[PlanCalendarQuery]
 ) -> PlanCalendarResponse:
-    calendar = await calendar_query.get(user_id=user.id, plan_id=plan_id)
+    calendar = await calendar_query(user_id=user.id, plan_id=plan_id)
     return to_calendar_response(calendar, user.preferences)
 
 
