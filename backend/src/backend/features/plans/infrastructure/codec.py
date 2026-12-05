@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from backend.features.exercises.domain import Category
+from backend.features.exercises.domain import CatalogKey, Category
 from backend.features.plans.domain import (
     ExerciseTargets,
     Plan,
@@ -24,6 +24,7 @@ class _PlannedExercisePayload(BaseModel):
     category: Category
     main: bool
     rest_seconds: int
+    catalog_key: CatalogKey | None = Field(default=None, exclude_if=lambda key: key is None)
     manual_weeks: tuple[int, ...] = Field(default=(), exclude_if=lambda weeks: not weeks)
     weekly_targets: tuple[ExerciseTargets, ...] = Field(default=(), alias="prescriptions")
 
@@ -32,6 +33,7 @@ class _PlannedExercisePayload(BaseModel):
             id=self.id,
             exercise_id=self.exercise_id,
             exercise_name=self.exercise_name,
+            catalog_key=self.catalog_key,
             category=self.category,
             main=self.main,
             rest_seconds=self.rest_seconds,

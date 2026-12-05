@@ -57,6 +57,7 @@ def plan_exercise(
         id=uuid4(),
         exercise_id=exercise.id,
         exercise_name=exercise.name,
+        catalog_key=exercise.catalog_key,
         category=exercise.category,
         main=exercise.main,
         rest_seconds=defaults.rest_seconds if rest_seconds is None else rest_seconds,

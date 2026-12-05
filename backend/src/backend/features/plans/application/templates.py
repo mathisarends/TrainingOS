@@ -51,6 +51,7 @@ class PlanTemplates:
                             item
                             for item in catalog
                             if not item.archived
+                            and item.catalog_key == planned.catalog_key
                             and item.name == planned.exercise_name
                             and item.category == planned.category
                             and item.main == planned.main
@@ -62,6 +63,7 @@ class PlanTemplates:
                             id=uuid4(),
                             user_id=user_id,
                             name=planned.exercise_name,
+                            catalog_key=planned.catalog_key,
                             category=planned.category,
                             main=planned.main,
                         )

@@ -143,6 +143,30 @@ export interface InternalServerProblem {
   [key: string]: unknown;
 }
 
+export type CatalogKey = (typeof CatalogKey)[keyof typeof CatalogKey];
+
+export const CatalogKey = {
+  squat: 'squat',
+  bench_press: 'bench_press',
+  deadlift: 'deadlift',
+  overhead_press: 'overhead_press',
+  barbell_row: 'barbell_row',
+  pull_up: 'pull_up',
+  lat_pulldown: 'lat_pulldown',
+  incline_bench_press: 'incline_bench_press',
+  chest_fly: 'chest_fly',
+  lateral_raise: 'lateral_raise',
+  reverse_fly: 'reverse_fly',
+  leg_press: 'leg_press',
+  leg_curl: 'leg_curl',
+  leg_extension: 'leg_extension',
+  calf_raise: 'calf_raise',
+  biceps_curl: 'biceps_curl',
+  hammer_curl: 'hammer_curl',
+  triceps_pushdown: 'triceps_pushdown',
+  french_press: 'french_press',
+} as const;
+
 export type Category = (typeof Category)[keyof typeof Category];
 
 export const Category = {
@@ -159,6 +183,7 @@ export const Category = {
 } as const;
 
 export interface ExerciseResponse {
+  catalog_key?: CatalogKey | null;
   id: string;
   name: string;
   category: Category;
@@ -188,6 +213,7 @@ export interface SlotResponse {
   id: string;
   exercise_id: string;
   exercise_name: string;
+  catalog_key?: CatalogKey | null;
   category: Category;
   main: boolean;
   rest_seconds: number;
@@ -229,6 +255,7 @@ export interface TrainingSessionSlotResponse {
   id: string;
   exercise_id: string;
   exercise_name: string;
+  catalog_key?: CatalogKey | null;
   category: Category;
   main: boolean;
   rest_seconds: number;

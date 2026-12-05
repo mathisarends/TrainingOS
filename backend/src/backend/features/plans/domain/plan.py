@@ -6,7 +6,7 @@ from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID
 
-from backend.features.exercises.domain import Category
+from backend.features.exercises.domain import CatalogKey, Category
 from backend.shared import Aggregate, Conflict, InvalidInput, NotFound
 
 from .progression import Progression
@@ -29,6 +29,7 @@ class PlannedExercise:
     main: bool
     rest_seconds: int
     weekly_targets: tuple[ExerciseTargets, ...] = ()
+    catalog_key: CatalogKey | None = None
     manual_weeks: tuple[int, ...] = ()
 
     def targets_for_week(self, week: int) -> ExerciseTargets:
@@ -188,13 +189,25 @@ class Plan(Aggregate):
         self.replace_day(replace(day, exercises=exercises))
 
     def update_exercise_details(
-        self, *, exercise_id: UUID, name: str, category: Category, main: bool
+        self,
+        *,
+        exercise_id: UUID,
+        name: str,
+        category: Category,
+        main: bool,
+        catalog_key: CatalogKey | None,
     ) -> bool:
         days = tuple(
             replace(
                 day,
                 exercises=tuple(
-                    replace(exercise, exercise_name=name, category=category, main=main)
+                    replace(
+                        exercise,
+                        exercise_name=name,
+                        category=category,
+                        main=main,
+                        catalog_key=catalog_key,
+                    )
                     if exercise.exercise_id == exercise_id
                     else exercise
                     for exercise in day.exercises

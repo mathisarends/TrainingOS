@@ -30,6 +30,7 @@ async def test_catalog_changes_update_plan_and_leave_session_snapshot_intact(
     session = await start_training_session(client, plan)
     slot = session["slots"][0]
 
+    assert slot["catalog_key"] == "squat"
     renamed = await client.put(
         f"/api/v1/exercises/{slot['exercise_id']}",
         json={"name": "Squat renamed", "category": "legs", "main": False},
@@ -38,6 +39,9 @@ async def test_catalog_changes_update_plan_and_leave_session_snapshot_intact(
     current_plan = (await client.get(f"/api/v1/plans/{plan['id']}")).json()
     current_session = (await client.get(f"/api/v1/training-sessions/{session['id']}")).json()
     assert current_plan["days"][0]["slots"][0]["exercise_name"] == "Squat renamed"
+    assert renamed.json()["catalog_key"] is None
+    assert current_plan["days"][0]["slots"][0]["catalog_key"] is None
+    assert current_session["slots"][0]["catalog_key"] == "squat"
     assert current_plan["days"][0]["slots"][0]["category"] == "legs"
     assert current_session["slots"][0]["exercise_name"] == slot["exercise_name"]
     feedback = await record_set(client, session)

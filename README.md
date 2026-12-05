@@ -503,6 +503,14 @@ these fields or routes. Export format 3 omits bodyweight and target weight. Reco
 training-session weights and plan prescriptions are preserved and verified after
 the migration from a separate database scope.
 
+Migration `0006` adds a nullable `catalog_key` for standard exercises seeded on
+registration. Clients can translate that stable identifier and use `name` or
+`exercise_name` as a fallback. Custom names and existing catalog entries retain
+their text. Older data carries no reliable marker distinguishing a built-in from
+a user-created exercise with the same name. Renaming a standard exercise clears
+its key in the catalog and current plans. Recorded sessions and record history
+retain the key and name captured during training.
+
 ## Test concept
 
 Smelt checks test paths against their production module under `backend/tests`.

@@ -51,7 +51,11 @@ class ExerciseService:
         await self._exercises.save(exercise=exercise)
         for plan in await self._plans.list(user_id=user_id):
             if plan.update_exercise_details(
-                exercise_id=exercise_id, name=name, category=category, main=main
+                exercise_id=exercise_id,
+                name=name,
+                category=category,
+                main=main,
+                catalog_key=exercise.catalog_key,
             ):
                 await self._plans.save(plan=plan)
         return exercise

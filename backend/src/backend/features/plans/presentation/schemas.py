@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from backend.features.exercises.domain import Category
+from backend.features.exercises.domain import CatalogKey, Category
 from backend.features.plans.domain import PlanStatus
 from backend.platform.api.schema import Schema
 
@@ -84,6 +84,7 @@ class SlotResponse(Schema):
     id: UUID
     exercise_id: UUID
     exercise_name: str
+    catalog_key: CatalogKey | None = None
     category: Category
     main: bool
     rest_seconds: int
