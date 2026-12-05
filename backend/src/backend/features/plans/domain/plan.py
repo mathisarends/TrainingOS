@@ -6,11 +6,11 @@ from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID, uuid4
 
-from backend.features.effort.domain import validate_rpe
 from backend.features.exercises.domain import Category
 from backend.shared import Aggregate, Conflict, InvalidInput, NotFound
 
 from .progression import Progression
+from .targets import ExerciseTargets
 
 
 class PlanStatus(StrEnum):
@@ -18,20 +18,6 @@ class PlanStatus(StrEnum):
     ACTIVE = "active"
     ENDED = "ended"
     ARCHIVED = "archived"
-
-
-@dataclass(frozen=True)
-class ExerciseTargets:
-    week: int
-    sets: int
-    reps: int
-    target_rpe: Decimal
-    note: str = ""
-
-    def __post_init__(self) -> None:
-        if not 1 <= self.week <= 104 or not 1 <= self.sets <= 100 or not 1 <= self.reps <= 100:
-            raise InvalidInput("Invalid prescription bounds")
-        validate_rpe(self.target_rpe)
 
 
 @dataclass(frozen=True)
@@ -76,14 +62,14 @@ class Plan(Aggregate):
         super().__init__(id=id)
         if not 1 <= weeks <= 104 or not days:
             raise InvalidInput("A plan needs 1–104 weeks and at least one training day")
-        self._user_id, self._title, self._start_date, self._weeks = (
-            user_id,
-            title,
-            start_date,
-            weeks,
-        )
-        self._days, self._status = days, status
-        self._recommendations, self._revision = recommendations, revision
+        self._user_id = user_id
+        self._title = title
+        self._start_date = start_date
+        self._weeks = weeks
+        self._days = days
+        self._status = status
+        self._recommendations = recommendations
+        self._revision = revision
 
     @property
     def user_id(self) -> UUID:
@@ -128,7 +114,9 @@ class Plan(Aggregate):
         self._revision += 1
 
     def configure(self, *, title: str, start_date: date, recommendations: bool) -> None:
-        self._title, self._start_date, self._recommendations = title, start_date, recommendations
+        self._title = title
+        self._start_date = start_date
+        self._recommendations = recommendations
         self._revision += 1
 
     def replace_day(self, day: TrainingDay) -> None:

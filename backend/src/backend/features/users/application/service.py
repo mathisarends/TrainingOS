@@ -1,8 +1,7 @@
 from dataclasses import dataclass
 from uuid import UUID
 
-from backend.features.auth.domain import AuthRepository, ExternalIdentity
-from backend.features.auth.domain.credentials import CredentialRepository
+from backend.features.auth.domain import AuthRepository, CredentialRepository, ExternalIdentity
 from backend.features.exercises.domain import (
     CategoryDefaults,
     Exercise,
@@ -18,12 +17,12 @@ from backend.shared import NotFound
 @dataclass(frozen=True)
 class AccountExport:
     user: User
-    exercises: list[Exercise]
-    plans: list[Plan]
-    training_sessions: list[TrainingSession]
-    identities: list[ExternalIdentity]
-    shared_templates: list[Plan]
-    category_defaults: list[CategoryDefaults]
+    exercises: tuple[Exercise, ...]
+    plans: tuple[Plan, ...]
+    training_sessions: tuple[TrainingSession, ...]
+    identities: tuple[ExternalIdentity, ...]
+    shared_templates: tuple[Plan, ...]
+    category_defaults: tuple[CategoryDefaults, ...]
     login_email: str | None
 
 
@@ -61,13 +60,13 @@ class UserService:
             raise NotFound
         return AccountExport(
             user=user,
-            exercises=await self._exercises.list(user_id=user_id),
-            plans=await self._plans.list(user_id=user_id),
-            training_sessions=await self._training_sessions.list(user_id=user_id),
-            identities=await self._auth.identities(user_id=user_id),
-            shared_templates=await self._plans.templates(user_id=user_id),
-            category_defaults=resolve_defaults(
-                await self._exercises.list_defaults(user_id=user_id)
+            exercises=tuple(await self._exercises.list(user_id=user_id)),
+            plans=tuple(await self._plans.list(user_id=user_id)),
+            training_sessions=tuple(await self._training_sessions.list(user_id=user_id)),
+            identities=tuple(await self._auth.identities(user_id=user_id)),
+            shared_templates=tuple(await self._plans.templates(user_id=user_id)),
+            category_defaults=tuple(
+                resolve_defaults(await self._exercises.list_defaults(user_id=user_id))
             ),
             login_email=await self._credentials.login_email(user_id=user_id),
         )

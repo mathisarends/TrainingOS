@@ -1,11 +1,9 @@
 from dataclasses import dataclass, replace
 from decimal import Decimal
-from typing import TYPE_CHECKING
 
 from backend.shared import InvalidInput
 
-if TYPE_CHECKING:
-    from .plan import ExerciseTargets
+from .targets import ExerciseTargets
 
 
 @dataclass(frozen=True)
@@ -20,7 +18,7 @@ class Progression:
         if self.deload and self.weeks < 2:
             raise InvalidInput("Deload requires at least two weeks")
 
-    def targets(self, source: "ExerciseTargets", main: bool, week: int) -> "ExerciseTargets":
+    def targets(self, source: ExerciseTargets, main: bool, week: int) -> ExerciseTargets:
         if self.deload and week == self.weeks:
             return replace(
                 source,

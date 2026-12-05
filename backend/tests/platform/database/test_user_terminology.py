@@ -15,7 +15,9 @@ from backend.features.training_sessions.infrastructure.repository import (
     SqlTrainingSessionRepository,
 )
 from backend.features.users.domain import EffortScale, WeightUnit
-from backend.features.users.infrastructure.repository import SqlUserRepository
+from backend.features.users.infrastructure.repository import (  # smelt: ignore[ARC007] -- Verify the SQL adapter against migrated data.
+    SqlUserRepository,
+)
 from backend.platform.database.migrations import migration_config
 
 pytestmark = pytest.mark.integration

@@ -1,5 +1,3 @@
-import ast
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -57,29 +55,3 @@ async def test_invalid_payload_does_not_mutate_plan_list(
     assert response.status_code == 422
     assert response.json()["code"] == "request_validation_error"
     assert (await client.get("/api/v1/plans")).json()["items"] == []
-
-
-def test_domain_and_application_keep_framework_and_adapter_dependencies_out() -> None:
-    source = Path(__file__).parents[3] / "src" / "backend"
-    forbidden = {
-        "fastapi",
-        "fastapi_canon",
-        "dishka",
-        "sqlalchemy",
-        "sqlmodel",
-        "pydantic",
-        "httpx",
-        "jwt",
-    }
-    for path in (source / "features").rglob("*.py"):
-        if not ({"domain", "application"} & set(path.parts)):
-            continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom):
-                module = node.module or ""
-                assert module.split(".")[0] not in forbidden, path
-                assert "infrastructure" not in module.split("."), path
-                assert "presentation" not in module.split("."), path
-            elif isinstance(node, ast.Import):
-                assert not any(alias.name.split(".")[0] in forbidden for alias in node.names), path

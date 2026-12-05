@@ -13,7 +13,7 @@ from backend.features.auth.domain import (
     LoginSession,
 )
 from backend.features.users.domain import Preferences
-from backend.features.users.infrastructure.repository import preferences_adapter
+from backend.features.users.infrastructure.codec import preferences_adapter
 from backend.platform.database.orm import AttemptRow, IdentityRow, LoginRow, UserRow
 
 

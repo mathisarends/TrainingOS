@@ -4,10 +4,11 @@ import httpx
 from dishka import Provider, Scope, provide
 
 from backend.features.auth.application import AuthService, GoogleAuthService
-from backend.features.auth.domain import AuthRepository, IdentityProvider
-from backend.features.auth.domain.credentials import (
+from backend.features.auth.domain import (
+    AuthRepository,
     CredentialRepository,
     CredentialThrottle,
+    IdentityProvider,
     PasswordHasher,
 )
 from backend.features.auth.infrastructure.credentials import SqlCredentialRepository

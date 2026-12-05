@@ -53,10 +53,15 @@ class TrainingSession(Aggregate):
         id: UUID | None = None,
     ) -> None:
         super().__init__(id=id)
-        self._user_id, self._plan_id, self._plan_title = user_id, plan_id, plan_title
-        self._day_id, self._day_name, self._week = day_id, day_name, week
+        self._user_id = user_id
+        self._plan_id = plan_id
+        self._plan_title = plan_title
+        self._day_id = day_id
+        self._day_name = day_name
+        self._week = week
         self._slots = slots
-        self._started_at, self._ended_at = started_at or datetime.now(UTC), ended_at
+        self._started_at = started_at or datetime.now(UTC)
+        self._ended_at = ended_at
         self._rest_ends_at = rest_ends_at
 
     @property
@@ -170,7 +175,8 @@ class TrainingSession(Aggregate):
             )
         if self.ended_at and ended_at is None:
             raise Conflict("A completed session cannot be reopened")
-        self._started_at, self._ended_at = started_at, ended_at
+        self._started_at = started_at
+        self._ended_at = ended_at
         if ended_at:
             self._rest_ends_at = None
 

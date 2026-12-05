@@ -4,9 +4,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from backend.features.auth.domain.credentials import CredentialRepository, PasswordCredential
+from backend.features.auth.domain import CredentialRepository, PasswordCredential
 from backend.features.users.domain import Preferences
-from backend.features.users.infrastructure.repository import preferences_adapter
+from backend.features.users.infrastructure.codec import preferences_adapter
 from backend.platform.database.orm import PasswordCredentialRow, UserRow
 
 

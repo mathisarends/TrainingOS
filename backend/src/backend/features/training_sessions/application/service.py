@@ -10,8 +10,9 @@ from backend.features.training_sessions.domain import (
     TrainingSessionRepository,
     TrainingSessionSlot,
     WorkSet,
+    backoff,
+    e1rm,
 )
-from backend.features.training_sessions.domain.weights import backoff, e1rm
 from backend.features.users.domain import Preferences
 from backend.shared import Conflict, InvalidInput, NotFound
 

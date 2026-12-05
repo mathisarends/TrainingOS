@@ -56,7 +56,9 @@ class Exercise(Aggregate):
         return self._archived
 
     def revise(self, *, name: str, category: Category, main: bool) -> None:
-        self._name, self._category, self._main = name, category, main
+        self._name = name
+        self._category = category
+        self._main = main
 
     def archive(self) -> None:
         self._archived = True

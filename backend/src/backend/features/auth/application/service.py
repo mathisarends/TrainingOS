@@ -6,12 +6,10 @@ from uuid import uuid4
 
 from backend.features.auth.domain import (
     AuthRepository,
-    ExternalIdentity,
-    LoginSession,
-)
-from backend.features.auth.domain.credentials import (
     CredentialRepository,
     CredentialThrottle,
+    ExternalIdentity,
+    LoginSession,
     PasswordCredential,
     PasswordHasher,
 )

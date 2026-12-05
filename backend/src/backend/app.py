@@ -3,13 +3,8 @@ from fastapi import FastAPI
 from fastapi_canon import APIRouter, Feature
 
 from backend.composition import create_composition
-from backend.platform.api.schema import Schema
+from backend.platform.api.schema import HealthResponse
 from backend.settings import AppSettings
-
-
-class HealthResponse(Schema):
-    status: str = "ok"
-
 
 system_router = APIRouter(tags=["system"])
 

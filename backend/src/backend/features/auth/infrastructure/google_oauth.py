@@ -30,7 +30,8 @@ class GoogleClaims(BaseModel):
 
 class GoogleOAuthClient(IdentityProvider):
     def __init__(self, settings: AppSettings, http_client: httpx.AsyncClient) -> None:
-        self._settings, self._http = settings, http_client
+        self._settings = settings
+        self._http = http_client
         self._keys: jwt.PyJWKSet | None = None
         self._keys_until = 0.0
 

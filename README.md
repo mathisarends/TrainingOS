@@ -364,6 +364,24 @@ those declarations for runtime handling and OpenAPI. Operation IDs and success
 statuses are explicit.
 [Canon composition guide](https://github.com/mathisarends/fastapi-canon/blob/fastapi-canon-v0.31.0/docs/05-composition.md)
 
+Smelt enforces the Python architecture in the portable CI job. The workspace
+rules live in [smelt.yml](smelt.yml) and the backend declares its layers, domain
+APIs and permitted feature dependencies in [backend/smelt.yml](backend/smelt.yml).
+Domain and application code use the standard library and governed project modules.
+Callers use a feature's domain facade for its ports and types. Cross-feature
+imports need an explicit source and target layer pair. The two registration paths
+share the user preferences codec when creating a user in their transaction.
+
+Smelt also checks concrete import cycles, Canon wire models and errors in routers,
+explicit enum values, private member access and bounded waits in tests. Numbered
+Alembic revisions are loaded by filename and verified by the migration suite.
+Run the full policy locally or inspect the rules for a planned module:
+
+```console
+uv run --locked --package backend python scripts/check.py smelt
+uv run --locked smelt context backend.features.plans.application.service --guide
+```
+
 The plan aggregate owns recurring training days and their planned exercises. A
 planned exercise keeps its identity across weeks and holds the sets, reps and
 target RPE for each week. Copying targets forward or applying progression updates
