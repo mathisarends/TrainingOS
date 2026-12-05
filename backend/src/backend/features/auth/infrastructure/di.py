@@ -11,15 +11,16 @@ from backend.features.auth.domain import (
     IdentityProvider,
     PasswordHasher,
 )
-from backend.features.auth.infrastructure.credentials import SqlCredentialRepository
-from backend.features.auth.infrastructure.google_oauth import GoogleOAuthClient
-from backend.features.auth.infrastructure.passwords import ArgonPasswords
-from backend.features.auth.infrastructure.repository import SqlAuthRepository
-from backend.features.auth.infrastructure.throttle import InMemoryCredentialThrottle
-from backend.features.auth.presentation.cookies import AuthCookies
+from backend.features.auth.presentation import AuthCookies
 from backend.features.exercises.domain import ExerciseRepository
 from backend.features.users.domain import UserRepository
 from backend.settings import AppSettings
+
+from .credentials import SqlCredentialRepository
+from .google_oauth import GoogleOAuthClient
+from .passwords import ArgonPasswords
+from .repository import SqlAuthRepository
+from .throttle import InMemoryCredentialThrottle
 
 
 class AuthProvider(Provider):

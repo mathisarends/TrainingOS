@@ -2,7 +2,8 @@ from dishka import Provider, Scope, provide
 
 from backend.features.plans.application import NextTrainingQuery, PlanService, PlanTemplates
 from backend.features.plans.domain import PlanRepository
-from backend.features.plans.infrastructure.repository import SqlPlanRepository
+
+from .repository import SqlPlanRepository
 
 
 class PlanProvider(Provider):

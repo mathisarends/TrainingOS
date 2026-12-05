@@ -84,7 +84,9 @@ class AuthService:
     async def _seed_catalog(self, *, user: User) -> None:
         for name, category, main in STANDARD_CATALOG:
             await self._exercises.save(
-                exercise=Exercise(user_id=user.id, name=name, category=category, main=main)
+                exercise=Exercise(
+                    id=uuid4(), user_id=user.id, name=name, category=category, main=main
+                )
             )
 
     async def _sign_in(self, *, user: User) -> SignedIn:

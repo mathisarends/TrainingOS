@@ -14,6 +14,8 @@ from backend.features.plans.domain import (
 )
 from backend.shared import Conflict, NotFound
 
+from .duplication import duplicate_plan
+
 
 @dataclass(frozen=True)
 class DayDefinition:
@@ -58,6 +60,7 @@ class PlanService:
             TrainingDay(id=uuid4(), name=day.name, weekday=day.weekday) for day in days
         )
         plan = Plan(
+            id=uuid4(),
             user_id=user_id,
             title=title,
             start_date=start_date,
@@ -209,7 +212,7 @@ class PlanService:
         self, *, user_id: UUID, plan_id: UUID, title: str, start_date: date
     ) -> Plan:
         original = await self.get(user_id=user_id, plan_id=plan_id)
-        plan = original.duplicate(user_id=user_id, title=title, start_date=start_date)
+        plan = duplicate_plan(original, user_id=user_id, title=title, start_date=start_date)
         await self._plans.save(plan=plan)
         return plan
 

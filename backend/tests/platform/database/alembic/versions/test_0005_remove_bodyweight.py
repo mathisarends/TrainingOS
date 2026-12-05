@@ -1,6 +1,6 @@
 import asyncio
 from datetime import date
-from uuid import UUID, uuid4
+from uuid import UUID
 
 import pytest
 import sqlalchemy as sa
@@ -46,7 +46,7 @@ async def test_migration_removes_measurements_and_target_but_preserves_training(
             )
             await connection.execute(
                 weights.insert().values(
-                    id=uuid4(), user_id=user_id, date=date(2026, 10, 29), weight_kg=80
+                    id=UUID(int=20), user_id=user_id, date=date(2026, 10, 29), weight_kg=80
                 )
             )
         await asyncio.to_thread(command.upgrade, config, "head")

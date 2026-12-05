@@ -26,14 +26,22 @@ async def test_training_corrections_persist_and_update_estimated_maximum(
     assert completed["duration_seconds"] is not None
     assert D(completed["slots"][0]["sets"][0]["e1rm"]) == 125
     set_id, slot_id = first["work_set"]["id"], session["slots"][0]["id"]
+    missing_set = await client.put(
+        f"/api/v1/training-sessions/{session['id']}/slots/{slot_id}/sets/00000000-0000-0000-0000-000000000000",
+        json={"weight": 80, "reps": 5, "effort": 8},
+    )
+    assert missing_set.status_code == 404
     corrected = await client.put(
         f"/api/v1/training-sessions/{session['id']}/slots/{slot_id}/sets/{set_id}",
         json={"weight": 80, "reps": 5, "effort": 8},
     )
     assert corrected.status_code == 200, corrected.text
     reloaded = (await client.get(f"/api/v1/training-sessions/{session['id']}")).json()
-    assert D(reloaded["slots"][0]["sets"][0]["weight"]) == 80
-    assert D(reloaded["slots"][0]["sets"][0]["e1rm"]) == 100
+    (saved_set,) = reloaded["slots"][0]["sets"]
+    assert saved_set["id"] == set_id
+    assert saved_set["recorded_at"] == first["work_set"]["recorded_at"]
+    assert D(saved_set["weight"]) == 80
+    assert D(saved_set["e1rm"]) == 100
     deleted = await client.delete(
         f"/api/v1/training-sessions/{session['id']}/slots/{slot_id}/sets/{set_id}"
     )

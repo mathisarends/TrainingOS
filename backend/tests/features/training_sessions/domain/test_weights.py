@@ -2,7 +2,7 @@ from decimal import Decimal as D
 
 import pytest
 
-from backend.features.training_sessions.domain.weights import backoff, e1rm
+from backend.features.training_sessions.domain import backoff, e1rm
 from backend.features.users.domain import Preferences, WeightUnit
 
 pytestmark = pytest.mark.unit

@@ -5,13 +5,13 @@ from fastapi_canon.integrations.database import Database
 from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.middleware import Middleware
 
-from backend.features.auth.feature import feature as auth
-from backend.features.exercises.feature import feature as exercises
-from backend.features.plans.feature import feature as plans
-from backend.features.training_sessions.feature import feature as training_sessions
-from backend.features.users.feature import feature as users
-from backend.platform.database.migrations import MIGRATIONS
-from backend.settings import AppSettings
+from .features.auth.feature import feature as auth
+from .features.exercises.feature import feature as exercises
+from .features.plans.feature import feature as plans
+from .features.training_sessions.feature import feature as training_sessions
+from .features.users.feature import feature as users
+from .platform.database.migrations import MIGRATIONS
+from .settings import AppSettings
 
 
 class SettingsProvider(Provider):

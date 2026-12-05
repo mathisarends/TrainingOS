@@ -1,7 +1,7 @@
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from backend.features.effort.domain import validate_rpe
 from backend.features.exercises.domain import Category
@@ -50,7 +50,7 @@ class TrainingSession(Aggregate):
         started_at: datetime | None = None,
         ended_at: datetime | None = None,
         rest_ends_at: datetime | None = None,
-        id: UUID | None = None,
+        id: UUID,
     ) -> None:
         super().__init__(id=id)
         self._user_id = user_id
@@ -125,21 +125,24 @@ class TrainingSession(Aggregate):
         reps: int,
         rpe: Decimal,
         now: datetime,
-        set_id: UUID | None = None,
+        set_id: UUID,
+        correction: bool = False,
     ) -> WorkSet:
         slot = self.slot(slot_id)
-        if set_id is not None and not any(item.id == set_id for item in slot.sets):
-            raise NotFound
         previous = next((item for item in slot.sets if item.id == set_id), None)
+        if correction and previous is None:
+            raise NotFound
+        if not correction and previous is not None:
+            raise Conflict("A set with this ID already exists")
         work_set = WorkSet(
-            id=set_id or uuid4(),
+            id=set_id,
             weight_kg=weight_kg,
             reps=reps,
             rpe=rpe,
             recorded_at=previous.recorded_at if previous else now,
         )
         items = tuple(work_set if item.id == set_id else item for item in slot.sets)
-        if set_id is None:
+        if not correction:
             items += (work_set,)
         self._replace_slot(replace(slot, sets=items, skipped=False))
         if self.ended_at is None:

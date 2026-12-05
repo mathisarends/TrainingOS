@@ -9,7 +9,16 @@ project:
 architecture:
   import_graph:
     cycles: [modules]
+tests:
+  layout: mirror
+  mirror_suffixes: true
+  # Alembic loads numbered revisions by path, outside Smelt's importable modules.
+  mirror_exclude: ['**/platform/database/alembic/versions/test_0*.py']
+  forbidden_mock_paths: ["**/tests/features/*/domain/**"]
+  assertion_helpers: [alembic.command.check]
 style:
+  imports: {style: relative, max_relative_level: 1}
+  reexports: all
   forbidden_names: [utils, helpers, misc]
   str_enum_values: explicit
 rules:
@@ -33,6 +42,25 @@ rules:
   idioms/bundled-instance-assignment: error
   frameworks/fastapi-canon-wire-model-in-router: error
   frameworks/fastapi-canon-error-in-router: error
+  architecture/missing-facade-export: error
+  imports/forbidden-import-style: error
+  imports/prefer-package-import: error
+  visibility/reexport-convention: error
+  tests/misplaced-test: error
+  tests/private-access: error
+  tests/forbidden-mock: error
   tests/string-patch-target: error
+  tests/excess-patches: {severity: error, max: 2}
+  tests/missing-outcome-check: error
+  tests/vacuous-assertion: error
   tests/unbounded-wait: error
+  tests/independent-case-loop: error
   tests/missing-await-assertion: error
+  tests/nondeterministic-data: error
+  tests/missing-mirror-test: hint
+  tests/missing-skip-reason: error
+  tests/duplicate-test-double: error
+  tests/missing-mock-spec: error
+  tests/duplicate-fixture-name: error
+  tests/parameter-dependent-branch: error
+  tests/inline-cleanup: hint

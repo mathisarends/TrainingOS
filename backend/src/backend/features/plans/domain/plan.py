@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from backend.features.exercises.domain import Category
 from backend.shared import Aggregate, Conflict, InvalidInput, NotFound
@@ -57,7 +57,7 @@ class Plan(Aggregate):
         status: PlanStatus = PlanStatus.DRAFT,
         recommendations: bool = True,
         revision: int = 1,
-        id: UUID | None = None,
+        id: UUID,
     ) -> None:
         super().__init__(id=id)
         if not 1 <= weeks <= 104 or not days:
@@ -215,24 +215,6 @@ class Plan(Aggregate):
         plan: Plan = copy(self)
         plan._replace_following_targets(1, progression.targets)
         return plan
-
-    def duplicate(self, *, user_id: UUID, title: str, start_date: date) -> "Plan":
-        days = tuple(
-            replace(
-                day,
-                id=uuid4(),
-                exercises=tuple(replace(exercise, id=uuid4()) for exercise in day.exercises),
-            )
-            for day in self.days
-        )
-        return Plan(
-            user_id=user_id,
-            title=title,
-            start_date=start_date,
-            weeks=self.weeks,
-            days=days,
-            recommendations=self.recommendations,
-        )
 
     def _replace_following_targets(
         self,

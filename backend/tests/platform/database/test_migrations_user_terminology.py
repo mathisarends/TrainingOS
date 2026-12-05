@@ -1,7 +1,7 @@
 import asyncio
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from uuid import uuid4
+from uuid import UUID
 
 import pytest
 import sqlalchemy as sa
@@ -28,7 +28,7 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
     config = migration_config()
     command.downgrade(config, "0001")
     user_id, exercise_id, plan_id, day_id, slot_id, training_session_id = (
-        uuid4() for _ in range(6)
+        UUID(int=value) for value in range(1, 7)
     )
     now = datetime(2026, 10, 25, 12, tzinfo=UTC)
     preferences = {
@@ -78,7 +78,7 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
                 "skipped": False,
                 "sets": [
                     {
-                        "id": str(uuid4()),
+                        "id": str(UUID(int=20)),
                         "weight_kg": "100.25",
                         "reps": 5,
                         "rpe": "8",
@@ -102,7 +102,7 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
                 # Each ownership table is seeded; omitted metadata fields cannot mask a lost owner.
                 records = {
                     "auth_identities": {
-                        "id": uuid4(),
+                        "id": UUID(int=21),
                         "issuer": "https://accounts.google.com",
                         "subject": "legacy-user",
                     },
@@ -126,7 +126,7 @@ def test_rename_preserves_existing_user_training_and_template_data(database_url:
                         "payload": legacy_session,
                     },
                     "bodyweights": {
-                        "id": uuid4(),
+                        "id": UUID(int=22),
                         "date": date(2026, 10, 25),
                         "weight_kg": Decimal("80.5"),
                     },

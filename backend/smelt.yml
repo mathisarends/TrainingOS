@@ -29,6 +29,13 @@ architecture:
       match: backend.features.*.domain
       public: ['.']
       test_access: mirrored
+      min_importers_to_export: 2
+    application:
+      match: backend.features.*.application
+      min_importers_to_export: 2
+    presentation:
+      match: backend.features.*.presentation
+      min_importers_to_export: 2
     user_storage:
       match: backend.features.users.infrastructure
       public: [codec, di]

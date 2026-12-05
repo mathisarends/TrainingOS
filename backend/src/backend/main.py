@@ -1,6 +1,6 @@
 import uvicorn
 
-from backend.settings import AppSettings
+from .settings import AppSettings
 
 
 def main() -> None:

@@ -1,8 +1,7 @@
 from fastapi import Response
 from fastapi_canon import APIRouter, Inject
 
-from backend.features.auth.presentation import CurrentUser
-from backend.features.auth.presentation.cookies import AuthCookies
+from backend.features.auth.presentation import AuthCookies, CurrentUser
 from backend.features.users.application import UserService
 from backend.features.users.domain import Preferences
 from backend.platform.api.router import protected_errors

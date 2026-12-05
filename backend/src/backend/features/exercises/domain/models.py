@@ -26,7 +26,7 @@ class Exercise(Aggregate):
         category: Category,
         main: bool = False,
         archived: bool = False,
-        id: UUID | None = None,
+        id: UUID,
     ) -> None:
         super().__init__(id=id)
         self._user_id = user_id

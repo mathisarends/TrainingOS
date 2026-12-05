@@ -171,8 +171,12 @@ async def test_duplicate_has_new_slot_identity_and_no_performance_history(
         json={"title": "Next block", "start_date": "2026-11-16"},
     )
     assert copied.status_code == 201
-    assert copied.json()["days"][0]["slots"][0]["id"] != original["days"][0]["slots"][0]["id"]
+    persisted = (await client.get(f"/api/v1/plans/{copied.json()['id']}")).json()
+    assert persisted == copied.json()
+    assert persisted["id"] != original["id"]
+    assert persisted["days"][0]["id"] != original["days"][0]["id"]
+    assert persisted["days"][0]["slots"][0]["id"] != original["days"][0]["slots"][0]["id"]
     assert (
-        copied.json()["days"][0]["slots"][0]["prescriptions"]
+        persisted["days"][0]["slots"][0]["prescriptions"]
         == original["days"][0]["slots"][0]["prescriptions"]
     )

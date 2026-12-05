@@ -1,4 +1,4 @@
-from uuid import uuid4
+from uuid import UUID
 
 import pytest
 from httpx import AsyncClient
@@ -35,7 +35,7 @@ async def test_openapi_has_unique_operations_and_named_problem_contracts(
         assert "application/problem+json" in create["responses"][status]["content"]
     invalid = create["responses"]["422"]["content"]["application/problem+json"]["schema"]
     assert set(invalid["discriminator"]["mapping"]) == {"invalid_input", "request_validation_error"}
-    missing = await client.get(f"/api/v1/plans/{uuid4()}")
+    missing = await client.get(f"/api/v1/plans/{UUID(int=20)}")
     assert missing.status_code == 404
     assert missing.json()["code"] == "not_found"
     assert missing.json()["type"] == "urn:trainingos:problem/not_found"

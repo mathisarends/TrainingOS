@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
-from uuid import uuid4
+from uuid import UUID
 
 import pytest
 
@@ -15,8 +15,8 @@ pytestmark = pytest.mark.unit
 def test_timer_uses_absolute_deadline_and_completion_clears_it() -> None:
     now = datetime(2026, 10, 25, 12, tzinfo=UTC)
     slot = TrainingSessionSlot(
-        id=uuid4(),
-        exercise_id=uuid4(),
+        id=UUID(int=20),
+        exercise_id=UUID(int=21),
         exercise_name="Squat",
         category=Category.SQUAT,
         main=True,
@@ -24,16 +24,19 @@ def test_timer_uses_absolute_deadline_and_completion_clears_it() -> None:
         prescription=ExerciseTargets(week=1, sets=3, reps=5, target_rpe=D(8)),
     )
     session = TrainingSession(
-        user_id=uuid4(),
-        plan_id=uuid4(),
+        id=UUID(int=10),
+        user_id=UUID(int=22),
+        plan_id=UUID(int=23),
         plan_title="Plan",
-        day_id=uuid4(),
+        day_id=UUID(int=24),
         day_name="A",
         week=1,
         slots=(slot,),
         started_at=now,
     )
-    session.record(slot_id=slot.id, weight_kg=D(100), reps=5, rpe=D(8), now=now)
+    session.record(
+        set_id=UUID(int=11), slot_id=slot.id, weight_kg=D(100), reps=5, rpe=D(8), now=now
+    )
     assert session.rest_ends_at == now + timedelta(seconds=180)
     with pytest.raises(Conflict):
         session.skip(slot_id=slot.id, skipped=True)
@@ -48,10 +51,11 @@ def test_session_correction_rejects_invalid_or_future_time(
 ) -> None:
     now = datetime(2026, 10, 25, 12, tzinfo=UTC)
     session = TrainingSession(
-        user_id=uuid4(),
-        plan_id=uuid4(),
+        id=UUID(int=10),
+        user_id=UUID(int=25),
+        plan_id=UUID(int=26),
         plan_title="Plan",
-        day_id=uuid4(),
+        day_id=UUID(int=27),
         day_name="A",
         week=1,
         slots=(),
