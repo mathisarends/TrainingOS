@@ -53,9 +53,28 @@ class TrainingSessionService:
             raise NotFound
         return training_session
 
-    async def list(self, *, user_id: UUID, offset: int, limit: int) -> list[TrainingSession]:
-        training_sessions = await self._training_sessions.list(user_id=user_id)
-        return list(reversed(training_sessions))[offset : offset + limit]
+    async def list(
+        self,
+        *,
+        user_id: UUID,
+        offset: int,
+        limit: int,
+        started_from: datetime | None = None,
+        started_before: datetime | None = None,
+    ) -> list[TrainingSession]:
+        if (
+            started_from is not None
+            and started_before is not None
+            and started_from >= started_before
+        ):
+            raise InvalidInput("Start of history window must precede its end")
+        return await self._training_sessions.page(
+            user_id=user_id,
+            offset=offset,
+            limit=limit,
+            started_from=started_from,
+            started_before=started_before,
+        )
 
     async def start(
         self, *, user_id: UUID, plan_id: UUID, day_id: UUID, week: int

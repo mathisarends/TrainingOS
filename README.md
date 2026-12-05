@@ -443,6 +443,14 @@ counts explicitly edited later-week prescriptions that applying it will replace.
 Edits made before manual edit tracking was introduced have unknown provenance and
 are excluded from that count.
 
+The session list accepts optional `started_from` (inclusive) and `started_before`
+(exclusive) instants with timezone offsets. A calendar can request the interval
+between two local month boundaries. Filtering and newest-first pagination run
+in SQL. Migration `0007` indexes this lookup and restores UTC lookup timestamps
+for older SQLite records using the captured offsets. The plan calendar estimates
+a day's duration from completed earlier weeks of the same training day. It returns
+null until there is an observed duration.
+
 Week 1 spans seven days beginning at the plan's start date; weekday offsets wrap
 within it. Recommendations use the latest preceding performance of the same slot
 with matching prescribed reps. e1RM rounds upward; backoff rounds half up to the

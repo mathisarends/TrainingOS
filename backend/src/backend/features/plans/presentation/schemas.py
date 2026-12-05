@@ -118,6 +118,7 @@ class ScheduledTrainingResponse(Schema):
     scheduled_date: date
     training_session_id: UUID | None
     completed: bool
+    estimated_duration_seconds: int | None
 
 
 class PlanCalendarResponse(Schema):

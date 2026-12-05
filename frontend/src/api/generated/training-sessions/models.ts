@@ -279,4 +279,12 @@ export type ListTrainingSessionsParams = {
    * @maximum 100
    */
   limit?: number;
+  /**
+   * Inclusive start instant
+   */
+  started_from?: string | null;
+  /**
+   * Exclusive end instant
+   */
+  started_before?: string | null;
 };

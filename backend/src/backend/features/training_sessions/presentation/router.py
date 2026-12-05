@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import Query
 from fastapi_canon import APIRouter, Inject
+from pydantic import AwareDatetime
 
 from backend.features.auth.presentation import CurrentUser
 from backend.features.effort.domain import effort_to_rpe
@@ -54,9 +55,19 @@ async def list_training_sessions(
     training_session_service: Inject[TrainingSessionService],
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    started_from: Annotated[
+        AwareDatetime | None, Query(description="Inclusive start instant")
+    ] = None,
+    started_before: Annotated[
+        AwareDatetime | None, Query(description="Exclusive end instant")
+    ] = None,
 ) -> TrainingSessionListResponse:
     training_sessions = await training_session_service.list(
-        user_id=user.id, offset=offset, limit=limit
+        user_id=user.id,
+        offset=offset,
+        limit=limit,
+        started_from=started_from,
+        started_before=started_before,
     )
     return to_list_response(training_sessions, user.preferences)
 
