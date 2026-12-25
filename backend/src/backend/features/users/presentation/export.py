@@ -1,7 +1,9 @@
 from typing import Literal
 
-from backend.features.exercises.presentation.mapper import to_defaults_response
-from backend.features.exercises.presentation.mapper import to_response as exercise_response
+from backend.features.exercises.presentation.mapper import (
+    to_defaults_response,
+    to_response as exercise_response,
+)
 from backend.features.exercises.presentation.schemas import (
     CategoryDefaultsResponse,
     ExerciseResponse,

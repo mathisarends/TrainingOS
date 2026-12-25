@@ -38,18 +38,20 @@ async def test_failed_request_rolls_back_already_flushed_writes(
         Feature(name="scope-probe", routers=[router]),
         provider_overrides=(GoogleTestProvider,),
     )
-    async with application.router.lifespan_context(application):
-        async with httpx.AsyncClient(
+    async with (
+        application.router.lifespan_context(application),
+        httpx.AsyncClient(
             transport=httpx.ASGITransport(app=application),
             base_url="http://test",
             headers={"Origin": "http://localhost:5173"},
-        ) as browser:
-            await sign_in(browser)
-            before = (await browser.get("/api/v1/exercises")).json()
-            failed = await browser.post(
-                "/api/v1/scope-probe", params={"fail_in_handler": str(fail_in_handler).lower()}
-            )
-            assert failed.status_code == status
-            assert failed.headers["Content-Type"] == "application/problem+json"
-            assert failed.json()["code"] == code
-            assert (await browser.get("/api/v1/exercises")).json() == before
+        ) as browser,
+    ):
+        await sign_in(browser)
+        before = (await browser.get("/api/v1/exercises")).json()
+        failed = await browser.post(
+            "/api/v1/scope-probe", params={"fail_in_handler": str(fail_in_handler).lower()}
+        )
+        assert failed.status_code == status
+        assert failed.headers["Content-Type"] == "application/problem+json"
+        assert failed.json()["code"] == code
+        assert (await browser.get("/api/v1/exercises")).json() == before

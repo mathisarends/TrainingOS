@@ -11,9 +11,9 @@ from .errors import (
 
 __all__ = [
     "Aggregate",
-    "Entity",
     "AuthenticationRequired",
     "Conflict",
+    "Entity",
     "Forbidden",
     "InvalidInput",
     "NotFound",

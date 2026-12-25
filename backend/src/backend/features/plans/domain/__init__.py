@@ -5,8 +5,8 @@ from .targets import ExerciseTargets
 __all__ = [
     "ExerciseTargets",
     "Plan",
-    "PlannedExercise",
     "PlanRepository",
     "PlanStatus",
+    "PlannedExercise",
     "TrainingDay",
 ]

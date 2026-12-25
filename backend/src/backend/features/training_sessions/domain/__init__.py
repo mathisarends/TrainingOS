@@ -3,11 +3,11 @@ from .repository import SessionReference, TrainingSessionRepository
 from .weights import backoff, e1rm
 
 __all__ = [
-    "backoff",
-    "e1rm",
+    "SessionReference",
     "TrainingSession",
+    "TrainingSessionRepository",
     "TrainingSessionSlot",
     "WorkSet",
-    "TrainingSessionRepository",
-    "SessionReference",
+    "backoff",
+    "e1rm",
 ]
