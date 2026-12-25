@@ -25,7 +25,7 @@ def google_transport(
 ) -> httpx.MockTransport:
     now = int(
         time.time()
-    )  # smelt: ignore[TST011] -- PyJWT checks token expiry against the system clock.
+    )  # smelt: ignore[tests/nondeterministic-data] -- PyJWT checks token expiry against the system clock.
     claims = {
         "iss": "https://accounts.google.com",
         "aud": "client-id",

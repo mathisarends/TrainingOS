@@ -8,7 +8,7 @@ from backend.features.effort.domain import effort_to_rpe
 from backend.features.exercises.application import ExerciseService
 from backend.features.exercises.domain import Category, CategoryDefaults
 from backend.features.users.domain import EffortScale
-from backend.platform.api.router import protected_errors
+from backend.platform.api import protected_errors
 
 from .mapper import to_defaults_response, to_list_response, to_response
 from .schemas import (

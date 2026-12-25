@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi_canon.integrations.database import AlembicMigrations
 from fastapi_canon.integrations.database.database import installed_database
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from backend.app import create_app
 from tests.fakes import GoogleTestProvider
@@ -25,7 +25,7 @@ def database_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[st
     postgres_url = os.environ.get("TRAININGOS_TEST_POSTGRES_URL")
     database_name = (
         "trainingos_test_" + uuid4().hex
-    )  # smelt: ignore[TST011] -- Parallel tests need isolated database names.
+    )  # smelt: ignore[tests/nondeterministic-data] -- Parallel tests need isolated database names.
     if postgres_url:
         parsed = make_url(postgres_url)
         if parsed.database is None or "test" not in parsed.database:
@@ -77,6 +77,13 @@ async def database_migrations(
 ) -> AsyncIterator[tuple[AlembicMigrations, AsyncEngine]]:
     async with _open_migrations() as target:
         yield target
+
+
+@pytest.fixture
+async def database_engine(database_url: str) -> AsyncIterator[AsyncEngine]:
+    engine = create_async_engine(database_url)
+    yield engine
+    await engine.dispose()
 
 
 @pytest.fixture

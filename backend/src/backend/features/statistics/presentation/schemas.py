@@ -1,7 +1,7 @@
 from datetime import date
 
 from backend.features.statistics.domain import Adherence, PersonalRecord, WeeklyVolume
-from backend.platform.api.schema import Schema
+from backend.platform.api import Schema
 
 
 class StatisticsResponse(Schema):

@@ -4,7 +4,7 @@ from fastapi_canon import APIRouter, Inject
 from backend.features.auth.presentation import AuthCookies, CurrentUser
 from backend.features.users.application import UserService
 from backend.features.users.domain import Preferences
-from backend.platform.api.router import protected_errors
+from backend.platform.api import protected_errors
 
 from .export import AccountExportResponse, to_export_response
 from .mapper import to_response

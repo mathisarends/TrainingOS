@@ -1,4 +1,4 @@
-version: 2
+version: 5
 project:
   workspace: uv
   exclude:
@@ -17,56 +17,56 @@ tests:
   # Alembic loads numbered revisions by path, outside Smelt's importable modules.
   mirror_exclude: ['**/platform/database/alembic/versions/test_0*.py']
   forbidden_mock_paths: ["**/tests/features/*/domain/**"]
-suppressions:
-  require_reason: true
 style:
   imports: {style: relative, max_relative_level: 1}
   reexports: all
   forbidden_names: [utils, helpers, misc]
   str_enum_values: explicit
+ignore:
+  - rule: meta/uncovered-package-facade
+    paths: [backend/src/backend/features/users/infrastructure/__init__.py]
+    reason: Callers import the tables, the mapper or the provider without loading the others.
 rules:
-  architecture/layer-boundary: error
-  architecture/cross-feature-import: error
-  architecture/forbidden-third-party-import: error
-  architecture/undeclared-member-dependency: error
-  architecture/import-cycle: error
-  architecture/shared-imports-feature: error
-  architecture/composition-root-leak: error
-  architecture/uncovered-source: error
-  architecture/non-public-module-import: error
-  architecture/missing-required-module: error
-  layout/definition-order: error
-  layout/forbidden-module-name: error
-  layout/reexport-only-module: error
-  visibility/misplaced-dunder-all: error
-  visibility/foreign-private-access: error
-  visibility/deep-package-reexport: error
-  visibility/foreign-package-reexport: error
-  modeling/str-enum-value-convention: error
-  modeling/mutable-field-in-frozen-dataclass: error
-  complexity/duplicate-function: error
-  complexity/forbidden-nested-conditional: error
-  idioms/bundled-instance-assignment: error
-  architecture/missing-facade-export: error
-  imports/forbidden-import-style: error
-  imports/prefer-package-import: error
-  visibility/reexport-convention: error
-  tests/misplaced-test: error
-  tests/private-access: error
-  tests/forbidden-mock: error
-  tests/string-patch-target: error
-  tests/excess-patches: {severity: error, max: 2}
-  tests/missing-outcome-check: error
-  tests/vacuous-assertion: error
-  tests/unbounded-wait: error
-  tests/independent-case-loop: error
-  tests/missing-await-assertion: error
-  tests/nondeterministic-data: error
-  tests/missing-mirror-test: hint
-  tests/missing-skip-reason: error
-  tests/duplicate-test-double: error
-  tests/missing-mock-spec: error
-  tests/duplicate-fixture-name: error
-  tests/parameter-dependent-branch: error
-  tests/inline-cleanup: hint
-  meta/missing-tool-suppression-reason: warning
+  architecture/forbidden-layer-dependency: on
+  architecture/cross-feature-import: on
+  architecture/undeclared-member-dependency: on
+  architecture/import-cycle: on
+  architecture/shared-imports-feature: on
+  architecture/composition-root-leak: on
+  architecture/uncovered-source: on
+  api/forbidden-module-import: on
+  api/missing-required-module: on
+  layout/definition-order: on
+  layout/module-name-convention: on
+  api/reexport-only-module: on
+  api/misplaced-dunder-all: on
+  visibility/foreign-private-access: on
+  api/deep-reexport: on
+  api/foreign-reexport: on
+  modeling/str-enum-value-convention: on
+  modeling/mutable-field-in-frozen-dataclass: on
+  complexity/duplicate-function: on
+  complexity/forbidden-nested-conditional: on
+  idioms/bundled-instance-assignment: on
+  api/missing-facade-export: on
+  layout/import-style-convention: on
+  api/prefer-facade-import: on
+  api/reexport-convention: on
+  tests/misplaced-test: on
+  tests/private-access: on
+  tests/forbidden-mock: on
+  tests/string-patch-target: on
+  tests/excess-patches: {state: on, max: 2}
+  tests/missing-outcome-check: on
+  tests/vacuous-assertion: on
+  tests/unbounded-wait: on
+  tests/independent-case-loop: on
+  tests/missing-await-assertion: on
+  tests/nondeterministic-data: on
+  tests/missing-skip-reason: on
+  tests/duplicate-test-double: on
+  tests/missing-mock-spec: on
+  tests/fixture-shadowing: on
+  tests/parameter-dependent-branch: on
+  tests/inline-cleanup: on
+  meta/missing-tool-suppression-reason: on

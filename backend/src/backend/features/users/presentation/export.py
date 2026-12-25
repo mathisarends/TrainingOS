@@ -13,7 +13,7 @@ from backend.features.training_sessions.presentation.mapper import (
 )
 from backend.features.training_sessions.presentation.schemas import TrainingSessionResponse
 from backend.features.users.application import AccountExport
-from backend.platform.api.schema import Schema
+from backend.platform.api import Schema
 
 from .mapper import to_response
 from .schemas import UserResponse

@@ -7,7 +7,7 @@ from fastapi_canon import APIRouter, Inject
 from backend.features.auth.application import AuthService, GoogleAuthService
 from backend.features.users.presentation.mapper import to_response
 from backend.features.users.presentation.schemas import UserResponse
-from backend.platform.api.errors import (
+from backend.platform.api import (
     authentication_required,
     conflict,
     forbidden,

@@ -9,7 +9,7 @@ from backend.features.auth.presentation import CurrentUser
 from backend.features.effort.domain import effort_to_rpe
 from backend.features.training_sessions.application import TrainingSessionService
 from backend.features.users.domain import EffortScale
-from backend.platform.api.router import protected_errors
+from backend.platform.api import protected_errors
 
 from .mapper import to_feedback_response, to_guidance_response, to_list_response, to_response
 from .schemas import (
