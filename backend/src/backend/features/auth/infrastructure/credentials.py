@@ -24,7 +24,6 @@ class SqlCredentialRepository(CredentialRepository):
         return row.email if row else None
 
     async def find(self, *, email: str) -> PasswordCredential | None:
-        # Authentication lookup precedes an owner identity; email is uniquely indexed.
         row = (
             await self._session.exec(
                 select(PasswordCredentialRow).where(col(PasswordCredentialRow.email) == email)

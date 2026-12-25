@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Query, Request, Response
+from fastapi import Depends, Query, Request, Response
 from fastapi.responses import RedirectResponse
 from fastapi_canon import APIRouter, Inject
 
@@ -18,7 +18,7 @@ from backend.platform.api import (
 from backend.settings import AppSettings
 
 from .cookies import AuthCookies
-from .dependencies import CurrentUser
+from .dependencies import CurrentUser, get_current_user
 from .schemas import CredentialsRequest
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -32,6 +32,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     raises=[authentication_required, conflict, invalid_input, forbidden, rate_limited],
 )
 async def register(
+    *,
     body: CredentialsRequest,
     request: Request,
     response: Response,
@@ -57,6 +58,7 @@ async def register(
     raises=[authentication_required, forbidden, invalid_input, rate_limited],
 )
 async def login(
+    *,
     body: CredentialsRequest,
     request: Request,
     response: Response,
@@ -99,6 +101,7 @@ async def google_login(
     responses={303: {"description": "Browser sign-in redirects to the configured frontend"}},
 )
 async def google_callback(
+    *,
     request: Request,
     response: Response,
     auth_service: Inject[AuthService],
@@ -111,9 +114,7 @@ async def google_callback(
     signed_in = await google_auth.google_callback(
         code=code, state=state, expected_state=auth_cookies.oauth_state(request)
     )
-    # Replacing a browser login revokes the old application session.
     await auth_service.logout(token=auth_cookies.token(request))
-    # Browser navigations return to a fixed, trusted origin; API clients retain JSON.
     if "text/html" in request.headers.get("accept", ""):
         redirect = RedirectResponse(settings.frontend_url, status_code=303)
         auth_cookies.set_session(redirect, signed_in.token)
@@ -142,10 +143,10 @@ async def me(user: CurrentUser, response: Response) -> UserResponse:
     status_code=204,
     response_model=None,
     raises=[authentication_required, forbidden, invalid_input],
+    dependencies=[Depends(get_current_user)],
 )
 async def logout(
     request: Request,
-    user: CurrentUser,
     auth_service: Inject[AuthService],
     auth_cookies: Inject[AuthCookies],
 ) -> Response:

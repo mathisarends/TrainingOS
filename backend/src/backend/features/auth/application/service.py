@@ -95,7 +95,6 @@ class AuthService:
         login_session = await self._auth.get_session(token_hash=token_hash(token))
         if login_session is None or login_session.expires_at <= datetime.now(UTC):
             raise AuthenticationRequired
-        # Serialize owner mutations, including active-plan transitions and account deletion.
         user = await self._users.get(user_id=login_session.user_id, lock=True)
         if user is None:
             raise AuthenticationRequired

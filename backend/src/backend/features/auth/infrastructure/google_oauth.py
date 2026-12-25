@@ -1,8 +1,3 @@
-"""Adapted from Maximus' GoogleOAuthClient: server-side code exchange and identity port.
-
-TrainingOS additionally binds the authorization code with PKCE and validates the OIDC nonce.
-"""
-
 import base64
 import hashlib
 import hmac
@@ -16,6 +11,8 @@ from pydantic import BaseModel, Field
 from backend.features.auth.domain import ExternalIdentity, IdentityProvider
 from backend.settings import AppSettings
 from backend.shared import AuthenticationRequired, ProviderUnavailable
+
+_SIGNING_KEYS_LIFETIME_SECONDS = 3600
 
 
 class GoogleTokenResponse(BaseModel):
@@ -115,5 +112,5 @@ class GoogleOAuthClient(IdentityProvider):
             response = await self._http.get("https://www.googleapis.com/oauth2/v3/certs")
             response.raise_for_status()
             self._keys = jwt.PyJWKSet.from_dict(response.json())
-            self._keys_until = time.monotonic() + 3600
+            self._keys_until = time.monotonic() + _SIGNING_KEYS_LIFETIME_SECONDS
         return self._keys

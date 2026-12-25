@@ -7,8 +7,6 @@ from backend.shared import RateLimited
 
 
 class InMemoryCredentialThrottle(CredentialThrottle):
-    """Bounded per-process protection; deployments can add a shared edge limit."""
-
     def __init__(self) -> None:
         self._attempts: dict[str, deque[float]] = {}
         self._lock = asyncio.Lock()

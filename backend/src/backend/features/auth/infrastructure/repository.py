@@ -18,10 +18,6 @@ from backend.features.users.infrastructure.mapper import user_to_row
 from .orm import AttemptRow, IdentityRow, LoginRow
 
 
-def aware(value: datetime) -> datetime:
-    return value.replace(tzinfo=UTC) if value.tzinfo is None else value
-
-
 class SqlAuthRepository(AuthRepository):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -54,7 +50,6 @@ class SqlAuthRepository(AuthRepository):
         ).one_or_none()
         if row is None:
             return None
-        # DELETE RETURNING makes consumption single-use on both PostgreSQL and SQLite.
         removed = await self._session.exec(
             delete(AttemptRow)
             .where(col(AttemptRow.state_hash) == state_hash)
@@ -66,7 +61,7 @@ class SqlAuthRepository(AuthRepository):
             state_hash=row.state_hash,
             verifier=row.verifier,
             nonce=row.nonce,
-            expires_at=aware(row.expires_at),
+            expires_at=_aware(row.expires_at),
         )
 
     async def resolve_identity(self, *, identity: ExternalIdentity, candidate_id: UUID) -> UUID:
@@ -113,7 +108,7 @@ class SqlAuthRepository(AuthRepository):
             LoginSession(
                 token_hash=row.token_hash,
                 user_id=row.user_id,
-                expires_at=aware(row.expires_at),
+                expires_at=_aware(row.expires_at),
             )
             if row
             else None
@@ -121,3 +116,7 @@ class SqlAuthRepository(AuthRepository):
 
     async def revoke(self, *, token_hash: str) -> None:
         await self._session.exec(delete(LoginRow).where(col(LoginRow.token_hash) == token_hash))
+
+
+def _aware(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value
