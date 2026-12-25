@@ -31,16 +31,39 @@ def prescription_response(
 
 
 def to_calendar_response(calendar: PlanCalendar, preferences: Preferences) -> PlanCalendarResponse:
+    occurrences = [
+        ScheduledTrainingResponse.model_validate(item, from_attributes=True)
+        for item in calendar.occurrences
+    ]
     return PlanCalendarResponse(
-        plan=to_response(calendar.plan, preferences),
-        occurrences=[
-            ScheduledTrainingResponse.model_validate(item, from_attributes=True)
-            for item in calendar.occurrences
-        ],
+        plan=to_response(calendar.plan, preferences), occurrences=occurrences
     )
 
 
 def to_response(plan: Plan, preferences: Preferences) -> PlanResponse:
+    days = [
+        DayResponse(
+            id=day.id,
+            name=day.name,
+            weekday=day.weekday,
+            slots=[
+                SlotResponse(
+                    id=exercise.id,
+                    exercise_id=exercise.exercise_id,
+                    exercise_name=exercise.exercise_name,
+                    catalog_key=exercise.catalog_key,
+                    category=exercise.category,
+                    main=exercise.main,
+                    rest_seconds=exercise.rest_seconds,
+                    prescriptions=[
+                        prescription_response(item, preferences) for item in exercise.weekly_targets
+                    ],
+                )
+                for exercise in day.exercises
+            ],
+        )
+        for day in plan.days
+    ]
     return PlanResponse(
         id=plan.id,
         title=plan.title,
@@ -52,35 +75,13 @@ def to_response(plan: Plan, preferences: Preferences) -> PlanResponse:
         ended_on=plan.ended_on,
         progression_increment=plan.progression_increment,
         deload=plan.deload,
-        days=[
-            DayResponse(
-                id=day.id,
-                name=day.name,
-                weekday=day.weekday,
-                slots=[
-                    SlotResponse(
-                        id=exercise.id,
-                        exercise_id=exercise.exercise_id,
-                        exercise_name=exercise.exercise_name,
-                        catalog_key=exercise.catalog_key,
-                        category=exercise.category,
-                        main=exercise.main,
-                        rest_seconds=exercise.rest_seconds,
-                        prescriptions=[
-                            prescription_response(item, preferences)
-                            for item in exercise.weekly_targets
-                        ],
-                    )
-                    for exercise in day.exercises
-                ],
-            )
-            for day in plan.days
-        ],
+        days=days,
     )
 
 
 def to_list_response(plans: list[Plan], preferences: Preferences) -> PlanListResponse:
-    return PlanListResponse(items=[to_response(plan, preferences) for plan in plans])
+    items = [to_response(plan, preferences) for plan in plans]
+    return PlanListResponse(items=items)
 
 
 def to_next_response(training: NextTraining | None) -> NextTrainingResponse:

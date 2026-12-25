@@ -58,15 +58,20 @@ class UserService:
         user = await self._users.get(user_id=user_id)
         if user is None:
             raise NotFound
+        exercises = await self._exercises.list(user_id=user_id)
+        plans = await self._plans.list(user_id=user_id)
+        training_sessions = await self._training_sessions.list(user_id=user_id)
+        identities = await self._auth.identities(user_id=user_id)
+        shared_templates = await self._plans.templates(user_id=user_id)
+        stored_defaults = await self._exercises.list_defaults(user_id=user_id)
+        login_email = await self._credentials.login_email(user_id=user_id)
         return AccountExport(
             user=user,
-            exercises=tuple(await self._exercises.list(user_id=user_id)),
-            plans=tuple(await self._plans.list(user_id=user_id)),
-            training_sessions=tuple(await self._training_sessions.list(user_id=user_id)),
-            identities=tuple(await self._auth.identities(user_id=user_id)),
-            shared_templates=tuple(await self._plans.templates(user_id=user_id)),
-            category_defaults=tuple(
-                resolve_defaults(await self._exercises.list_defaults(user_id=user_id))
-            ),
-            login_email=await self._credentials.login_email(user_id=user_id),
+            exercises=tuple(exercises),
+            plans=tuple(plans),
+            training_sessions=tuple(training_sessions),
+            identities=tuple(identities),
+            shared_templates=tuple(shared_templates),
+            category_defaults=tuple(resolve_defaults(stored_defaults)),
+            login_email=login_email,
         )

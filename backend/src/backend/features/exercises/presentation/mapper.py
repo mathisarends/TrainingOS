@@ -32,4 +32,5 @@ def to_response(exercise: Exercise) -> ExerciseResponse:
 
 
 def to_list_response(exercises: list[Exercise]) -> ExerciseListResponse:
-    return ExerciseListResponse(items=[to_response(exercise) for exercise in exercises])
+    items = [to_response(exercise) for exercise in exercises]
+    return ExerciseListResponse(items=items)
