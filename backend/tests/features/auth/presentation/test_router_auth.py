@@ -114,7 +114,6 @@ async def test_browser_callback_redirects_with_a_committed_session(app: FastAPI)
         assert completed.headers["location"] == "http://localhost:5173"
         assert completed.headers["cache-control"] == "no-store"
         assert "trainingos_oauth_state" not in browser.cookies
-        # Observe persistence after the callback request scope has committed.
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app),
             base_url="http://test",

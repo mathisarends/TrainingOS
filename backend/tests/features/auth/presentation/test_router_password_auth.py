@@ -35,7 +35,6 @@ async def test_register_persists_credentials_catalog_and_cookie_after_request_sc
         assert "SameSite=lax" in response.headers["set-cookie"]
         assert "password" not in response.text and "token" not in response.text
         cookie = first.cookies
-    # The producer request and client are closed before observing persistence.
     async with browser(app) as restored:
         restored.cookies.update(cookie)
         assert (await restored.get("/api/v1/auth/me")).json()["id"] == user_id
@@ -111,10 +110,10 @@ async def test_duplicate_registration_keeps_existing_account_and_catalog(
 @pytest.mark.parametrize(
     "updates",
     [
-        {"email": "invalid"},
-        {"password": "short"},
-        {"password": "s" * 129},
-        {"unknown": "unexpected"},
+        pytest.param({"email": "invalid"}, id="invalid-email"),
+        pytest.param({"password": "short"}, id="short-password"),
+        pytest.param({"password": "s" * 129}, id="long-password"),
+        pytest.param({"unknown": "unexpected"}, id="unknown-field"),
     ],
 )
 async def test_invalid_registration_returns_safe_validation_errors(

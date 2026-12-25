@@ -41,7 +41,14 @@ async def test_openapi_has_unique_operations_and_named_problem_contracts(
     assert missing.json()["type"] == "urn:trainingos:problem/not_found"
 
 
-@pytest.mark.parametrize("updates", [{"weeks": 0}, {"title": " "}, {"unknown": True}])
+@pytest.mark.parametrize(
+    "updates",
+    [
+        pytest.param({"weeks": 0}, id="no-weeks"),
+        pytest.param({"title": " "}, id="blank-title"),
+        pytest.param({"unknown": True}, id="unknown-field"),
+    ],
+)
 async def test_invalid_payload_does_not_mutate_plan_list(
     client: AsyncClient, updates: dict
 ) -> None:

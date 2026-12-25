@@ -24,7 +24,6 @@ async def test_defaults_persist_across_requests_are_owned_and_exported(
     request = {"rest_seconds": 300, "sets": 5, "reps": 4, "target_effort": "9"}
     saved = await client.put(f"{URL}/squat", json=request)
     assert saved.status_code == 200, saved.text
-    # Each HTTP call closes its producing function scope before the next read.
     reloaded = (await client.get(URL)).json()["items"]
     persisted = next(item for item in reloaded if item["category"] == "squat")
     assert persisted | {

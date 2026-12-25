@@ -12,11 +12,11 @@ from fastapi import FastAPI
 from fastapi_canon.integrations.database import AlembicMigrations
 from fastapi_canon.integrations.database.database import installed_database
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from backend.app import create_app
 from tests.fakes import GoogleTestProvider
-from tests.support import sign_in
+from tests.support import open_engine, sign_in
 
 
 @pytest.fixture
@@ -81,9 +81,8 @@ async def database_migrations(
 
 @pytest.fixture
 async def database_engine(database_url: str) -> AsyncIterator[AsyncEngine]:
-    engine = create_async_engine(database_url)
-    yield engine
-    await engine.dispose()
+    async with open_engine(database_url) as engine:
+        yield engine
 
 
 @pytest.fixture
