@@ -9,7 +9,7 @@ from backend.features.training_sessions.domain import TrainingSession, e1rm
 from backend.features.users.domain import Preferences
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PersonalRecord:
     exercise_id: UUID
     exercise_name: str
@@ -24,17 +24,23 @@ class PersonalRecord:
     gain_kg: Decimal | None
 
 
+@dataclass(frozen=True, slots=True)
+class RecordHistory:
+    baseline: tuple[PersonalRecord, ...]
+    records: tuple[PersonalRecord, ...]
+
+
 def personal_records(
+    *,
     sessions: list[TrainingSession],
     main_ids: set[UUID],
     preferences: Preferences,
     start: date,
     zone: ZoneInfo,
-) -> tuple[tuple[PersonalRecord, ...], tuple[PersonalRecord, ...]]:
+) -> RecordHistory:
     best: dict[UUID, PersonalRecord] = {}
     baseline: dict[UUID, PersonalRecord] = {}
     records: list[PersonalRecord] = []
-    # Corrected timestamps may carry different UTC offsets. Compare actual instants.
     for session in sorted(sessions, key=lambda item: (item.started_at, item.id)):
         winners: dict[UUID, PersonalRecord] = {}
         for slot in session.slots:
@@ -69,4 +75,4 @@ def personal_records(
             baseline.update(winners)
         else:
             records.extend(winners.values())
-    return tuple(baseline.values()), tuple(records)
+    return RecordHistory(baseline=tuple(baseline.values()), records=tuple(records))

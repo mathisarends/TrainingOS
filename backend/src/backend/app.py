@@ -6,15 +6,15 @@ from .composition import create_composition
 from .platform.api import HealthResponse
 from .settings import AppSettings
 
-system_router = APIRouter(tags=["system"])
+router = APIRouter(tags=["system"])
 
 
-@system_router.get("/health", operation_id="get_health", status_code=200)
+@router.get("/health", operation_id="get_health", status_code=200)
 async def health() -> HealthResponse:
     return HealthResponse()
 
 
-def create_app(
+def create_app(  # smelt: ignore[visibility/prefer-private-symbol] -- Tests build their own application.  # noqa: E501
     *extra_features: Feature, provider_overrides: tuple[type[Provider], ...] = ()
 ) -> FastAPI:
     settings = AppSettings()
@@ -24,7 +24,7 @@ def create_app(
         summary="Plan, record and progressively overload strength training.",
     )
 
-    application.include_router(system_router)
+    application.include_router(router)
     composition = create_composition(settings, *extra_features)
     if provider_overrides:
         composition = composition.override(*provider_overrides)

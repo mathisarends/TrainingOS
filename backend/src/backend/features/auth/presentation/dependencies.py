@@ -16,4 +16,4 @@ async def get_current_user(
     return await auth_service.current(token=auth_cookies.token(request))
 
 
-CurrentUser = Annotated[User, Depends(get_current_user)]
+type CurrentUser = Annotated[User, Depends(get_current_user)]

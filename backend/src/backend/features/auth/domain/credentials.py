@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PasswordCredential:
     user_id: UUID
     email: str
@@ -15,7 +15,9 @@ class CredentialRepository(ABC):
     async def login_email(self, *, user_id: UUID) -> str | None: ...
 
     @abstractmethod
-    async def find(self, *, email: str) -> PasswordCredential | None: ...
+    async def find(self, *, email: str) -> PasswordCredential | None:
+        """Look up by email alone because no owner is known before authentication."""
+        ...
 
     @abstractmethod
     async def register(self, *, credential: PasswordCredential) -> bool: ...

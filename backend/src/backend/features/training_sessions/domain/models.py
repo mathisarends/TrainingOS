@@ -9,7 +9,7 @@ from backend.features.plans.domain import ExerciseTargets
 from backend.shared import Aggregate, Conflict, InvalidInput, NotFound
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class WorkSet:
     id: UUID
     weight_kg: Decimal
@@ -23,7 +23,7 @@ class WorkSet:
         validate_rpe(self.rpe)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class TrainingSessionSlot:
     id: UUID
     exercise_id: UUID
@@ -38,7 +38,7 @@ class TrainingSessionSlot:
 
 
 class TrainingSession(Aggregate):
-    def __init__(
+    def __init__(  # smelt: ignore[complexity/excess-constructor-parameters] -- Storage restores every field by name.  # noqa: E501
         self,
         *,
         user_id: UUID,
@@ -61,7 +61,7 @@ class TrainingSession(Aggregate):
         self._day_name = day_name
         self._week = week
         self._slots = slots
-        self._started_at = started_at or datetime.now(UTC)
+        self._started_at = datetime.now(UTC) if started_at is None else started_at
         self._ended_at = ended_at
         self._rest_ends_at = rest_ends_at
 
@@ -108,6 +108,9 @@ class TrainingSession(Aggregate):
     @property
     def duration_seconds(self) -> int | None:
         return int((self.ended_at - self.started_at).total_seconds()) if self.ended_at else None
+
+    def includes(self, exercise_id: UUID) -> bool:
+        return any(slot.exercise_id == exercise_id for slot in self.slots)
 
     def slot(self, slot_id: UUID) -> TrainingSessionSlot:
         for slot in self.slots:

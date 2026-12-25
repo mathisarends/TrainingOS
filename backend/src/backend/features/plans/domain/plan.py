@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal
 from enum import StrEnum
+from typing import Self
 from uuid import UUID
 
 from backend.features.exercises.domain import CatalogKey, Category
@@ -20,7 +21,7 @@ class PlanStatus(StrEnum):
     ARCHIVED = "archived"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PlannedExercise:
     id: UUID
     exercise_id: UUID
@@ -39,16 +40,26 @@ class PlannedExercise:
         raise Conflict("A prescription is missing for this week")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class TrainingDay:
     id: UUID
     name: str
     weekday: int
     exercises: tuple[PlannedExercise, ...] = ()
 
+    def includes(self, exercise_id: UUID) -> bool:
+        return any(exercise.exercise_id == exercise_id for exercise in self.exercises)
+
+
+@dataclass(frozen=True, slots=True)
+class ScheduledDay:
+    week: int
+    day: TrainingDay
+    date: date
+
 
 class Plan(Aggregate):
-    def __init__(
+    def __init__(  # smelt: ignore[complexity/excess-constructor-parameters] -- Storage restores every field by name.  # noqa: E501
         self,
         *,
         user_id: UUID,
@@ -66,7 +77,7 @@ class Plan(Aggregate):
     ) -> None:
         super().__init__(id=id)
         if not 1 <= weeks <= 104 or not days:
-            raise InvalidInput("A plan needs 1–104 weeks and at least one training day")
+            raise InvalidInput("A plan needs 1 to 104 weeks and at least one training day")
         self._user_id = user_id
         self._title = title
         self._start_date = start_date
@@ -119,7 +130,7 @@ class Plan(Aggregate):
     def deload(self) -> bool:
         return self._deload
 
-    def schedule(self) -> Iterator[tuple[int, TrainingDay, date]]:
+    def schedule(self) -> Iterator[ScheduledDay]:
         days = sorted(self.days, key=lambda day: (day.weekday - self.start_date.weekday()) % 7)
         for week in range(1, self.weeks + 1):
             for day in days:
@@ -128,7 +139,10 @@ class Plan(Aggregate):
                     scheduled_date = self.start_date + timedelta(days=offset)
                 except OverflowError as exc:
                     raise InvalidInput("Schedule exceeds supported calendar dates") from exc
-                yield week, day, scheduled_date
+                yield ScheduledDay(week=week, day=day, date=scheduled_date)
+
+    def includes(self, exercise_id: UUID) -> bool:
+        return any(day.includes(exercise_id) for day in self.days)
 
     def day(self, day_id: UUID) -> TrainingDay:
         for day in self.days:
@@ -177,15 +191,14 @@ class Plan(Aggregate):
         self, *, day_id: UUID, planned_exercise_id: UUID, rest_seconds: int | None
     ) -> None:
         day = self.day(day_id)
-        if not any(exercise.id == planned_exercise_id for exercise in day.exercises):
+        exercise = next((item for item in day.exercises if item.id == planned_exercise_id), None)
+        if exercise is None:
             raise NotFound
         if rest_seconds is None:
             exercises = tuple(item for item in day.exercises if item.id != planned_exercise_id)
         else:
-            exercises = tuple(
-                replace(item, rest_seconds=rest_seconds) if item.id == planned_exercise_id else item
-                for item in day.exercises
-            )
+            updated = replace(exercise, rest_seconds=rest_seconds)
+            exercises = tuple(updated if item.id == updated.id else item for item in day.exercises)
         self.replace_day(replace(day, exercises=exercises))
 
     def update_exercise_details(
@@ -197,25 +210,18 @@ class Plan(Aggregate):
         main: bool,
         catalog_key: CatalogKey | None,
     ) -> bool:
-        days = tuple(
-            replace(
-                day,
-                exercises=tuple(
-                    replace(
-                        exercise,
-                        exercise_name=name,
-                        category=category,
-                        main=main,
-                        catalog_key=catalog_key,
-                    )
-                    if exercise.exercise_id == exercise_id
-                    else exercise
-                    for exercise in day.exercises
-                ),
+        def update(exercise: PlannedExercise) -> PlannedExercise:
+            if exercise.exercise_id != exercise_id:
+                return exercise
+            return replace(
+                exercise,
+                exercise_name=name,
+                category=category,
+                main=main,
+                catalog_key=catalog_key,
             )
-            for day in self.days
-        )
-        return self._update_days(days)
+
+        return self._update_exercises(update)
 
     def set_targets(self, *, planned_exercise_id: UUID, targets: ExerciseTargets) -> None:
         if targets.week > self.weeks:
@@ -257,11 +263,12 @@ class Plan(Aggregate):
             week, lambda source, _main, week: replace(source, week=week)
         )
 
-    def with_progression(self, *, increment: Decimal, deload: bool) -> "Plan":
+    def with_progression(self, *, increment: Decimal, deload: bool) -> Self:
         progression = Progression(weeks=self.weeks, increment=increment, deload=deload)
-        # Days, exercises and targets are immutable, so the new revision can share them.
-        plan: Plan = copy(self)
-        plan._replace_following_targets(1, progression.targets)
+        plan: Self = copy(self)
+        plan._replace_following_targets(
+            1, lambda source, main, week: progression.targets(source, main=main, week=week)
+        )
         if (increment, deload) != (plan.progression_increment, plan.deload):
             plan._progression_increment = increment
             plan._deload = deload
@@ -286,14 +293,13 @@ class Plan(Aggregate):
                 manual_weeks=tuple(w for w in exercise.manual_weeks if w <= from_week),
             )
 
-        self._update_days(
-            tuple(
-                replace(day, exercises=tuple(update(exercise) for exercise in day.exercises))
-                for day in self.days
-            )
-        )
+        self._update_exercises(update)
 
-    def _update_days(self, days: tuple[TrainingDay, ...]) -> bool:
+    def _update_exercises(self, update: Callable[[PlannedExercise], PlannedExercise]) -> bool:
+        days = tuple(
+            replace(day, exercises=tuple(update(exercise) for exercise in day.exercises))
+            for day in self.days
+        )
         if days == self._days:
             return False
         self._days = days

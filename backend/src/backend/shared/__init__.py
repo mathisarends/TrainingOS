@@ -1,4 +1,4 @@
-from .entity import Aggregate, Entity
+from .aggregate import Aggregate
 from .errors import (
     AuthenticationRequired,
     Conflict,
@@ -11,7 +11,6 @@ from .errors import (
 
 __all__ = [
     "Aggregate",
-    "Entity",
     "AuthenticationRequired",
     "Conflict",
     "Forbidden",

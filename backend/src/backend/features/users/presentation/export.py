@@ -1,7 +1,9 @@
 from typing import Literal
 
-from backend.features.exercises.presentation.mapper import to_defaults_response
-from backend.features.exercises.presentation.mapper import to_response as exercise_response
+from backend.features.exercises.presentation.mapper import (
+    to_defaults_response,
+    to_response as exercise_response,
+)
 from backend.features.exercises.presentation.schemas import (
     CategoryDefaultsResponse,
     ExerciseResponse,
@@ -38,20 +40,26 @@ class AccountExportResponse(Schema):
 
 def to_export_response(export: AccountExport) -> AccountExportResponse:
     preferences = export.user.preferences
+    exercises = [exercise_response(item) for item in export.exercises]
+    plans = [plan_response(item, preferences) for item in export.plans]
+    training_sessions = [
+        training_session_response(item, preferences) for item in export.training_sessions
+    ]
+    identities = [
+        IdentityExportResponse(issuer=item.issuer, subject=item.subject)
+        for item in export.identities
+    ]
+    shared_templates = [plan_response(item, preferences) for item in export.shared_templates]
+    category_defaults = [
+        to_defaults_response(item, preferences) for item in export.category_defaults
+    ]
     return AccountExportResponse(
         user=to_response(export.user),
-        exercises=[exercise_response(item) for item in export.exercises],
-        plans=[plan_response(item, preferences) for item in export.plans],
-        training_sessions=[
-            training_session_response(item, preferences) for item in export.training_sessions
-        ],
-        identities=[
-            IdentityExportResponse(issuer=item.issuer, subject=item.subject)
-            for item in export.identities
-        ],
-        shared_templates=[plan_response(item, preferences) for item in export.shared_templates],
-        category_defaults=[
-            to_defaults_response(item, preferences) for item in export.category_defaults
-        ],
+        exercises=exercises,
+        plans=plans,
+        training_sessions=training_sessions,
+        identities=identities,
+        shared_templates=shared_templates,
+        category_defaults=category_defaults,
         login_email=export.login_email,
     )

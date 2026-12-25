@@ -4,8 +4,8 @@ from .repository import ExerciseRepository
 
 __all__ = [
     "STANDARD_CATALOG",
-    "Category",
     "CatalogKey",
+    "Category",
     "CategoryDefaults",
     "Exercise",
     "ExerciseRepository",

@@ -28,7 +28,8 @@ class ExerciseService:
         return await self._exercises.list(user_id=user_id)
 
     async def defaults(self, *, user_id: UUID) -> Sequence[CategoryDefaults]:
-        return resolve_defaults(await self._exercises.list_defaults(user_id=user_id))
+        stored = await self._exercises.list_defaults(user_id=user_id)
+        return resolve_defaults(stored)
 
     async def configure_defaults(
         self, *, user_id: UUID, defaults: CategoryDefaults
@@ -65,20 +66,11 @@ class ExerciseService:
         if exercise is None:
             raise NotFound
         training_sessions = await self._training_sessions.list(user_id=user_id)
-        if any(
-            slot.exercise_id == exercise_id
-            for training_session in training_sessions
-            for slot in training_session.slots
-        ):
+        if any(training_session.includes(exercise_id) for training_session in training_sessions):
             exercise.archive()
             await self._exercises.save(exercise=exercise)
             return
         plans = await self._plans.list(user_id=user_id)
-        if any(
-            planned.exercise_id == exercise_id
-            for plan in plans
-            for day in plan.days
-            for planned in day.exercises
-        ):
+        if any(plan.includes(exercise_id) for plan in plans):
             raise Conflict("Remove this exercise from plan slots before deleting it")
         await self._exercises.delete(user_id=user_id, exercise_id=exercise_id)

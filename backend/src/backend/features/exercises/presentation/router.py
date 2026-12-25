@@ -1,6 +1,5 @@
 from uuid import UUID
 
-from fastapi import Response
 from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.presentation import CurrentUser
@@ -33,9 +32,8 @@ async def list_category_defaults(
     user: CurrentUser, exercise_service: Inject[ExerciseService]
 ) -> CategoryDefaultsListResponse:
     defaults = await exercise_service.defaults(user_id=user.id)
-    return CategoryDefaultsListResponse(
-        items=[to_defaults_response(item, user.preferences) for item in defaults]
-    )
+    items = [to_defaults_response(item, user.preferences) for item in defaults]
+    return CategoryDefaultsListResponse(items=items)
 
 
 @router.put(
@@ -45,6 +43,7 @@ async def list_category_defaults(
     response_model=CategoryDefaultsResponse,
 )
 async def configure_category_defaults(
+    *,
     category: Category,
     body: CategoryDefaultsRequest,
     user: CurrentUser,
@@ -83,6 +82,7 @@ async def create_exercise(
     response_model=ExerciseResponse,
 )
 async def revise_exercise(
+    *,
     exercise_id: UUID,
     body: ExerciseRequest,
     user: CurrentUser,
@@ -103,6 +103,5 @@ async def revise_exercise(
 )
 async def remove_exercise(
     exercise_id: UUID, user: CurrentUser, exercise_service: Inject[ExerciseService]
-) -> Response:
+) -> None:
     await exercise_service.remove(user_id=user.id, exercise_id=exercise_id)
-    return Response(status_code=204)

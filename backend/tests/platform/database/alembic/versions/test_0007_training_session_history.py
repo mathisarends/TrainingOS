@@ -35,11 +35,14 @@ async def test_history_window_finds_legacy_offset_timestamps_after_upgrade(
         sa.column("ended_at", sa.DateTime(timezone=True)),
     )
     async with engine.begin() as connection:
-        # Reproduce the old writer, which bound the original offsets directly.
+        legacy_values = {
+            "started_at": datetime.fromisoformat(start),
+            "ended_at": datetime.fromisoformat(end),
+        }
         await connection.execute(
             rows.update()
             .where(rows.c.id == UUID(session["id"]), rows.c.user_id == user_id)
-            .values(started_at=datetime.fromisoformat(start), ended_at=datetime.fromisoformat(end))
+            .values(legacy_values)
         )
     await migrations.upgrade(engine)
     history = await client.get(path, params={"started_before": "2020-03-01T00:00:00Z"})

@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -5,7 +6,7 @@ from enum import StrEnum
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from backend.features.plans.domain import Plan, PlanStatus, TrainingDay
+from backend.features.plans.domain import Plan, PlanStatus, ScheduledDay
 from backend.features.training_sessions.domain import TrainingSession
 
 
@@ -15,7 +16,7 @@ class Attendance(StrEnum):
     PENDING = "pending"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class AttendanceDay:
     plan_id: UUID
     week: int
@@ -25,7 +26,7 @@ class AttendanceDay:
     training_session_id: UUID | None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Adherence:
     days: tuple[AttendanceDay, ...]
     completed_sessions: int
@@ -40,6 +41,7 @@ class Adherence:
 
 
 def adherence(
+    *,
     plans: list[Plan],
     history: list[TrainingSession],
     finished_ids: set[UUID],
@@ -52,59 +54,49 @@ def adherence(
     days = []
     planned_sets = completed_sets = 0
     for plan in plans:
-        for week, day, scheduled in plan.schedule():
-            if not start <= scheduled <= through:
+        for scheduled in plan.schedule():
+            if not start <= scheduled.date <= through:
                 continue
-            session = recorded.get((plan.id, day.id, week))
-            if session is None and (
-                (plan.status not in (PlanStatus.ACTIVE, PlanStatus.ENDED) and plan.ended_on is None)
-                or (plan.ended_on and scheduled > plan.ended_on)
-            ):
+            session = recorded.get((plan.id, scheduled.day.id, scheduled.week))
+            if session is None and not _expects_training(plan, scheduled.date):
                 continue
-            if session is not None and session.id in finished_ids:
-                status = Attendance.COMPLETED
-            elif scheduled < through and session is None:
-                status = Attendance.MISSED
-            else:
-                status = Attendance.PENDING
+            status = _status(
+                session, finished_ids=finished_ids, has_passed=scheduled.date < through
+            )
             days.append(
                 AttendanceDay(
-                    plan.id, week, day.id, scheduled, status, session.id if session else None
+                    plan_id=plan.id,
+                    week=scheduled.week,
+                    day_id=scheduled.day.id,
+                    scheduled_date=scheduled.date,
+                    status=status,
+                    training_session_id=session.id if session else None,
                 )
             )
             if status == Attendance.PENDING:
                 continue
             if session is None:
-                planned_sets += _planned_sets(day, week)
+                planned_sets += _planned_sets(scheduled)
             else:
-                planned_sets += sum(slot.prescription.sets for slot in session.slots)
-                completed_sets += sum(
-                    min(len(slot.sets), slot.prescription.sets) for slot in session.slots
-                )
-    # Deleted plans have no calendar. Their completed sessions retain the captured targets.
+                planned_sets += _captured_sets(session)
+                completed_sets += _completed_sets(session)
     known_plans = {plan.id for plan in plans}
-    for session in selected:
-        if session.plan_id in known_plans:
-            continue
+    sessions_of_deleted_plans = [s for s in selected if s.plan_id not in known_plans]
+    for session in sessions_of_deleted_plans:
         days.append(
             AttendanceDay(
-                session.plan_id,
-                session.week,
-                session.day_id,
-                session.started_at.astimezone(zone).date(),
-                Attendance.COMPLETED,
-                session.id,
+                plan_id=session.plan_id,
+                week=session.week,
+                day_id=session.day_id,
+                scheduled_date=session.started_at.astimezone(zone).date(),
+                status=Attendance.COMPLETED,
+                training_session_id=session.id,
             )
         )
-        planned_sets += sum(slot.prescription.sets for slot in session.slots)
-        completed_sets += sum(min(len(slot.sets), slot.prescription.sets) for slot in session.slots)
+        planned_sets += _captured_sets(session)
+        completed_sets += _completed_sets(session)
     durations = [s.duration_seconds for s in selected if s.duration_seconds is not None]
-    deltas = [
-        work_set.rpe - slot.prescription.target_rpe
-        for s in selected
-        for slot in s.slots
-        for work_set in slot.sets
-    ]
+    deltas = list(_rpe_deltas(selected))
     days.sort(key=lambda item: (item.scheduled_date, item.plan_id, item.day_id))
     completed = sum(day.status == Attendance.COMPLETED for day in days)
     missed = sum(day.status == Attendance.MISSED for day in days)
@@ -122,8 +114,39 @@ def adherence(
     )
 
 
-def _planned_sets(day: TrainingDay, week: int) -> int:
-    return sum(slot.targets_for_week(week).sets for slot in day.exercises)
+def _expects_training(plan: Plan, on: date) -> bool:
+    if plan.ended_on is not None:
+        return on <= plan.ended_on
+    return plan.status in (PlanStatus.ACTIVE, PlanStatus.ENDED)
+
+
+def _status(
+    session: TrainingSession | None, *, finished_ids: set[UUID], has_passed: bool
+) -> Attendance:
+    if session is None:
+        return Attendance.MISSED if has_passed else Attendance.PENDING
+    return Attendance.COMPLETED if session.id in finished_ids else Attendance.PENDING
+
+
+def _planned_sets(scheduled: ScheduledDay) -> int:
+    return sum(
+        exercise.targets_for_week(scheduled.week).sets for exercise in scheduled.day.exercises
+    )
+
+
+def _captured_sets(session: TrainingSession) -> int:
+    return sum(slot.prescription.sets for slot in session.slots)
+
+
+def _completed_sets(session: TrainingSession) -> int:
+    return sum(min(len(slot.sets), slot.prescription.sets) for slot in session.slots)
+
+
+def _rpe_deltas(sessions: list[TrainingSession]) -> Iterator[Decimal]:
+    for session in sessions:
+        for slot in session.slots:
+            for work_set in slot.sets:
+                yield work_set.rpe - slot.prescription.target_rpe
 
 
 def _percent(value: int, total: int) -> Decimal | None:

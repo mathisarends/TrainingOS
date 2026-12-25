@@ -1,11 +1,13 @@
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
 from backend.features.exercises.domain import ExerciseRepository
-from backend.features.plans.domain import PlanRepository, PlanStatus
+from backend.features.plans.domain import ExerciseTargets, PlanRepository, PlanStatus
 from backend.features.training_sessions.domain import (
+    SessionWindow,
     TrainingSession,
     TrainingSessionRepository,
     TrainingSessionSlot,
@@ -17,7 +19,7 @@ from backend.features.users.domain import Preferences
 from backend.shared import Conflict, InvalidInput, NotFound
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class SlotGuidance:
     recommended_weight_kg: Decimal | None
     backoff_weight_kg: Decimal | None
@@ -25,7 +27,7 @@ class SlotGuidance:
     last_performed_at: datetime | None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class SetFeedback:
     training_session: TrainingSession
     work_set: WorkSet
@@ -45,84 +47,6 @@ class TrainingSessionService:
         self._plans: PlanRepository = plan_repository
         self._exercises: ExerciseRepository = exercise_repository
 
-    async def get(self, *, user_id: UUID, training_session_id: UUID) -> TrainingSession:
-        training_session = await self._training_sessions.get(
-            user_id=user_id, training_session_id=training_session_id
-        )
-        if training_session is None:
-            raise NotFound
-        return training_session
-
-    async def list(
-        self,
-        *,
-        user_id: UUID,
-        offset: int,
-        limit: int,
-        started_from: datetime | None = None,
-        started_before: datetime | None = None,
-    ) -> list[TrainingSession]:
-        if (
-            started_from is not None
-            and started_before is not None
-            and started_from >= started_before
-        ):
-            raise InvalidInput("Start of history window must precede its end")
-        return await self._training_sessions.page(
-            user_id=user_id,
-            offset=offset,
-            limit=limit,
-            started_from=started_from,
-            started_before=started_before,
-        )
-
-    async def start(
-        self, *, user_id: UUID, plan_id: UUID, day_id: UUID, week: int
-    ) -> TrainingSession:
-        plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
-        if plan is None:
-            raise NotFound
-        if plan.status in (PlanStatus.ARCHIVED, PlanStatus.ENDED):
-            raise Conflict("This plan has ended or is archived")
-        if not 1 <= week <= plan.weeks:
-            raise InvalidInput("Week exceeds plan length")
-        day = plan.day(day_id)
-        if not day.exercises:
-            raise Conflict("The training day has no exercise slots")
-        training_sessions = await self._training_sessions.list(user_id=user_id)
-        if any(item.ended_at is None for item in training_sessions):
-            raise Conflict("Finish the running session before starting another")
-        if any(
-            item.plan_id == plan_id and item.day_id == day_id and item.week == week
-            for item in training_sessions
-        ):
-            raise Conflict("A session already exists for this training day and week")
-        slots = tuple(
-            TrainingSessionSlot(
-                id=slot.id,
-                exercise_id=slot.exercise_id,
-                exercise_name=slot.exercise_name,
-                catalog_key=slot.catalog_key,
-                category=slot.category,
-                main=slot.main,
-                rest_seconds=slot.rest_seconds,
-                prescription=slot.targets_for_week(week),
-            )
-            for slot in day.exercises
-        )
-        training_session = TrainingSession(
-            id=uuid4(),
-            user_id=user_id,
-            plan_id=plan.id,
-            plan_title=plan.title,
-            day_id=day.id,
-            day_name=day.name,
-            week=week,
-            slots=slots,
-        )
-        await self._training_sessions.save(training_session=training_session)
-        return training_session
-
     async def record(
         self,
         *,
@@ -138,14 +62,11 @@ class TrainingSessionService:
         training_session = await self.get(user_id=user_id, training_session_id=training_session_id)
         slot = training_session.slot(slot_id)
         all_training_sessions = await self._training_sessions.list(user_id=user_id)
-        historical = [
-            e1rm(weight_kg=item.weight_kg, reps=item.reps, rpe=item.rpe, preferences=preferences)
-            for previous in all_training_sessions
-            for old_slot in previous.slots
-            if old_slot.exercise_id == slot.exercise_id
-            for item in old_slot.sets
-            if item.id != set_id
-        ]
+        previous_sets = _recorded_sets(all_training_sessions, slot.exercise_id)
+        previous_best = max(
+            (_estimate(item, preferences) for item in previous_sets if item.id != set_id),
+            default=Decimal(0),
+        )
         work_set = training_session.record(
             slot_id=slot_id,
             weight_kg=weight_kg,
@@ -155,22 +76,13 @@ class TrainingSessionService:
             set_id=uuid4() if set_id is None else set_id,
             correction=set_id is not None,
         )
-        maximum = e1rm(weight_kg=weight_kg, reps=reps, rpe=rpe, preferences=preferences)
-        top = max(
-            e1rm(weight_kg=item.weight_kg, reps=item.reps, rpe=item.rpe, preferences=preferences)
-            for item in training_session.slot(slot_id).sets
-        )
-        backoff_weight = backoff(
-            maximum_kg=top,
-            reps=slot.prescription.reps,
-            rpe=slot.prescription.target_rpe,
-            preferences=preferences,
+        maximum = _estimate(work_set, preferences)
+        backoff_weight = _backoff_from_best(
+            training_session.slot(slot_id).sets, slot.prescription, preferences
         )
         await self._training_sessions.save(training_session=training_session)
         exercise = await self._exercises.get(user_id=user_id, exercise_id=slot.exercise_id)
-        new_personal_record = (
-            exercise is not None and exercise.main and maximum > max(historical, default=Decimal(0))
-        )
+        new_personal_record = exercise is not None and exercise.main and maximum > previous_best
         return SetFeedback(
             training_session=training_session,
             work_set=work_set,
@@ -185,13 +97,7 @@ class TrainingSessionService:
         training_session = await self.get(user_id=user_id, training_session_id=training_session_id)
         slot = training_session.slot(slot_id)
         history = await self._training_sessions.list(user_id=user_id)
-        previous = [
-            (item, old_slot)
-            for item in reversed(history)
-            if item.id != training_session.id and item.started_at <= training_session.started_at
-            for old_slot in item.slots
-            if old_slot.id == slot.id and old_slot.sets
-        ]
+        previous = list(_previous_performances(history, training_session, slot.id))
         matching = next(
             (
                 (item, old_slot)
@@ -203,32 +109,10 @@ class TrainingSessionService:
         plan = await self._plans.get(user_id=user_id, plan_id=training_session.plan_id)
         recommended = None
         if matching and (plan is None or plan.recommendations):
-            top = max(
-                e1rm(
-                    weight_kg=item.weight_kg, reps=item.reps, rpe=item.rpe, preferences=preferences
-                )
-                for item in matching[1].sets
-            )
-            recommended = backoff(
-                maximum_kg=top,
-                reps=slot.prescription.reps,
-                rpe=slot.prescription.target_rpe,
-                preferences=preferences,
-            )
+            recommended = _backoff_from_best(matching[1].sets, slot.prescription, preferences)
         backoff_weight = None
         if slot.sets:
-            top = max(
-                e1rm(
-                    weight_kg=item.weight_kg, reps=item.reps, rpe=item.rpe, preferences=preferences
-                )
-                for item in slot.sets
-            )
-            backoff_weight = backoff(
-                maximum_kg=top,
-                reps=slot.prescription.reps,
-                rpe=slot.prescription.target_rpe,
-                preferences=preferences,
-            )
+            backoff_weight = _backoff_from_best(slot.sets, slot.prescription, preferences)
         return SlotGuidance(
             recommended_weight_kg=recommended,
             backoff_weight_kg=backoff_weight,
@@ -280,3 +164,102 @@ class TrainingSessionService:
         training_session.adjust_timer(delta_seconds=delta_seconds, now=datetime.now(UTC))
         await self._training_sessions.save(training_session=training_session)
         return training_session
+
+    async def get(self, *, user_id: UUID, training_session_id: UUID) -> TrainingSession:
+        training_session = await self._training_sessions.get(
+            user_id=user_id, training_session_id=training_session_id
+        )
+        if training_session is None:
+            raise NotFound
+        return training_session
+
+    async def list(self, *, user_id: UUID, window: SessionWindow) -> list[TrainingSession]:
+        return await self._training_sessions.page(user_id=user_id, window=window)
+
+    async def start(
+        self, *, user_id: UUID, plan_id: UUID, day_id: UUID, week: int
+    ) -> TrainingSession:
+        plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
+        if plan is None:
+            raise NotFound
+        if plan.status in (PlanStatus.ARCHIVED, PlanStatus.ENDED):
+            raise Conflict("This plan has ended or is archived")
+        if not 1 <= week <= plan.weeks:
+            raise InvalidInput("Week exceeds plan length")
+        day = plan.day(day_id)
+        if not day.exercises:
+            raise Conflict("The training day has no exercise slots")
+        training_sessions = await self._training_sessions.list(user_id=user_id)
+        if any(item.ended_at is None for item in training_sessions):
+            raise Conflict("Finish the running session before starting another")
+        if any(
+            item.plan_id == plan_id and item.day_id == day_id and item.week == week
+            for item in training_sessions
+        ):
+            raise Conflict("A session already exists for this training day and week")
+        slots = tuple(
+            TrainingSessionSlot(
+                id=slot.id,
+                exercise_id=slot.exercise_id,
+                exercise_name=slot.exercise_name,
+                catalog_key=slot.catalog_key,
+                category=slot.category,
+                main=slot.main,
+                rest_seconds=slot.rest_seconds,
+                prescription=slot.targets_for_week(week),
+            )
+            for slot in day.exercises
+        )
+        training_session = TrainingSession(
+            id=uuid4(),
+            user_id=user_id,
+            plan_id=plan.id,
+            plan_title=plan.title,
+            day_id=day.id,
+            day_name=day.name,
+            week=week,
+            slots=slots,
+        )
+        await self._training_sessions.save(training_session=training_session)
+        return training_session
+
+
+def _recorded_sets(
+    training_sessions: Sequence[TrainingSession], exercise_id: UUID
+) -> Iterator[WorkSet]:
+    for training_session in training_sessions:
+        for slot in training_session.slots:
+            if slot.exercise_id == exercise_id:
+                yield from slot.sets
+
+
+def _previous_performances(
+    history: Sequence[TrainingSession], training_session: TrainingSession, slot_id: UUID
+) -> Iterator[tuple[TrainingSession, TrainingSessionSlot]]:
+    for previous in reversed(history):
+        if previous.id == training_session.id or previous.started_at > training_session.started_at:
+            continue
+        for slot in previous.slots:
+            if slot.id == slot_id and slot.sets:
+                yield previous, slot
+
+
+def _backoff_from_best(
+    sets: Sequence[WorkSet], prescription: ExerciseTargets, preferences: Preferences
+) -> Decimal:
+    best = max(_estimate(work_set, preferences) for work_set in sets)
+    return backoff(
+        maximum_kg=best,
+        reps=prescription.reps,
+        rpe=prescription.target_rpe,
+        preferences=preferences,
+    )
+
+
+def _estimate(work_set: WorkSet, preferences: Preferences) -> Decimal:
+    return e1rm(
+        weight_kg=work_set.weight_kg,
+        reps=work_set.reps,
+        rpe=work_set.rpe,
+        preferences=preferences,
+    )

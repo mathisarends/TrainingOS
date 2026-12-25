@@ -6,7 +6,7 @@ from backend.features.plans.domain import Plan, PlanRepository, PlanStatus
 from backend.features.training_sessions.domain import TrainingSessionRepository
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class NextTraining:
     plan_id: UUID
     day_id: UUID
@@ -53,9 +53,12 @@ class NextTrainingQuery:
             for training_session in training_sessions
             if training_session.plan_id == active.id and training_session.ended_at is not None
         }
-        for week, day, scheduled in active.schedule():
-            if (day.id, week) not in completed:
+        for scheduled in active.schedule():
+            if (scheduled.day.id, scheduled.week) not in completed:
                 return NextTraining(
-                    plan_id=active.id, day_id=day.id, week=week, scheduled_date=scheduled
+                    plan_id=active.id,
+                    day_id=scheduled.day.id,
+                    week=scheduled.week,
+                    scheduled_date=scheduled.date,
                 )
         return None

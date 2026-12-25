@@ -5,8 +5,6 @@ from backend.shared import Forbidden
 
 
 class AuthCookies:
-    """Maximus' HTTP-only cookie boundary, scoped to TrainingOS."""
-
     def __init__(self, settings: AppSettings) -> None:
         self._settings = settings
 
@@ -24,11 +22,12 @@ class AuthCookies:
         return request.cookies.get(self.session_name, "")
 
     def verify_origin(self, request: Request, *, allow_bearer: bool = True) -> None:
-        if request.method not in ("GET", "HEAD", "OPTIONS") and not (
-            allow_bearer and request.headers.get("authorization")
-        ):
-            if request.headers.get("origin") not in self._settings.allowed_origins:
-                raise Forbidden
+        is_read = request.method in ("GET", "HEAD", "OPTIONS")
+        has_bearer = allow_bearer and bool(request.headers.get("authorization"))
+        if is_read or has_bearer:
+            return
+        if request.headers.get("origin") not in self._settings.allowed_origins:
+            raise Forbidden
 
     def set_session(self, response: Response, token: str) -> None:
         response.set_cookie(

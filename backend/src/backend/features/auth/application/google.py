@@ -9,7 +9,7 @@ from backend.shared import AuthenticationRequired
 from .service import AuthService, SignedIn, token_hash
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Authorization:
     url: str
     state: str

@@ -45,6 +45,7 @@ class AuthProvider(Provider):
     @provide(scope=Scope.REQUEST)
     def auth_service(
         self,
+        *,
         auth_repository: AuthRepository,
         user_repository: UserRepository,
         exercise_repository: ExerciseRepository,
@@ -54,11 +55,11 @@ class AuthProvider(Provider):
         throttle: CredentialThrottle,
     ) -> AuthService:
         return AuthService(
-            auth_repository,
-            user_repository,
-            exercise_repository,
-            settings.session_days,
-            credentials,
-            passwords,
-            throttle,
+            auth_repository=auth_repository,
+            user_repository=user_repository,
+            exercise_repository=exercise_repository,
+            session_days=settings.session_days,
+            credentials=credentials,
+            passwords=passwords,
+            throttle=throttle,
         )

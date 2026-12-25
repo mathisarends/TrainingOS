@@ -328,10 +328,16 @@ statuses are explicit.
 [Canon composition guide](https://github.com/mathisarends/fastapi-canon/blob/fastapi-canon-v0.31.0/docs/05-composition.md)
 
 Prompster is the reference for keeping SQLModel tables beside their feature's
-repositories and for separating shared Smelt rules from backend-specific policy.
-The portable CI job runs [the workspace rules](smelt.yml). The backend declares
-its layers, package APIs, permitted feature dependencies and Canon conventions
-in [backend/smelt.yml](backend/smelt.yml).
+repositories. Messages of `InvalidInput` and `Conflict` reach API clients, so they
+contain only public validation details.
+
+`smelt verify` checks Ruff, formatting and Smelt in one run. The rules come from the
+shared [Smelt Policy](https://github.com/mathisarends/smelt/blob/v0.36.0/docs/policy.md).
+Its two copies in `.smelt/` are managed by `smelt policy sync` and never edited.
+[smelt.yml](smelt.yml) and `pyproject.toml` hold what this repository does differently.
+Lines may have 100 columns because the code base is formatted that way.
+[backend/smelt.yml](backend/smelt.yml) declares the backend's layers, the third-party
+packages of each layer, package APIs and permitted feature dependencies.
 Domain and application code use the standard library and governed project modules.
 Callers use a feature's domain facade for its ports and types. Cross-feature
 imports need an explicit source and target layer pair. The two registration paths
@@ -352,12 +358,14 @@ domain modules and the shared domain base for standard-library UUID generators.
 Smelt also checks concrete import cycles, Canon wire models and errors in routers,
 the shared `Schema` base for HTTP models, reasons for suppressions and bounded waits
 in tests. Numbered Alembic revisions are verified by the migration suite.
+Comments and docstrings are reserved for the contracts of ports. Decisions that the
+code cannot express belong in this README.
 Check the changed files after an edit, run the full policy, or inspect the policy
 that applies to a module:
 
 ```console
 uv run --locked smelt check --changed
-uv run --locked --package backend python scripts/check.py smelt
+uv run --locked smelt verify
 uv run --locked smelt context backend.features.plans.application.service --verbose
 ```
 

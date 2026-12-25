@@ -7,8 +7,6 @@ from backend.shared import AuthenticationRequired
 
 
 class FakeGoogle(IdentityProvider):
-    """Only the nondeterministic Google boundary is scripted; auth/SQL/transactions are real."""
-
     def authorize_url(self, *, state: str, verifier: str, nonce: str) -> str:
         return "https://accounts.google.test/authorize?" + urlencode({"state": state})
 

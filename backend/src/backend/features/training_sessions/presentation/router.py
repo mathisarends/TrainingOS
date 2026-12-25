@@ -8,6 +8,7 @@ from pydantic import AwareDatetime
 from backend.features.auth.presentation import CurrentUser
 from backend.features.effort.domain import effort_to_rpe
 from backend.features.training_sessions.application import TrainingSessionService
+from backend.features.training_sessions.domain import SessionWindow
 from backend.features.users.domain import EffortScale
 from backend.platform.api import protected_errors
 
@@ -51,6 +52,7 @@ async def start_training_session(
     response_model=TrainingSessionListResponse,
 )
 async def list_training_sessions(
+    *,
     user: CurrentUser,
     training_session_service: Inject[TrainingSessionService],
     offset: Annotated[int, Query(ge=0)] = 0,
@@ -62,13 +64,10 @@ async def list_training_sessions(
         AwareDatetime | None, Query(description="Exclusive end instant")
     ] = None,
 ) -> TrainingSessionListResponse:
-    training_sessions = await training_session_service.list(
-        user_id=user.id,
-        offset=offset,
-        limit=limit,
-        started_from=started_from,
-        started_before=started_before,
+    window = SessionWindow(
+        offset=offset, limit=limit, started_from=started_from, started_before=started_before
     )
+    training_sessions = await training_session_service.list(user_id=user.id, window=window)
     return to_list_response(training_sessions, user.preferences)
 
 
@@ -96,6 +95,7 @@ async def get_training_session(
     response_model=TrainingSessionResponse,
 )
 async def correct_training_session_times(
+    *,
     training_session_id: UUID,
     body: CorrectTrainingSessionRequest,
     user: CurrentUser,
@@ -133,7 +133,8 @@ async def finish_training_session(
     status_code=201,
     response_model=SetFeedbackResponse,
 )
-async def record_work_set(
+async def record_work_set(  # smelt: ignore[complexity/duplicate-parameter-group] -- FastAPI fills these from the route.  # noqa: E501
+    *,
     training_session_id: UUID,
     slot_id: UUID,
     body: RecordSetRequest,
@@ -160,6 +161,7 @@ async def record_work_set(
     response_model=SetFeedbackResponse,
 )
 async def correct_work_set(
+    *,
     training_session_id: UUID,
     slot_id: UUID,
     set_id: UUID,
@@ -188,6 +190,7 @@ async def correct_work_set(
     response_model=TrainingSessionResponse,
 )
 async def delete_work_set(
+    *,
     training_session_id: UUID,
     slot_id: UUID,
     set_id: UUID,
@@ -207,6 +210,7 @@ async def delete_work_set(
     response_model=TrainingSessionResponse,
 )
 async def skip_slot(
+    *,
     training_session_id: UUID,
     slot_id: UUID,
     body: SkipSlotRequest,
@@ -229,6 +233,7 @@ async def skip_slot(
     response_model=GuidanceResponse,
 )
 async def slot_guidance(
+    *,
     training_session_id: UUID,
     slot_id: UUID,
     user: CurrentUser,
@@ -250,6 +255,7 @@ async def slot_guidance(
     response_model=TrainingSessionResponse,
 )
 async def adjust_timer(
+    *,
     training_session_id: UUID,
     body: TimerRequest,
     user: CurrentUser,

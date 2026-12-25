@@ -7,8 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKS = {
-    "lint": [["ruff", "check", "."], ["ruff", "format", "--check", "."]],
-    "smelt": [["smelt", "check", "--format", "concise"]],
+    "verify": [["smelt", "verify"]],
     "types": [["mypy", "backend/src"]],
     "canon": [
         [

@@ -1,6 +1,5 @@
 from uuid import UUID
 
-from fastapi import Response
 from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.presentation import CurrentUser
@@ -106,6 +105,7 @@ async def get_plan(
     "/{plan_id}", operation_id="configure_plan", status_code=200, response_model=PlanResponse
 )
 async def configure_plan(
+    *,
     plan_id: UUID,
     body: ConfigurePlanRequest,
     user: CurrentUser,
@@ -128,6 +128,7 @@ async def configure_plan(
     response_model=PlanResponse,
 )
 async def set_plan_status(
+    *,
     plan_id: UUID,
     body: StatusRequest,
     user: CurrentUser,
@@ -140,11 +141,8 @@ async def set_plan_status(
 
 
 @router.delete("/{plan_id}", operation_id="delete_plan", status_code=204, response_model=None)
-async def delete_plan(
-    plan_id: UUID, user: CurrentUser, plan_service: Inject[PlanService]
-) -> Response:
+async def delete_plan(plan_id: UUID, user: CurrentUser, plan_service: Inject[PlanService]) -> None:
     await plan_service.remove(user_id=user.id, plan_id=plan_id)
-    return Response(status_code=204)
 
 
 @router.put(
@@ -153,7 +151,8 @@ async def delete_plan(
     status_code=200,
     response_model=PlanResponse,
 )
-async def edit_day(
+async def edit_day(  # smelt: ignore[complexity/duplicate-parameter-group] -- FastAPI fills these from the route.  # noqa: E501
+    *,
     plan_id: UUID,
     day_id: UUID,
     body: DayRequest,
@@ -174,6 +173,7 @@ async def edit_day(
     response_model=PlanResponse,
 )
 async def add_slot(
+    *,
     plan_id: UUID,
     day_id: UUID,
     body: AddSlotRequest,
@@ -197,6 +197,7 @@ async def add_slot(
     response_model=PlanResponse,
 )
 async def reorder_slots(
+    *,
     plan_id: UUID,
     day_id: UUID,
     body: ReorderSlotsRequest,
@@ -216,6 +217,7 @@ async def reorder_slots(
     response_model=PlanResponse,
 )
 async def edit_slot(
+    *,
     plan_id: UUID,
     day_id: UUID,
     slot_id: UUID,
@@ -240,6 +242,7 @@ async def edit_slot(
     response_model=PlanResponse,
 )
 async def remove_slot(
+    *,
     plan_id: UUID,
     day_id: UUID,
     slot_id: UUID,
@@ -263,6 +266,7 @@ async def remove_slot(
     response_model=PlanResponse,
 )
 async def prescribe(
+    *,
     plan_id: UUID,
     slot_id: UUID,
     week: int,
@@ -289,7 +293,7 @@ async def prescribe(
     response_model=PlanResponse,
 )
 async def copy_week(
-    plan_id: UUID, week: int, user: CurrentUser, plan_service: Inject[PlanService]
+    *, plan_id: UUID, week: int, user: CurrentUser, plan_service: Inject[PlanService]
 ) -> PlanResponse:
     plan = await plan_service.copy_week(user_id=user.id, plan_id=plan_id, week=week)
     return to_response(plan, user.preferences)
@@ -302,6 +306,7 @@ async def copy_week(
     response_model=ProgressionPreviewResponse,
 )
 async def preview_progression(
+    *,
     plan_id: UUID,
     body: ProgressionRequest,
     user: CurrentUser,
@@ -324,6 +329,7 @@ async def preview_progression(
     response_model=PlanResponse,
 )
 async def apply_progression(
+    *,
     plan_id: UUID,
     body: ApplyProgressionRequest,
     user: CurrentUser,
@@ -346,6 +352,7 @@ async def apply_progression(
     response_model=PlanResponse,
 )
 async def duplicate_plan(
+    *,
     plan_id: UUID,
     body: DuplicatePlanRequest,
     user: CurrentUser,
@@ -380,6 +387,7 @@ templates_router = APIRouter(prefix="/templates", tags=["plans"], policy=protect
     response_model=PlanResponse,
 )
 async def import_template(
+    *,
     token: str,
     body: DuplicatePlanRequest,
     user: CurrentUser,
@@ -394,8 +402,5 @@ async def import_template(
 @templates_router.delete(
     "/{token}", operation_id="revoke_plan_template", status_code=204, response_model=None
 )
-async def revoke_template(
-    token: str, user: CurrentUser, templates: Inject[PlanTemplates]
-) -> Response:
+async def revoke_template(token: str, user: CurrentUser, templates: Inject[PlanTemplates]) -> None:
     await templates.revoke_share(user_id=user.id, token=token)
-    return Response(status_code=204)

@@ -1,14 +1,14 @@
 from datetime import UTC, datetime
-from typing import cast
 from uuid import UUID
 
-from pydantic import TypeAdapter
+from pydantic import JsonValue, TypeAdapter
 from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlmodel.sql.expression import Select
 
 from backend.features.training_sessions.domain import (
     SessionReference,
+    SessionWindow,
     TrainingSession,
     TrainingSessionRepository,
     TrainingSessionSlot,
@@ -17,25 +17,6 @@ from backend.features.training_sessions.domain import (
 from .orm import TrainingSessionRow
 
 slots_adapter = TypeAdapter(tuple[TrainingSessionSlot, ...])
-
-
-def to_domain(row: TrainingSessionRow) -> TrainingSession:
-    data = row.payload
-    return TrainingSession(
-        id=row.id,
-        user_id=row.user_id,
-        plan_id=row.plan_id,
-        day_id=row.day_id,
-        week=row.week,
-        plan_title=str(data["plan_title"]),
-        day_name=str(data["day_name"]),
-        slots=slots_adapter.validate_python(data["slots"]),
-        started_at=datetime.fromisoformat(str(data["started_at"])),
-        ended_at=datetime.fromisoformat(str(data["ended_at"])) if data["ended_at"] else None,
-        rest_ends_at=datetime.fromisoformat(str(data["rest_ends_at"]))
-        if data["rest_ends_at"]
-        else None,
-    )
 
 
 class SqlTrainingSessionRepository(TrainingSessionRepository):
@@ -70,23 +51,20 @@ class SqlTrainingSessionRepository(TrainingSessionRepository):
         self,
         *,
         user_id: UUID,
-        offset: int,
-        limit: int,
-        started_from: datetime | None,
-        started_before: datetime | None,
+        window: SessionWindow,
     ) -> list[TrainingSession]:
         query = select(TrainingSessionRow).where(col(TrainingSessionRow.user_id) == user_id)
         started_at = col(TrainingSessionRow.started_at)
-        if started_from is not None:
-            query = query.where(started_at >= started_from.astimezone(UTC))
-        if started_before is not None:
-            query = query.where(started_at < started_before.astimezone(UTC))
+        if window.started_from is not None:
+            query = query.where(started_at >= window.started_from.astimezone(UTC))
+        if window.started_before is not None:
+            query = query.where(started_at < window.started_before.astimezone(UTC))
         rows = await self._session.exec(
             query.order_by(started_at.desc(), col(TrainingSessionRow.id).desc())
-            .offset(offset)
-            .limit(limit)
+            .offset(window.offset)
+            .limit(window.limit)
         )
-        return [to_domain(row) for row in rows]
+        return [_to_domain(row) for row in rows]
 
     async def list(self, *, user_id: UUID) -> list[TrainingSession]:
         rows = await self._session.exec(
@@ -94,7 +72,7 @@ class SqlTrainingSessionRepository(TrainingSessionRepository):
             .where(col(TrainingSessionRow.user_id) == user_id)
             .order_by(col(TrainingSessionRow.started_at), col(TrainingSessionRow.id))
         )
-        return [to_domain(row) for row in rows]
+        return [_to_domain(row) for row in rows]
 
     async def get(self, *, user_id: UUID, training_session_id: UUID) -> TrainingSession | None:
         row = (
@@ -105,19 +83,17 @@ class SqlTrainingSessionRepository(TrainingSessionRepository):
                 )
             )
         ).one_or_none()
-        return to_domain(row) if row else None
+        return _to_domain(row) if row else None
 
     async def save(self, *, training_session: TrainingSession) -> None:
-        payload = {
+        ended_at = training_session.ended_at
+        rest_ends_at = training_session.rest_ends_at
+        payload: dict[str, JsonValue] = {
             "plan_title": training_session.plan_title,
             "day_name": training_session.day_name,
             "started_at": training_session.started_at.isoformat(),
-            "ended_at": training_session.ended_at.isoformat()
-            if training_session.ended_at
-            else None,
-            "rest_ends_at": training_session.rest_ends_at.isoformat()
-            if training_session.rest_ends_at
-            else None,
+            "ended_at": ended_at.isoformat() if ended_at else None,
+            "rest_ends_at": rest_ends_at.isoformat() if rest_ends_at else None,
             "slots": slots_adapter.dump_python(training_session.slots, mode="json"),
         }
         row = TrainingSessionRow(
@@ -127,10 +103,29 @@ class SqlTrainingSessionRepository(TrainingSessionRepository):
             day_id=training_session.day_id,
             week=training_session.week,
             started_at=training_session.started_at.astimezone(UTC),
-            ended_at=training_session.ended_at.astimezone(UTC)
-            if training_session.ended_at
-            else None,
-            payload=cast(dict[str, object], payload),
+            ended_at=ended_at.astimezone(UTC) if ended_at else None,
+            payload=payload,
         )
         await self._session.merge(row)
         await self._session.flush()
+
+
+def _to_domain(row: TrainingSessionRow) -> TrainingSession:
+    data = row.payload
+    ended_at = datetime.fromisoformat(str(data["ended_at"])) if data["ended_at"] else None
+    rest_ends_at = (
+        datetime.fromisoformat(str(data["rest_ends_at"])) if data["rest_ends_at"] else None
+    )
+    return TrainingSession(
+        id=row.id,
+        user_id=row.user_id,
+        plan_id=row.plan_id,
+        day_id=row.day_id,
+        week=row.week,
+        plan_title=str(data["plan_title"]),
+        day_name=str(data["day_name"]),
+        slots=slots_adapter.validate_python(data["slots"]),
+        started_at=datetime.fromisoformat(str(data["started_at"])),
+        ended_at=ended_at,
+        rest_ends_at=rest_ends_at,
+    )

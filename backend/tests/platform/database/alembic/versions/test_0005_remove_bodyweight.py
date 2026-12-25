@@ -48,7 +48,6 @@ async def test_migration_removes_measurements_and_target_but_preserves_training(
         )
     await migrations.upgrade(migration_engine)
     await migrations.check(migration_engine)
-    # Inspect committed data from a new database scope after migration closes.
     async with database_engine.connect() as connection:
         names = await connection.run_sync(lambda conn: sa.inspect(conn).get_table_names())
         assert "bodyweights" not in names

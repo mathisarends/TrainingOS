@@ -1,4 +1,5 @@
 version: 5
+extends: [.smelt/base.yml]
 project:
   workspace: uv
   exclude:
@@ -8,65 +9,22 @@ project:
       reason: Local browser verification artifacts outside the Python application.
     - path: backend/src/backend/platform/database/alembic/versions/0*.py
       reason: Alembic loads numbered revisions by filename. The migration suite exercises them.
-architecture:
-  import_graph:
-    cycles: [modules]
 tests:
   layout: mirror
   mirror_suffixes: true
   # Alembic loads numbered revisions by path, outside Smelt's importable modules.
   mirror_exclude: ['**/platform/database/alembic/versions/test_0*.py']
   forbidden_mock_paths: ["**/tests/features/*/domain/**"]
-style:
-  imports: {style: relative, max_relative_level: 1}
-  reexports: all
-  forbidden_names: [utils, helpers, misc]
-  str_enum_values: explicit
 ignore:
   - rule: meta/uncovered-package-facade
     paths: [backend/src/backend/features/users/infrastructure/__init__.py]
     reason: Callers import the tables, the mapper or the provider without loading the others.
-rules:
-  architecture/forbidden-layer-dependency: on
-  architecture/cross-feature-import: on
-  architecture/undeclared-member-dependency: on
-  architecture/import-cycle: on
-  architecture/shared-imports-feature: on
-  architecture/composition-root-leak: on
-  architecture/uncovered-source: on
-  api/forbidden-module-import: on
-  api/missing-required-module: on
-  layout/definition-order: on
-  layout/module-name-convention: on
-  api/reexport-only-module: on
-  api/misplaced-dunder-all: on
-  visibility/foreign-private-access: on
-  api/deep-reexport: on
-  api/foreign-reexport: on
-  modeling/str-enum-value-convention: on
-  modeling/mutable-field-in-frozen-dataclass: on
-  complexity/duplicate-function: on
-  complexity/forbidden-nested-conditional: on
-  idioms/bundled-instance-assignment: on
-  api/missing-facade-export: on
-  layout/import-style-convention: on
-  api/prefer-facade-import: on
-  api/reexport-convention: on
-  tests/misplaced-test: on
-  tests/private-access: on
-  tests/forbidden-mock: on
-  tests/string-patch-target: on
-  tests/excess-patches: {state: on, max: 2}
-  tests/missing-outcome-check: on
-  tests/vacuous-assertion: on
-  tests/unbounded-wait: on
-  tests/independent-case-loop: on
-  tests/missing-await-assertion: on
-  tests/nondeterministic-data: on
-  tests/missing-skip-reason: on
-  tests/duplicate-test-double: on
-  tests/missing-mock-spec: on
-  tests/fixture-shadowing: on
-  tests/parameter-dependent-branch: on
-  tests/inline-cleanup: on
-  meta/missing-tool-suppression-reason: on
+  - rule: complexity/excess-module-imports
+    paths: [backend/src/backend/features/auth/infrastructure/di.py]
+    reason: The provider wires every adapter of the feature to its port.
+  - rule: layout/module-name-convention
+    paths: [backend/src/backend/shared/__init__.py]
+    reason: The shared kernel holds the aggregate base and the errors that every feature raises.
+  - rule: pydantic/forbidden-settings-default
+    paths: [backend/src/backend/settings.py]
+    reason: The API starts locally without an environment file. Production checks cookies, OAuth and origins, not the database URL.

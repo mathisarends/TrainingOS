@@ -31,7 +31,7 @@ _MUSCLE_GROUPS = {
 }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class CategoryVolume:
     category: Category
     muscle_group: MuscleGroup
@@ -39,13 +39,13 @@ class CategoryVolume:
     sets: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class MuscleGroupVolume:
     muscle_group: MuscleGroup
     tonnage_kg: Decimal
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class WeeklyVolume:
     week_start: date
     tonnage_kg: Decimal
@@ -55,7 +55,7 @@ class WeeklyVolume:
 
 
 def weekly_volume(
-    sessions: list[TrainingSession], start: date, through: date, zone: ZoneInfo
+    sessions: list[TrainingSession], *, start: date, through: date, zone: ZoneInfo
 ) -> tuple[WeeklyVolume, ...]:
     totals: dict[date, dict[Category, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
     counts: dict[tuple[date, Category], int] = defaultdict(int)

@@ -18,5 +18,7 @@ Statistics cover volume, adherence and personal records. Plan comparison is outs
 - Mirror test subjects under `backend/tests/<production path>`; see the README's test concept.
 - Verify persistence from another request/session after the producing scope closes.
 - Use PostgreSQL for locking/concurrency claims. SQLite does not establish these guarantees.
+- Never edit `.smelt/`. Deviations belong in `smelt.yml` or `pyproject.toml`.
+- After an edit, run `uv run --locked smelt check --changed`.
 - Run `uv run --locked --package backend python scripts/check.py all` before finishing.
 - Deployments and remote pushes require a user request. Local incremental commits are welcome.

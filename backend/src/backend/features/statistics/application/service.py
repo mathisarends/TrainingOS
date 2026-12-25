@@ -18,7 +18,7 @@ from backend.features.users.domain import Preferences
 from backend.shared import InvalidInput
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class TrainingStatistics:
     start_date: date
     through: date
@@ -54,9 +54,25 @@ class StatisticsQuery:
         history = [s for s in sessions if s.started_at.astimezone(zone).date() <= end]
         finished = [s for s in history if s.ended_at and s.ended_at.astimezone(zone).date() <= end]
         main_ids = {item.id for item in await self._exercises.list(user_id=user_id) if item.main}
-        baseline, records = personal_records(finished, main_ids, preferences, start, zone)
+        record_history = personal_records(
+            sessions=finished, main_ids=main_ids, preferences=preferences, start=start, zone=zone
+        )
         selected = [s for s in finished if s.started_at.astimezone(zone).date() >= start]
-        attendance = adherence(plans, history, {s.id for s in finished}, selected, start, end, zone)
+        finished_ids = {s.id for s in finished}
+        attendance = adherence(
+            plans=plans,
+            history=history,
+            finished_ids=finished_ids,
+            selected=selected,
+            start=start,
+            through=end,
+            zone=zone,
+        )
         return TrainingStatistics(
-            start, end, weekly_volume(finished, start, end, zone), attendance, baseline, records
+            start_date=start,
+            through=end,
+            weekly_volume=weekly_volume(finished, start=start, through=end, zone=zone),
+            adherence=attendance,
+            baseline_records=record_history.baseline,
+            records=record_history.records,
         )
