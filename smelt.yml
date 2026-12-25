@@ -27,4 +27,4 @@ ignore:
     reason: The shared kernel holds the aggregate base and the errors that every feature raises.
   - rule: pydantic/forbidden-settings-default
     paths: [backend/src/backend/settings.py]
-    reason: The API starts locally without an environment file. Production rejects insecure values.
+    reason: The API starts locally without an environment file. Production checks cookies, OAuth and origins, not the database URL.
