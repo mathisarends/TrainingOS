@@ -6,7 +6,7 @@ from backend.app import create_app
 from backend.features.auth.presentation import CurrentUser
 from backend.features.exercises.application import ExerciseService
 from backend.features.exercises.domain import Category
-from backend.platform.api.router import protected_errors
+from backend.platform.api import protected_errors
 from backend.shared import Conflict
 from tests.fakes import GoogleTestProvider
 from tests.support import sign_in

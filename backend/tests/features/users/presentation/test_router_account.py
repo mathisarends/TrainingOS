@@ -1,7 +1,7 @@
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import func
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlmodel import SQLModel, select
 
 from tests.support import configured_plan, record_set, sign_in, start_training_session
@@ -62,7 +62,7 @@ async def test_export_contains_owned_training_and_identity_data_without_credenti
 
 
 async def test_account_delete_cascades_all_owned_rows_and_revokes_login(
-    client: AsyncClient, database_url: str
+    client: AsyncClient, database_engine: AsyncEngine
 ) -> None:
     original_id = (await client.get("/api/v1/auth/me")).json()["id"]
     plan = await configured_plan(client)
@@ -81,14 +81,10 @@ async def test_account_delete_cascades_all_owned_rows_and_revokes_login(
     assert (
         await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     ).status_code == 401
-    engine = create_async_engine(database_url)
-    try:
-        async with engine.connect() as connection:
-            for table in SQLModel.metadata.sorted_tables:
-                if table.name != "auth_attempts":
-                    count = await connection.scalar(select(func.count()).select_from(table))
-                    assert count == 0, table.name
-    finally:
-        await engine.dispose()
+    async with database_engine.connect() as connection:
+        for table in SQLModel.metadata.sorted_tables:
+            if table.name != "auth_attempts":
+                count = await connection.scalar(select(func.count()).select_from(table))
+                assert count == 0, table.name
     new_account = await sign_in(client)
     assert new_account["id"] != original_id

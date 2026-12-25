@@ -5,7 +5,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from sqlalchemy import func, select, table
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from backend.features.auth.infrastructure.orm import LoginRow, PasswordCredentialRow
 from backend.features.exercises.infrastructure.orm import ExerciseRow
@@ -24,7 +24,7 @@ def browser(app: FastAPI, **kwargs: object) -> httpx.AsyncClient:
 
 async def test_register_persists_credentials_catalog_and_cookie_after_request_scope(
     app: FastAPI,
-    database_url: str,
+    database_engine: AsyncEngine,
 ) -> None:
     async with browser(app) as first:
         response = await first.post("/api/v1/auth/register", json=CREDENTIALS)
@@ -43,14 +43,10 @@ async def test_register_persists_credentials_catalog_and_cookie_after_request_sc
         exported = await restored.get("/api/v1/users/me/export")
         assert exported.json()["login_email"] == CREDENTIALS["email"]
         assert "argon2" not in exported.text and CREDENTIALS["password"] not in exported.text
-    engine = create_async_engine(database_url)
-    try:
-        async with engine.connect() as connection:
-            encoded = await connection.scalar(select(PasswordCredentialRow.password_hash))
-            assert encoded.startswith("$argon2id$")
-            assert CREDENTIALS["password"] not in encoded
-    finally:
-        await engine.dispose()
+    async with database_engine.connect() as connection:
+        encoded = await connection.scalar(select(PasswordCredentialRow.password_hash))
+        assert encoded.startswith("$argon2id$")
+        assert CREDENTIALS["password"] not in encoded
 
 
 async def test_login_normalizes_email_preserves_password_and_rotates_browser_session(
@@ -98,7 +94,7 @@ async def test_failed_logins_do_not_reveal_account_existence(app: FastAPI) -> No
 
 
 async def test_duplicate_registration_keeps_existing_account_and_catalog(
-    app: FastAPI, database_url: str
+    app: FastAPI, database_engine: AsyncEngine
 ) -> None:
     async with browser(app) as client:
         first = await client.post("/api/v1/auth/register", json=CREDENTIALS)
@@ -108,12 +104,8 @@ async def test_duplicate_registration_keeps_existing_account_and_catalog(
         assert duplicate.status_code == 409
         assert (await client.get("/api/v1/auth/me")).json()["id"] == first.json()["id"]
         assert len((await client.get("/api/v1/exercises")).json()["items"]) == 19
-    engine = create_async_engine(database_url)
-    try:
-        async with engine.connect() as connection:
-            assert await connection.scalar(select(func.count()).select_from(table("users"))) == 1
-    finally:
-        await engine.dispose()
+    async with database_engine.connect() as connection:
+        assert await connection.scalar(select(func.count()).select_from(table("users"))) == 1
 
 
 @pytest.mark.parametrize(
@@ -172,7 +164,7 @@ async def test_account_deletion_removes_local_credentials(app: FastAPI) -> None:
 
 async def test_registration_rolls_back_all_rows_when_catalog_seeding_fails(
     app: FastAPI,
-    database_url: str,
+    database_engine: AsyncEngine,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     original = SqlExerciseRepository.save
@@ -188,13 +180,9 @@ async def test_registration_rolls_back_all_rows_when_catalog_seeding_fails(
         headers=ORIGIN,
     ) as client:
         assert (await client.post("/api/v1/auth/register", json=CREDENTIALS)).status_code == 500
-    engine = create_async_engine(database_url)
-    try:
-        async with engine.connect() as connection:
-            for source in (table("users"), PasswordCredentialRow, LoginRow, ExerciseRow):
-                assert await connection.scalar(select(func.count()).select_from(source)) == 0
-    finally:
-        await engine.dispose()
+    async with database_engine.connect() as connection:
+        for source in (table("users"), PasswordCredentialRow, LoginRow, ExerciseRow):
+            assert await connection.scalar(select(func.count()).select_from(source)) == 0
 
 
 @pytest.mark.postgres
