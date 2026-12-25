@@ -41,19 +41,18 @@ class PlanCalendarQuery:
         by_day = {(item.week, item.day_id): item for item in sessions}
         durations: dict[UUID, list[int]] = defaultdict(list)
         occurrences = []
-        for week, day, scheduled_date in plan.schedule():
-            session = by_day.get((week, day.id))
-            previous = durations[day.id]
+        for scheduled in plan.schedule():
+            session = by_day.get((scheduled.week, scheduled.day.id))
+            previous = durations[scheduled.day.id]
+            estimate = round(sum(previous) / len(previous)) if previous else None
             occurrences.append(
                 ScheduledTraining(
-                    day_id=day.id,
-                    week=week,
-                    scheduled_date=scheduled_date,
+                    day_id=scheduled.day.id,
+                    week=scheduled.week,
+                    scheduled_date=scheduled.date,
                     training_session_id=session.id if session else None,
                     completed=session is not None and session.duration_seconds is not None,
-                    estimated_duration_seconds=round(sum(previous) / len(previous))
-                    if previous
-                    else None,
+                    estimated_duration_seconds=estimate,
                 )
             )
             if session is not None and session.duration_seconds is not None:

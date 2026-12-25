@@ -47,16 +47,7 @@ class PlanTemplates:
             for planned in day.exercises:
                 if planned.exercise_id not in mapped:
                     exercise = next(
-                        (
-                            item
-                            for item in catalog
-                            if not item.archived
-                            and item.catalog_key == planned.catalog_key
-                            and item.name == planned.exercise_name
-                            and item.category == planned.category
-                            and item.main == planned.main
-                        ),
-                        None,
+                        (item for item in catalog if _is_same_exercise(item, planned)), None
                     )
                     if exercise is None:
                         exercise = Exercise(
@@ -74,3 +65,14 @@ class PlanTemplates:
             plan.replace_day(replace(day, exercises=tuple(exercises)))
         await self._plans.save(plan=plan)
         return plan
+
+
+def _is_same_exercise(exercise: Exercise, planned: PlannedExercise) -> bool:
+    if exercise.archived:
+        return False
+    return (
+        exercise.catalog_key,
+        exercise.name,
+        exercise.category,
+        exercise.main,
+    ) == (planned.catalog_key, planned.exercise_name, planned.category, planned.main)

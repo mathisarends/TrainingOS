@@ -55,7 +55,7 @@ class WeeklyVolume:
 
 
 def weekly_volume(
-    sessions: list[TrainingSession], start: date, through: date, zone: ZoneInfo
+    sessions: list[TrainingSession], *, start: date, through: date, zone: ZoneInfo
 ) -> tuple[WeeklyVolume, ...]:
     totals: dict[date, dict[Category, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
     counts: dict[tuple[date, Category], int] = defaultdict(int)

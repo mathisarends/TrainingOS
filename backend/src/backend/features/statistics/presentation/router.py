@@ -17,6 +17,7 @@ router = APIRouter(prefix="/statistics", tags=["statistics"], policy=protected_e
     "", operation_id="get_training_statistics", status_code=200, response_model=StatisticsResponse
 )
 async def get_statistics(
+    *,
     user: CurrentUser,
     statistics_query: Inject[StatisticsQuery],
     weeks: Annotated[int, Query(ge=1, le=104)] = 9,

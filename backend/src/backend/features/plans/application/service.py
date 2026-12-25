@@ -77,7 +77,7 @@ class PlanService:
             for item in resolve_defaults(await self._exercises.list_defaults(user_id=user_id))
             if item.category == exercise.category
         )
-        planned = plan_exercise(exercise, defaults, plan.weeks, rest_seconds)
+        planned = plan_exercise(exercise, defaults, weeks=plan.weeks, rest_seconds=rest_seconds)
         plan.add_exercise(day_id=day_id, exercise=planned)
         await self._plans.save(plan=plan)
         return plan
@@ -133,12 +133,7 @@ class PlanService:
     ) -> ProgressionPreview:
         plan = await self.get(user_id=user_id, plan_id=plan_id)
         return ProgressionPreview(
-            manual_targets_replaced=sum(
-                week > 1
-                for day in plan.days
-                for slot in day.exercises
-                for week in slot.manual_weeks
-            ),
+            manual_targets_replaced=_count_replaced_targets(plan),
             base_revision=plan.revision,
             plan=plan.with_progression(increment=increment, deload=deload),
         )
@@ -158,6 +153,18 @@ class PlanService:
         updated = plan.with_progression(increment=increment, deload=deload)
         await self._plans.save(plan=updated)
         return updated
+
+    async def duplicate(
+        self, *, user_id: UUID, plan_id: UUID, title: str, start_date: date
+    ) -> Plan:
+        original = await self.get(user_id=user_id, plan_id=plan_id)
+        plan = duplicate_plan(original, user_id=user_id, title=title, start_date=start_date)
+        await self._plans.save(plan=plan)
+        return plan
+
+    async def remove(self, *, user_id: UUID, plan_id: UUID) -> None:
+        await self.get(user_id=user_id, plan_id=plan_id)
+        await self._plans.delete(user_id=user_id, plan_id=plan_id)
 
     async def get(self, *, user_id: UUID, plan_id: UUID) -> Plan:
         plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
@@ -180,7 +187,9 @@ class PlanService:
     ) -> Plan:
         if activate and any(not day.exercise_ids for day in days):
             raise Conflict("Every training day needs an exercise before starting this plan")
-        training_days = await build_days(days, weeks, user_id, self._exercises)
+        training_days = await build_days(
+            days, weeks=weeks, user_id=user_id, exercises=self._exercises
+        )
         plan = Plan(
             id=uuid4(),
             user_id=user_id,
@@ -196,18 +205,6 @@ class PlanService:
         await self._plans.save(plan=plan)
         return plan
 
-    async def duplicate(
-        self, *, user_id: UUID, plan_id: UUID, title: str, start_date: date
-    ) -> Plan:
-        original = await self.get(user_id=user_id, plan_id=plan_id)
-        plan = duplicate_plan(original, user_id=user_id, title=title, start_date=start_date)
-        await self._plans.save(plan=plan)
-        return plan
-
-    async def remove(self, *, user_id: UUID, plan_id: UUID) -> None:
-        await self.get(user_id=user_id, plan_id=plan_id)
-        await self._plans.delete(user_id=user_id, plan_id=plan_id)
-
     async def _change_status(self, plan: Plan, status: PlanStatus, timezone: str) -> None:
         on = datetime.now(ZoneInfo(timezone)).date()
         if status == PlanStatus.ACTIVE:
@@ -216,3 +213,11 @@ class PlanService:
                     current.set_status(PlanStatus.ENDED, on)
                     await self._plans.save(plan=current)
         plan.set_status(status, on)
+
+
+def _count_replaced_targets(plan: Plan) -> int:
+    count = 0
+    for day in plan.days:
+        for exercise in day.exercises:
+            count += sum(week > 1 for week in exercise.manual_weeks)
+    return count

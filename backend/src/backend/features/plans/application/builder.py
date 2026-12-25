@@ -19,7 +19,7 @@ class DayDefinition:
 
 
 async def build_days(
-    days: tuple[DayDefinition, ...], weeks: int, user_id: UUID, exercises: ExerciseRepository
+    days: tuple[DayDefinition, ...], *, weeks: int, user_id: UUID, exercises: ExerciseRepository
 ) -> tuple[TrainingDay, ...]:
     catalog = (
         {item.id: item for item in await exercises.list(user_id=user_id)}
@@ -41,7 +41,7 @@ async def build_days(
             exercise = catalog.get(exercise_id)
             if exercise is None:
                 raise NotFound
-            slots.append(plan_exercise(exercise, defaults[exercise.category], weeks, None))
+            slots.append(plan_exercise(exercise, defaults[exercise.category], weeks=weeks))
         result.append(
             TrainingDay(id=uuid4(), name=day.name, weekday=day.weekday, exercises=tuple(slots))
         )
@@ -49,7 +49,11 @@ async def build_days(
 
 
 def plan_exercise(
-    exercise: Exercise, defaults: CategoryDefaults, weeks: int, rest_seconds: int | None
+    exercise: Exercise,
+    defaults: CategoryDefaults,
+    *,
+    weeks: int,
+    rest_seconds: int | None = None,
 ) -> PlannedExercise:
     if exercise.archived:
         raise Conflict("Archived exercises cannot be added to plans")

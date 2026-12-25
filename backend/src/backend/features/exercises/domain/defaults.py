@@ -26,7 +26,6 @@ class CategoryDefaults:
 
 
 def standard_defaults(category: Category) -> CategoryDefaults:
-    """Initial category prescriptions from the original TrainingSystems catalog."""
     values = {
         Category.SQUAT: (240, 3, 7, "7.5"),
         Category.BENCH: (180, 4, 8, "8"),

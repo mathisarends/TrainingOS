@@ -1,6 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
+from pydantic import JsonValue
 from sqlalchemy import JSON, Column, DateTime, Index, UniqueConstraint, text
 from sqlmodel import Field, SQLModel
 
@@ -20,10 +21,9 @@ class TrainingSessionRow(SQLModel, table=True):
     )
     id: UUID = Field(primary_key=True)
     user_id: UUID = Field(foreign_key="users.id", ondelete="CASCADE", index=True)
-    # Historical references deliberately survive plan/slot deletion.
     plan_id: UUID = Field(index=True)
     day_id: UUID
     week: int
     started_at: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))
     ended_at: datetime | None = Field(default=None, sa_column=Column(DateTime(timezone=True)))
-    payload: dict[str, object] = Field(sa_column=Column(JSON, nullable=False))
+    payload: dict[str, JsonValue] = Field(sa_column=Column(JSON, nullable=False))
