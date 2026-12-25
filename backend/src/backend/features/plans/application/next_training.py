@@ -6,7 +6,7 @@ from backend.features.plans.domain import Plan, PlanRepository, PlanStatus
 from backend.features.training_sessions.domain import TrainingSessionRepository
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class NextTraining:
     plan_id: UUID
     day_id: UUID

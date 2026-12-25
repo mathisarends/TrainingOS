@@ -11,7 +11,7 @@ from backend.features.plans.domain import ExerciseTargets, PlannedExercise, Trai
 from backend.shared import Conflict, NotFound
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DayDefinition:
     name: str
     weekday: int

@@ -9,7 +9,7 @@ from backend.features.plans.domain import ExerciseTargets
 from backend.shared import Aggregate, Conflict, InvalidInput, NotFound
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class WorkSet:
     id: UUID
     weight_kg: Decimal
@@ -23,7 +23,7 @@ class WorkSet:
         validate_rpe(self.rpe)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class TrainingSessionSlot:
     id: UUID
     exercise_id: UUID

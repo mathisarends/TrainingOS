@@ -14,7 +14,7 @@ from backend.features.users.domain import Preferences, User, UserRepository
 from backend.shared import NotFound
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class AccountExport:
     user: User
     exercises: tuple[Exercise, ...]

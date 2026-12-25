@@ -3,13 +3,13 @@ from datetime import datetime
 from uuid import UUID
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class ExternalIdentity:
     issuer: str
     subject: str
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class LoginAttempt:
     state_hash: str
     verifier: str
@@ -17,7 +17,7 @@ class LoginAttempt:
     expires_at: datetime
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class LoginSession:
     token_hash: str
     user_id: UUID

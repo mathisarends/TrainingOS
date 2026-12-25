@@ -15,7 +15,7 @@ class Attendance(StrEnum):
     PENDING = "pending"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class AttendanceDay:
     plan_id: UUID
     week: int
@@ -25,7 +25,7 @@ class AttendanceDay:
     training_session_id: UUID | None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Adherence:
     days: tuple[AttendanceDay, ...]
     completed_sessions: int

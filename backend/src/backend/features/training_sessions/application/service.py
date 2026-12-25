@@ -17,7 +17,7 @@ from backend.features.users.domain import Preferences
 from backend.shared import Conflict, InvalidInput, NotFound
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class SlotGuidance:
     recommended_weight_kg: Decimal | None
     backoff_weight_kg: Decimal | None
@@ -25,7 +25,7 @@ class SlotGuidance:
     last_performed_at: datetime | None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class SetFeedback:
     training_session: TrainingSession
     work_set: WorkSet

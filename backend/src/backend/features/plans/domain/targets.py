@@ -5,7 +5,7 @@ from backend.features.effort.domain import validate_rpe
 from backend.shared import InvalidInput
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class ExerciseTargets:
     week: int
     sets: int

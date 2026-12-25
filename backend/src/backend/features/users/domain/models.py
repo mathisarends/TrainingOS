@@ -16,7 +16,7 @@ class EffortScale(StrEnum):
     RIR = "rir"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Preferences:
     unit: WeightUnit = WeightUnit.KG
     rounding_step: Decimal = Decimal("2.5")

@@ -6,7 +6,7 @@ from uuid import UUID
 from .models import TrainingSession
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class SessionReference:
     id: UUID
     day_id: UUID

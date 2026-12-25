@@ -8,7 +8,7 @@ from backend.features.training_sessions.domain import TrainingSessionRepository
 from backend.shared import NotFound
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class ScheduledTraining:
     day_id: UUID
     week: int
@@ -18,7 +18,7 @@ class ScheduledTraining:
     estimated_duration_seconds: int | None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PlanCalendar:
     plan: Plan
     occurrences: tuple[ScheduledTraining, ...]

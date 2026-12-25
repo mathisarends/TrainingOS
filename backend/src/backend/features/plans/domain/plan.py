@@ -20,7 +20,7 @@ class PlanStatus(StrEnum):
     ARCHIVED = "archived"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PlannedExercise:
     id: UUID
     exercise_id: UUID
@@ -39,7 +39,7 @@ class PlannedExercise:
         raise Conflict("A prescription is missing for this week")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class TrainingDay:
     id: UUID
     name: str

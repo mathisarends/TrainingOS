@@ -18,7 +18,7 @@ from backend.features.users.domain import Preferences
 from backend.shared import InvalidInput
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class TrainingStatistics:
     start_date: date
     through: date

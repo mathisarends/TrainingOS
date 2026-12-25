@@ -9,7 +9,7 @@ from backend.features.training_sessions.domain import TrainingSession, e1rm
 from backend.features.users.domain import Preferences
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PersonalRecord:
     exercise_id: UUID
     exercise_name: str

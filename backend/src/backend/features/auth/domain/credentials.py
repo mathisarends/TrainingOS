@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PasswordCredential:
     user_id: UUID
     email: str

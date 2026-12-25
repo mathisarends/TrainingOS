@@ -6,7 +6,7 @@ from backend.shared import InvalidInput
 from .targets import ExerciseTargets
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Progression:
     weeks: int
     increment: Decimal

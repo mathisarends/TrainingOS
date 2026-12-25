@@ -17,7 +17,7 @@ from .builder import DayDefinition, build_days, plan_exercise
 from .duplication import duplicate_plan
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class ProgressionPreview:
     manual_targets_replaced: int
     base_revision: int

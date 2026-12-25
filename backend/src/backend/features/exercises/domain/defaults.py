@@ -7,7 +7,7 @@ from backend.shared import InvalidInput
 from .models import Category
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class CategoryDefaults:
     category: Category
     rest_seconds: int
