@@ -7,7 +7,7 @@ class Conflict(Exception):
 
 
 class InvalidInput(Exception):
-    """Messages contain only deliberately public domain validation details."""
+    pass
 
 
 class AuthenticationRequired(Exception):
