@@ -36,43 +36,6 @@ class PlanService:
     async def list(self, *, user_id: UUID) -> list[Plan]:
         return await self._plans.list(user_id=user_id)
 
-    async def get(self, *, user_id: UUID, plan_id: UUID) -> Plan:
-        plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
-        if plan is None:
-            raise NotFound
-        return plan
-
-    async def create(
-        self,
-        *,
-        user_id: UUID,
-        title: str,
-        start_date: date,
-        weeks: int,
-        days: tuple[DayDefinition, ...],
-        timezone: str,
-        activate: bool = False,
-        increment: Decimal | None = None,
-        deload: bool = False,
-    ) -> Plan:
-        if activate and any(not day.exercise_ids for day in days):
-            raise Conflict("Every training day needs an exercise before starting this plan")
-        training_days = await build_days(days, weeks, user_id, self._exercises)
-        plan = Plan(
-            id=uuid4(),
-            user_id=user_id,
-            title=title,
-            start_date=start_date,
-            weeks=weeks,
-            days=training_days,
-        )
-        if increment is not None:
-            plan = plan.with_progression(increment=increment, deload=deload)
-        if activate:
-            await self._change_status(plan, PlanStatus.ACTIVE, timezone)
-        await self._plans.save(plan=plan)
-        return plan
-
     async def configure(
         self,
         *,
@@ -195,6 +158,43 @@ class PlanService:
         updated = plan.with_progression(increment=increment, deload=deload)
         await self._plans.save(plan=updated)
         return updated
+
+    async def get(self, *, user_id: UUID, plan_id: UUID) -> Plan:
+        plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
+        if plan is None:
+            raise NotFound
+        return plan
+
+    async def create(
+        self,
+        *,
+        user_id: UUID,
+        title: str,
+        start_date: date,
+        weeks: int,
+        days: tuple[DayDefinition, ...],
+        timezone: str,
+        activate: bool = False,
+        increment: Decimal | None = None,
+        deload: bool = False,
+    ) -> Plan:
+        if activate and any(not day.exercise_ids for day in days):
+            raise Conflict("Every training day needs an exercise before starting this plan")
+        training_days = await build_days(days, weeks, user_id, self._exercises)
+        plan = Plan(
+            id=uuid4(),
+            user_id=user_id,
+            title=title,
+            start_date=start_date,
+            weeks=weeks,
+            days=training_days,
+        )
+        if increment is not None:
+            plan = plan.with_progression(increment=increment, deload=deload)
+        if activate:
+            await self._change_status(plan, PlanStatus.ACTIVE, timezone)
+        await self._plans.save(plan=plan)
+        return plan
 
     async def duplicate(
         self, *, user_id: UUID, plan_id: UUID, title: str, start_date: date

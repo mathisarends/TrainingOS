@@ -45,84 +45,6 @@ class TrainingSessionService:
         self._plans: PlanRepository = plan_repository
         self._exercises: ExerciseRepository = exercise_repository
 
-    async def get(self, *, user_id: UUID, training_session_id: UUID) -> TrainingSession:
-        training_session = await self._training_sessions.get(
-            user_id=user_id, training_session_id=training_session_id
-        )
-        if training_session is None:
-            raise NotFound
-        return training_session
-
-    async def list(
-        self,
-        *,
-        user_id: UUID,
-        offset: int,
-        limit: int,
-        started_from: datetime | None = None,
-        started_before: datetime | None = None,
-    ) -> list[TrainingSession]:
-        if (
-            started_from is not None
-            and started_before is not None
-            and started_from >= started_before
-        ):
-            raise InvalidInput("Start of history window must precede its end")
-        return await self._training_sessions.page(
-            user_id=user_id,
-            offset=offset,
-            limit=limit,
-            started_from=started_from,
-            started_before=started_before,
-        )
-
-    async def start(
-        self, *, user_id: UUID, plan_id: UUID, day_id: UUID, week: int
-    ) -> TrainingSession:
-        plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
-        if plan is None:
-            raise NotFound
-        if plan.status in (PlanStatus.ARCHIVED, PlanStatus.ENDED):
-            raise Conflict("This plan has ended or is archived")
-        if not 1 <= week <= plan.weeks:
-            raise InvalidInput("Week exceeds plan length")
-        day = plan.day(day_id)
-        if not day.exercises:
-            raise Conflict("The training day has no exercise slots")
-        training_sessions = await self._training_sessions.list(user_id=user_id)
-        if any(item.ended_at is None for item in training_sessions):
-            raise Conflict("Finish the running session before starting another")
-        if any(
-            item.plan_id == plan_id and item.day_id == day_id and item.week == week
-            for item in training_sessions
-        ):
-            raise Conflict("A session already exists for this training day and week")
-        slots = tuple(
-            TrainingSessionSlot(
-                id=slot.id,
-                exercise_id=slot.exercise_id,
-                exercise_name=slot.exercise_name,
-                catalog_key=slot.catalog_key,
-                category=slot.category,
-                main=slot.main,
-                rest_seconds=slot.rest_seconds,
-                prescription=slot.targets_for_week(week),
-            )
-            for slot in day.exercises
-        )
-        training_session = TrainingSession(
-            id=uuid4(),
-            user_id=user_id,
-            plan_id=plan.id,
-            plan_title=plan.title,
-            day_id=day.id,
-            day_name=day.name,
-            week=week,
-            slots=slots,
-        )
-        await self._training_sessions.save(training_session=training_session)
-        return training_session
-
     async def record(
         self,
         *,
@@ -278,5 +200,83 @@ class TrainingSessionService:
     ) -> TrainingSession:
         training_session = await self.get(user_id=user_id, training_session_id=training_session_id)
         training_session.adjust_timer(delta_seconds=delta_seconds, now=datetime.now(UTC))
+        await self._training_sessions.save(training_session=training_session)
+        return training_session
+
+    async def get(self, *, user_id: UUID, training_session_id: UUID) -> TrainingSession:
+        training_session = await self._training_sessions.get(
+            user_id=user_id, training_session_id=training_session_id
+        )
+        if training_session is None:
+            raise NotFound
+        return training_session
+
+    async def list(
+        self,
+        *,
+        user_id: UUID,
+        offset: int,
+        limit: int,
+        started_from: datetime | None = None,
+        started_before: datetime | None = None,
+    ) -> list[TrainingSession]:
+        if (
+            started_from is not None
+            and started_before is not None
+            and started_from >= started_before
+        ):
+            raise InvalidInput("Start of history window must precede its end")
+        return await self._training_sessions.page(
+            user_id=user_id,
+            offset=offset,
+            limit=limit,
+            started_from=started_from,
+            started_before=started_before,
+        )
+
+    async def start(
+        self, *, user_id: UUID, plan_id: UUID, day_id: UUID, week: int
+    ) -> TrainingSession:
+        plan = await self._plans.get(user_id=user_id, plan_id=plan_id)
+        if plan is None:
+            raise NotFound
+        if plan.status in (PlanStatus.ARCHIVED, PlanStatus.ENDED):
+            raise Conflict("This plan has ended or is archived")
+        if not 1 <= week <= plan.weeks:
+            raise InvalidInput("Week exceeds plan length")
+        day = plan.day(day_id)
+        if not day.exercises:
+            raise Conflict("The training day has no exercise slots")
+        training_sessions = await self._training_sessions.list(user_id=user_id)
+        if any(item.ended_at is None for item in training_sessions):
+            raise Conflict("Finish the running session before starting another")
+        if any(
+            item.plan_id == plan_id and item.day_id == day_id and item.week == week
+            for item in training_sessions
+        ):
+            raise Conflict("A session already exists for this training day and week")
+        slots = tuple(
+            TrainingSessionSlot(
+                id=slot.id,
+                exercise_id=slot.exercise_id,
+                exercise_name=slot.exercise_name,
+                catalog_key=slot.catalog_key,
+                category=slot.category,
+                main=slot.main,
+                rest_seconds=slot.rest_seconds,
+                prescription=slot.targets_for_week(week),
+            )
+            for slot in day.exercises
+        )
+        training_session = TrainingSession(
+            id=uuid4(),
+            user_id=user_id,
+            plan_id=plan.id,
+            plan_title=plan.title,
+            day_id=day.id,
+            day_name=day.name,
+            week=week,
+            slots=slots,
+        )
         await self._training_sessions.save(training_session=training_session)
         return training_session

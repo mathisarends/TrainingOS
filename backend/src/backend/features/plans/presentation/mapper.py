@@ -30,6 +30,16 @@ def prescription_response(
     )
 
 
+def to_calendar_response(calendar: PlanCalendar, preferences: Preferences) -> PlanCalendarResponse:
+    return PlanCalendarResponse(
+        plan=to_response(calendar.plan, preferences),
+        occurrences=[
+            ScheduledTrainingResponse.model_validate(item, from_attributes=True)
+            for item in calendar.occurrences
+        ],
+    )
+
+
 def to_response(plan: Plan, preferences: Preferences) -> PlanResponse:
     return PlanResponse(
         id=plan.id,
@@ -65,16 +75,6 @@ def to_response(plan: Plan, preferences: Preferences) -> PlanResponse:
                 ],
             )
             for day in plan.days
-        ],
-    )
-
-
-def to_calendar_response(calendar: PlanCalendar, preferences: Preferences) -> PlanCalendarResponse:
-    return PlanCalendarResponse(
-        plan=to_response(calendar.plan, preferences),
-        occurrences=[
-            ScheduledTrainingResponse.model_validate(item, from_attributes=True)
-            for item in calendar.occurrences
         ],
     )
 

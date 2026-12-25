@@ -17,6 +17,15 @@ from .schemas import (
 )
 
 
+def to_feedback_response(feedback: SetFeedback, preferences: Preferences) -> SetFeedbackResponse:
+    return SetFeedbackResponse(
+        training_session=to_response(feedback.training_session, preferences),
+        work_set=set_response(feedback.work_set, preferences),
+        backoff_weight=preferences.from_kg(feedback.backoff_weight_kg),
+        new_personal_record=feedback.new_personal_record,
+    )
+
+
 def set_response(item: WorkSet, preferences: Preferences) -> WorkSetResponse:
     maximum = e1rm(weight_kg=item.weight_kg, reps=item.reps, rpe=item.rpe, preferences=preferences)
     return WorkSetResponse(
@@ -77,15 +86,6 @@ def to_list_response(
 ) -> TrainingSessionListResponse:
     return TrainingSessionListResponse(
         items=[to_response(training_session, preferences) for training_session in training_sessions]
-    )
-
-
-def to_feedback_response(feedback: SetFeedback, preferences: Preferences) -> SetFeedbackResponse:
-    return SetFeedbackResponse(
-        training_session=to_response(feedback.training_session, preferences),
-        work_set=set_response(feedback.work_set, preferences),
-        backoff_weight=preferences.from_kg(feedback.backoff_weight_kg),
-        new_personal_record=feedback.new_personal_record,
     )
 
 
