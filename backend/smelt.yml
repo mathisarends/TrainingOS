@@ -4,21 +4,21 @@ architecture:
   wiring: [backend.features.*.feature, backend.features.*.infrastructure.di]
   layers:
     domain:
-      path: domain
+      feature_path: domain
       modules: [backend.shared]
       third_party: {default: deny}
     application:
-      path: application
+      feature_path: application
       may_depend_on: [domain]
       third_party: {default: deny}
     configuration:
       modules: [backend.settings]
     infrastructure:
-      path: infrastructure
+      feature_path: infrastructure
       modules: [backend.platform.database]
       may_depend_on: [domain, application, configuration]
     presentation:
-      path: presentation
+      feature_path: presentation
       modules: [backend.platform.api]
       may_depend_on: [domain, application, configuration]
   packages:
@@ -92,14 +92,13 @@ architecture:
       - {from: users.presentation, to: exercises.presentation}
       - {from: users.presentation, to: plans.presentation}
       - {from: users.presentation, to: training_sessions.presentation}
-style:
-  overrides:
-    presentation-schemas:
-      match: backend.features.*.presentation
+rules:
+  fastapi-canon/contract-in-router: on
+overrides:
+  presentation-schemas:
+    match: backend.features.*.presentation
+    rules:
+      modeling/prefer-project-base-class: on
+    style:
       bases:
         pydantic.BaseModel: backend.platform.api.schema.Schema
-      rules:
-        modeling/prefer-project-base-class: error
-rules:
-  frameworks/fastapi-canon-wire-model-in-router: error
-  frameworks/fastapi-canon-error-in-router: error

@@ -352,11 +352,13 @@ domain modules and the shared domain base for standard-library UUID generators.
 Smelt also checks concrete import cycles, Canon wire models and errors in routers,
 the shared `Schema` base for HTTP models, reasons for suppressions and bounded waits
 in tests. Numbered Alembic revisions are verified by the migration suite.
-Run the full policy locally or inspect the rules for a planned module:
+Check the changed files after an edit, run the full policy, or inspect the policy
+that applies to a module:
 
 ```console
+uv run --locked smelt check --changed
 uv run --locked --package backend python scripts/check.py smelt
-uv run --locked smelt context backend.features.plans.application.service --guide
+uv run --locked smelt context backend.features.plans.application.service --verbose
 ```
 
 The plan aggregate owns recurring training days and their planned exercises. A
@@ -487,9 +489,9 @@ Smelt checks test paths against their production module under `backend/tests`.
 Topic suites can use `test_<module>_<topic>.py`. Numbered Alembic revisions
 keep their migration-specific paths. Domain tests use real collaborators.
 Use fixed IDs for sample data and assert observable results. Smelt also checks
-mock usage, skip reasons, duplicate fixtures and unbounded waits. Missing
-per-module test files and cleanup inside tests are review hints because a
-workflow test can cover several modules and own its resource lifetime.
+mock usage, skip reasons, duplicate fixtures and unbounded waits. Fixtures own
+the resources of a test and release them after it. A workflow test can cover
+several modules, so production modules need no test file of their own.
 
 Pytest markers identify the boundary.
 
