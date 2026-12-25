@@ -1,9 +1,8 @@
 from datetime import date
 from decimal import Decimal
-from typing import cast
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from backend.features.exercises.domain import CatalogKey, Category
 from backend.features.plans.domain import (
@@ -59,44 +58,43 @@ class _TrainingDayPayload(BaseModel):
         )
 
 
-_days_adapter = TypeAdapter(tuple[_TrainingDayPayload, ...])
+class _PlanPayload(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    user_id: UUID
+    title: str
+    start_date: date
+    weeks: int
+    days: tuple[_TrainingDayPayload, ...]
+    status: PlanStatus
+    recommendations: bool
+    progression_increment: Decimal | None = None
+    deload: bool = False
+    ended_on: date | None = None
+    revision: int
+
+    def to_domain(self) -> Plan:
+        return Plan(
+            id=self.id,
+            user_id=self.user_id,
+            title=self.title,
+            start_date=self.start_date,
+            weeks=self.weeks,
+            days=tuple(day.to_domain() for day in self.days),
+            status=self.status,
+            recommendations=self.recommendations,
+            progression_increment=self.progression_increment,
+            deload=self.deload,
+            ended_on=self.ended_on,
+            revision=self.revision,
+        )
 
 
-def to_payload(plan: Plan) -> dict[str, object]:
-    days = _days_adapter.validate_python(plan.days)
-    return {
-        "id": str(plan.id),
-        "user_id": str(plan.user_id),
-        "title": plan.title,
-        "start_date": plan.start_date.isoformat(),
-        "weeks": plan.weeks,
-        "days": _days_adapter.dump_python(days, mode="json", by_alias=True),
-        "status": plan.status.value,
-        "recommendations": plan.recommendations,
-        "progression_increment": str(plan.progression_increment)
-        if plan.progression_increment is not None
-        else None,
-        "deload": plan.deload,
-        "ended_on": plan.ended_on.isoformat() if plan.ended_on else None,
-        "revision": plan.revision,
-    }
+def to_payload(plan: Plan) -> dict[str, JsonValue]:
+    return _PlanPayload.model_validate(plan).model_dump(mode="json", by_alias=True)
 
 
-def from_payload(data: dict[str, object]) -> Plan:
-    days: tuple[_TrainingDayPayload, ...] = _days_adapter.validate_python(data["days"])
-    return Plan(
-        id=UUID(str(data["id"])),
-        user_id=UUID(str(data["user_id"])),
-        title=str(data["title"]),
-        start_date=date.fromisoformat(str(data["start_date"])),
-        weeks=cast(int, data["weeks"]),
-        days=tuple(day.to_domain() for day in days),
-        status=PlanStatus(str(data["status"])),
-        recommendations=cast(bool, data["recommendations"]),
-        progression_increment=Decimal(str(data["progression_increment"]))
-        if data.get("progression_increment") is not None
-        else None,
-        deload=bool(data.get("deload", False)),
-        ended_on=date.fromisoformat(str(data["ended_on"])) if data.get("ended_on") else None,
-        revision=cast(int, data["revision"]),
-    )
+def from_payload(data: dict[str, JsonValue]) -> Plan:
+    payload: _PlanPayload = _PlanPayload.model_validate(data)
+    return payload.to_domain()
