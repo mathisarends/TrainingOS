@@ -1,6 +1,6 @@
 from pydantic import ConfigDict, EmailStr, Field, SecretStr, field_validator
 
-from backend.platform.api.schema import Schema
+from backend.platform.api import Schema
 
 
 class CredentialsRequest(Schema):

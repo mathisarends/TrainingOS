@@ -6,7 +6,7 @@ from pydantic import Field
 
 from backend.features.exercises.domain import CatalogKey, Category
 from backend.features.plans.domain import PlanStatus
-from backend.platform.api.schema import Schema
+from backend.platform.api import Schema
 
 
 class DayRequest(Schema):

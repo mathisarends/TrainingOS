@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi_canon import APIRouter, Feature
 
 from .composition import create_composition
-from .platform.api.schema import HealthResponse
+from .platform.api import HealthResponse
 from .settings import AppSettings
 
 system_router = APIRouter(tags=["system"])

@@ -6,7 +6,7 @@ from fastapi_canon import APIRouter, Inject
 
 from backend.features.auth.presentation import CurrentUser
 from backend.features.statistics.application import StatisticsQuery
-from backend.platform.api.router import protected_errors
+from backend.platform.api import protected_errors
 
 from .schemas import StatisticsResponse
 

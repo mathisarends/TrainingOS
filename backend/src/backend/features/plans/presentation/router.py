@@ -14,7 +14,7 @@ from backend.features.plans.application import (
 )
 from backend.features.plans.domain import ExerciseTargets
 from backend.features.users.domain import EffortScale
-from backend.platform.api.router import protected_errors
+from backend.platform.api import protected_errors
 
 from .mapper import to_calendar_response, to_list_response, to_next_response, to_response
 from .schemas import (

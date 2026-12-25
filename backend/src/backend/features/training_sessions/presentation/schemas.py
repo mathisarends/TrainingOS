@@ -7,7 +7,7 @@ from pydantic import AwareDatetime, Field
 from backend.features.exercises.domain import CatalogKey, Category
 from backend.features.plans.presentation.schemas import PrescriptionResponse
 from backend.features.users.domain import EffortScale, WeightUnit
-from backend.platform.api.schema import Schema
+from backend.platform.api import Schema
 
 
 class StartTrainingSessionRequest(Schema):
