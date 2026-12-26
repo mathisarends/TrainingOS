@@ -151,7 +151,7 @@ async def delete_plan(plan_id: UUID, user: CurrentUser, plan_service: Inject[Pla
     status_code=200,
     response_model=PlanResponse,
 )
-async def edit_day(  # smelt: ignore[complexity/duplicate-parameter-group] -- FastAPI fills these from the route.  # noqa: E501
+async def edit_day(
     *,
     plan_id: UUID,
     day_id: UUID,

@@ -133,7 +133,7 @@ async def finish_training_session(
     status_code=201,
     response_model=SetFeedbackResponse,
 )
-async def record_work_set(  # smelt: ignore[complexity/duplicate-parameter-group] -- FastAPI fills these from the route.  # noqa: E501
+async def record_work_set(
     *,
     training_session_id: UUID,
     slot_id: UUID,
