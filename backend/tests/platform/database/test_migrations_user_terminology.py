@@ -15,9 +15,9 @@ from backend.features.training_sessions.infrastructure.repository import (
     SqlTrainingSessionRepository,
 )
 from backend.features.users.domain import EffortScale, WeightUnit
-from backend.features.users.infrastructure.repository import (  # smelt: ignore[api/forbidden-module-import] -- Verify the SQL adapter against migrated data.
-    SqlUserRepository,
-)
+
+# smelt: ignore-next[api/forbidden-module-import] -- Verify the SQL adapter against migrated data.
+from backend.features.users.infrastructure.repository import SqlUserRepository
 from tests.support import open_engine
 
 pytestmark = pytest.mark.integration
