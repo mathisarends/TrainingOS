@@ -40,7 +40,7 @@ architecture:
       min_importers_to_export: 2
     user_storage:
       match: backend.features.users.infrastructure
-      public: [di, mapper, orm]
+      public: ['.', di, orm]
   cross_feature:
     default: deny
     allow:

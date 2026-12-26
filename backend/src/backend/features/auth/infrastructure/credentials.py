@@ -6,7 +6,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from backend.features.auth.domain import CredentialRepository, PasswordCredential
 from backend.features.users.domain import User
-from backend.features.users.infrastructure.mapper import user_to_row
+from backend.features.users.infrastructure import user_to_row
 
 from .orm import PasswordCredentialRow
 
