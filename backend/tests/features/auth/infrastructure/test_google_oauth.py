@@ -1,5 +1,5 @@
 import json
-import time
+from datetime import UTC, datetime
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -14,6 +14,9 @@ from backend.shared import AuthenticationRequired
 
 pytestmark = pytest.mark.unit
 
+ISSUED_AT = datetime(2026, 1, 1, tzinfo=UTC)
+EXPIRES_AT = datetime(2100, 1, 1, tzinfo=UTC)
+
 
 @pytest.fixture(scope="module")
 def signing_key() -> rsa.RSAPrivateKey:
@@ -23,15 +26,12 @@ def signing_key() -> rsa.RSAPrivateKey:
 def google_transport(
     signing_key: rsa.RSAPrivateKey, *, overrides: dict | None = None, wrong_key: bool = False
 ) -> httpx.MockTransport:
-    now = int(
-        time.time()
-    )  # smelt: ignore[tests/nondeterministic-data] -- PyJWT checks token expiry against the system clock.
     claims = {
         "iss": "https://accounts.google.com",
         "aud": "client-id",
         "sub": "google-subject",
-        "exp": now + 300,
-        "iat": now,
+        "exp": EXPIRES_AT,
+        "iat": ISSUED_AT,
         "nonce": "expected-nonce",
     } | (overrides or {})
     token_key = (
