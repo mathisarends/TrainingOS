@@ -17,7 +17,7 @@ dev = [
     "pytest-asyncio>=1",
     "httpx>=0.28",
     "aiosqlite>=0.22",
-    "smelt-cli[policy]==0.36.0",
+    "smelt-cli[policy]==0.37.0",
 ]
 
 [tool.pytest.ini_options]

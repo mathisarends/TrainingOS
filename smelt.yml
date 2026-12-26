@@ -19,9 +19,6 @@ ignore:
   - rule: meta/uncovered-package-facade
     paths: [backend/src/backend/features/users/infrastructure/__init__.py]
     reason: Callers import the tables, the mapper or the provider without loading the others.
-  - rule: complexity/excess-module-imports
-    paths: [backend/src/backend/features/auth/infrastructure/di.py]
-    reason: The provider wires every adapter of the feature to its port.
   - rule: layout/module-name-convention
     paths: [backend/src/backend/shared/__init__.py]
     reason: The shared kernel holds the aggregate base and the errors that every feature raises.

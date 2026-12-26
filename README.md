@@ -332,7 +332,7 @@ repositories. Messages of `InvalidInput` and `Conflict` reach API clients, so th
 contain only public validation details.
 
 `smelt verify` checks Ruff, formatting and Smelt in one run. The rules come from the
-shared [Smelt Policy](https://github.com/mathisarends/smelt/blob/v0.36.0/docs/policy.md).
+shared [Smelt Policy](https://github.com/mathisarends/smelt/blob/v0.37.0/docs/policy.md).
 Its two copies in `.smelt/` are managed by `smelt policy sync` and never edited.
 [smelt.yml](smelt.yml) and `pyproject.toml` hold what this repository does differently.
 Lines may have 100 columns because the code base is formatted that way.

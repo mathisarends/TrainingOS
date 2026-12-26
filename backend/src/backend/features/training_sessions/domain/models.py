@@ -38,7 +38,7 @@ class TrainingSessionSlot:
 
 
 class TrainingSession(Aggregate):
-    def __init__(  # smelt: ignore[complexity/excess-constructor-parameters] -- Storage restores every field by name.  # noqa: E501
+    def __init__(  # smelt: ignore[complexity/excess-constructor-parameters] -- Storage restores every field by name.
         self,
         *,
         user_id: UUID,
