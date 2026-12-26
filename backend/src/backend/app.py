@@ -14,7 +14,8 @@ async def health() -> HealthResponse:
     return HealthResponse()
 
 
-def create_app(  # smelt: ignore[visibility/prefer-private-symbol] -- Tests build their own application.
+# smelt: ignore-next[visibility/prefer-private-symbol] -- Tests build the app with their own providers.
+def create_app(
     *extra_features: Feature, provider_overrides: tuple[type[Provider], ...] = ()
 ) -> FastAPI:
     settings = AppSettings()

@@ -16,12 +16,9 @@ tests:
   mirror_exclude: ['**/platform/database/alembic/versions/test_0*.py']
   forbidden_mock_paths: ["**/tests/features/*/domain/**"]
 ignore:
-  - rule: meta/uncovered-package-facade
-    paths: [backend/src/backend/features/users/infrastructure/__init__.py]
-    reason: Callers import the tables, the mapper or the provider without loading the others.
   - rule: layout/module-name-convention
     paths: [backend/src/backend/shared/__init__.py]
-    reason: The shared kernel holds the aggregate base and the errors that every feature raises.
+    reason: The shared kernel stays in the domain layer. Under architecture.shared it would lose the ban on frameworks.
   - rule: pydantic/forbidden-settings-default
     paths: [backend/src/backend/settings.py]
-    reason: The API starts locally without an environment file. Production checks cookies, OAuth and origins, not the database URL.
+    reason: CI exports the OpenAPI file and checks the composition without an environment. Production checks cookies, OAuth and origins, not the database URL.

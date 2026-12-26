@@ -13,7 +13,7 @@ from backend.features.auth.domain import (
     LoginSession,
 )
 from backend.features.users.domain import User
-from backend.features.users.infrastructure.mapper import user_to_row
+from backend.features.users.infrastructure import user_to_row
 
 from .orm import AttemptRow, IdentityRow, LoginRow
 
